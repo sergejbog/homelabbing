@@ -1,0 +1,7 @@
+base-url: "https://notifications.${DOMAIN_NAME}"
+cache-file: "/var/cache/ntfy/cache.db"
+attachment-cache-dir: "/var/cache/ntfy/attachments"
+behind-proxy: true
+auth-file: "/var/lib/ntfy/user.db"
+auth-users:
+  - "serbog:REMOVED:admin"
