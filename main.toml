@@ -41,6 +41,19 @@ post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh glance"
 ##
 
 [[stack]]
+name = "home-assistant"
+description = "Home Assistant at https://ha.pi.sniperoo.app. Config and state in /srv/home-assistant/config. No secrets in the stack."
+[stack.config]
+server = "pi"
+links = ["https://ha.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/home-assistant"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "infisical"
 description = "Infisical at https://secrets.pi.sniperoo.app. The stopped archive of the old instance is run by hand, not by Komodo."
 [stack.config]
