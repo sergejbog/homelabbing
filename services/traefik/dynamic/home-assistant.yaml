@@ -1,0 +1,16 @@
+# Home Assistant at https://ha.pi.sniperoo.app.
+# Deployed with the traefik stack. No tls section: the https entrypoint's
+# wildcard applies (see traefik.yaml). WebSockets (the frontend and the
+# companion apps) pass through without extra settings.
+http:
+  routers:
+    home-assistant:
+      rule: Host(`ha.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: home-assistant
+  services:
+    home-assistant:
+      loadBalancer:
+        servers:
+          - url: http://home-assistant:8123

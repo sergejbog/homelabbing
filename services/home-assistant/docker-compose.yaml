@@ -1,41 +1,61 @@
+# Home Assistant for ha.pi.sniperoo.app on the Pi, tailnet only. Komodo
+# stack "home-assistant" (main.toml) deploys this file. All state (config,
+# integrations, users, tokens, history) stays on the Pi in
+# /srv/home-assistant/config, never in git. pi-home-assistant.sh prep seeds
+# configuration.yaml there before the first start (README.md).
+#
+# - Bridge networks, not network_mode: host. Every device used here is
+#   controlled by requests HA starts itself (Xiaomi miIO/MIoT on UDP 54321,
+#   CozyLife on TCP 5555, Google and Bring! in the cloud), which work through
+#   the egress network's NAT. What host mode would add is discovery
+#   (mDNS, SSDP, DHCP, broadcasts) and inbound pushes; devices are added by
+#   IP or cloud login instead. README.md: when host mode would be needed.
+# - Root inside the container: the image's s6 init needs it, and HA installs
+#   integration requirements into the system Python (UV_SYSTEM_PYTHON), so
+#   the root filesystem can't be read-only either. No capabilities: tested
+#   with 2026.11.3, the only loss is DHCP discovery (NET_RAW), which logs
+#   one "Cannot watch for dhcp packets" error per start.
+# - No secrets in this stack: integrations keep their tokens in
+#   /srv/home-assistant/config/.storage (root 0700).
+name: home-assistant
+
 services:
-  homeassistant:
-    container_name: homeassistant
-    image: "ghcr.io/home-assistant/home-assistant:stable"
-    volumes:
-      - ./config:/config
-      - /etc/localtime:/etc/localtime:ro
+  home-assistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+    container_name: home-assistant
     restart: unless-stopped
-    networks:
-      home-assistant:
-    depends_on:
-      - homeassistant-db
-    security_opt:
-      - no-new-privileges:true
-    ports:
-      - "10.49.0.2:8123:8123"
-  homeassistant-db:
-    image: docker.io/postgres:16.3
-    container_name: homeassistant-db
-    restart: unless-stopped
-    # Change that password, of course!
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 512
+    stop_grace_period: 2m
     environment:
-      - POSTGRES_USER=homeassistant_user
-      - POSTGRES_PASSWORD=xF2odDFSjd3DFsl0ZgfQsjnd55yH
-      - POSTGRES_DB=homeassistant-db
-      # ensure the database gets created correctly
-      # https://github.com/matrix-org/synapse/blob/master/docs/postgres.md#set-up-database
-      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+      TZ: Europe/Skopje
     volumes:
-      - home-assistant-db:/var/lib/postgresql/data
+      - /srv/home-assistant/config:/config
     networks:
-      home-assistant:
-    security_opt:
-      - no-new-privileges:true
+      - proxy
+      - egress
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--max-time", "5", "http://127.0.0.1:8123/manifest.json"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+      start_interval: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 networks:
-  home-assistant:
-
-
-volumes:
-  home-assistant-db:
+  # Shared with Traefik. internal: no internet through it. HA trusts
+  # X-Forwarded-For only from this subnet (seeded by pi-home-assistant.sh,
+  # then Settings > System > Network).
+  proxy:
+    name: proxy
+    external: true
+  # Outbound: the internet (cloud integrations, Marketplace downloads) and
+  # the home LAN (the devices). DOCKER-USER lets bridge traffic out.
+  egress: {}
