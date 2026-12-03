@@ -69,6 +69,23 @@ file_paths = ["docker-compose.yml"]
 ##
 
 [[stack]]
+name = "n8n"
+description = "n8n at https://n8n.pi.sniperoo.app. State in /srv/n8n (restored by pi-n8n.sh restore before the first deploy). Secrets from Infisical /n8n."
+[stack.config]
+server = "pi"
+links = ["https://n8n.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/n8n"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh n8n"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh n8n"
+
+##
+
+[[stack]]
 name = "traefik"
 description = "Reverse proxy for *.pi.sniperoo.app on the tailnet IP. Wildcard certificate via deSEC. Route files: services/traefik/dynamic."
 [stack.config]
@@ -140,6 +157,13 @@ name = "BookOrbit"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-bookorbit", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "n8n"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-n8n", no_tty = true }, enabled = true }
 ]
 
 ##
