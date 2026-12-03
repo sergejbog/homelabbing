@@ -86,6 +86,19 @@ post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh n8n"
 ##
 
 [[stack]]
+name = "ntfy"
+description = "ntfy push notifications at https://ntfy.pi.sniperoo.app. The owner's account is in /srv/ntfy/lib/user.db. No secrets in the stack."
+[stack.config]
+server = "pi"
+links = ["https://ntfy.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/ntfy"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "traefik"
 description = "Reverse proxy for *.pi.sniperoo.app on the tailnet IP. Wildcard certificate via deSEC. Route files: services/traefik/dynamic."
 [stack.config]
@@ -93,6 +106,19 @@ server = "pi"
 repo = "sergejbog/homelabbing"
 webhook_enabled = false
 run_directory = "services/traefik"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
+name = "uptime-kuma"
+description = "Uptime Kuma at https://uptime-kuma.pi.sniperoo.app. State in /srv/uptime-kuma/data. No secrets in the stack."
+[stack.config]
+server = "pi"
+links = ["https://uptime-kuma.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/uptime-kuma"
 file_paths = ["docker-compose.yaml"]
 
 ##
@@ -166,6 +192,13 @@ executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-n8n", no_tty = true }, enabled = true }
 ]
 
+[[procedure.config.stage]]
+name = "Uptime Kuma"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-uptime-kuma", no_tty = true }, enabled = true }
+]
+
 ##
 
 [[procedure]]
@@ -205,6 +238,16 @@ enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "restic-check", no_tty = true }, enabled = true }
 ]
+
+##
+
+[[alerter]]
+name = "ntfy"
+description = "Sends every Komodo alert to https://ntfy.pi.sniperoo.app, topic alerts-komodo (anonymous write-only, see services/ntfy). Never put a token in the URL: the managed sync commits it here."
+[alerter.config]
+enabled = true
+endpoint.type = "Ntfy"
+endpoint.params.url = "http://ntfy:8080/alerts-komodo"
 
 ##
 

@@ -1,0 +1,17 @@
+# Uptime Kuma at https://uptime-kuma.pi.sniperoo.app (the name Glance's
+# widgets already use). Deployed with the traefik stack. No tls section: the
+# https entrypoint's wildcard applies (see traefik.yaml).
+# The UI's live updates use a WebSocket (socket.io), which Traefik passes
+# through without extra config.
+http:
+  routers:
+    uptime-kuma:
+      rule: Host(`uptime-kuma.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: uptime-kuma
+  services:
+    uptime-kuma:
+      loadBalancer:
+        servers:
+          - url: http://uptime-kuma:3001

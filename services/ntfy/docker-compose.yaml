@@ -1,0 +1,58 @@
+# ntfy (push notifications) for ntfy.pi.sniperoo.app on the Pi, tailnet only.
+# Komodo stack "ntfy" (main.toml) deploys this folder from its own clone of
+# the repo. server.yml comes from git; the owner's account and the message
+# cache stay on the Pi in /srv/ntfy, never in git.
+#
+# - No secrets in the stack, so no pre_deploy: the owner's password hash is
+#   in /srv/ntfy/lib/user.db (README.md).
+# - No egress: the owner's phone is Android, whose app holds its own
+#   connection to this server over Tailscale. iPhones would need
+#   upstream-base-url (ntfy.sh) and an egress network.
+# - Publishers reach it directly on the proxy network: Komodo Core at
+#   http://ntfy:8080/alerts-komodo, Uptime Kuma at http://ntfy:8080.
+name: ntfy
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51
+    container_name: ntfy
+    command: ["serve"]
+    restart: unless-stopped
+    # Reaps the healthcheck's wget processes (ntfy's docs ask for it).
+    init: true
+    user: "65523:65523"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    environment:
+      TZ: Europe/Skopje
+    volumes:
+      - ./server.yml:/etc/ntfy/server.yml:ro
+      # Message cache (cache.db). Not backed up: messages expire after 24 h.
+      - /srv/ntfy/cache:/var/cache/ntfy
+      # user.db: the owner's account. Backed up by restic as a file.
+      - /srv/ntfy/lib:/var/lib/ntfy
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/v1/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  # Shared with Traefik, Komodo Core and Uptime Kuma. internal: no internet.
+  proxy:
+    name: proxy
+    external: true

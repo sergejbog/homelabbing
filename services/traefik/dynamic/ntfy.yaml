@@ -1,0 +1,18 @@
+# ntfy at https://ntfy.pi.sniperoo.app: web app, publishing and the phone's
+# subscriptions. Deployed with the traefik stack. No tls section: the https
+# entrypoint's wildcard applies (see traefik.yaml).
+# Subscriptions are long-lived HTTP streams or WebSockets. Traefik's defaults
+# fit: readTimeout covers only the request, writeTimeout is unset, and ntfy's
+# 45 s keepalives stay under the 180 s idle timeout.
+http:
+  routers:
+    ntfy:
+      rule: Host(`ntfy.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: ntfy
+  services:
+    ntfy:
+      loadBalancer:
+        servers:
+          - url: http://ntfy:8080
