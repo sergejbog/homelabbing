@@ -7,6 +7,7 @@
 /srv/infisical/db
 /srv/infisical/redis
 /srv/bookorbit/postgres
+/srv/n8n/postgres
 /srv/komodo/mongo
 /srv/vaultwarden/data/db.sqlite3
 /srv/vaultwarden/data/db.sqlite3-*
@@ -32,6 +33,13 @@
 # BookOrbit's scratch space (uploads in flight).
 /srv/bookorbit/tmp
 /srv/bookorbit/data/tmp
+# n8n: the editor's static files (copied from the image at every start),
+# npm's cache, and the event log, which n8n rotates every few hours. The
+# database dump, ~/.n8n/config (the encryption key) and the community
+# nodes in ~/.n8n/nodes are backed up.
+/srv/n8n/home/.cache
+/srv/n8n/home/.npm
+/srv/n8n/home/.n8n/n8nEventLog*.log
 # The books and comics themselves: replaceable, and soon too big (an HDD,
 # 100 GB+). The owner's choice, 2026-11-26. BookOrbit's database dump and
 # data/ (covers) are still backed up: reading progress, stats, settings,
