@@ -14,7 +14,7 @@ Three Komodo procedures per server (Europe/Skopje time):
    - `dump-vaultwarden`: `vaultwarden backup`, a `VACUUM INTO` copy, to
      `db.sqlite3`. Next to it, `BackupCoreDatabase` dumps Komodo's own
      database into `/srv/komodo/backups` (Komodo keeps the last 14);
-   - `dump-infisical`, then `dump-bookorbit`: `pg_dump -Fc` to `db.dump`,
+   - `dump-infisical`, then `dump-bookorbit`, then `dump-n8n`: `pg_dump -Fc` to `db.dump`,
      checked with `pg_restore --list`. They log in as `backup`, a role
      that can read every table and change nothing (`pg_read_all_data`),
      made by `backup-host.sh pg-reader`.
@@ -128,6 +128,11 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
   database, with `/srv/bookorbit/data` from the snapshot. The books are
   not backed up (replaceable, and too big): they come from their own
   disk, at the same paths, or the library rescans what is left.
+- n8n: `pg_restore --no-owner` `dumps/n8n/db.dump` into an empty database
+  owned by `n8n`, with `/srv/n8n/home` from the snapshot. Its
+  `.n8n/config` holds the encryption key; it must match
+  `N8N_ENCRYPTION_KEY` in Infisical `/n8n` (also in Vaultwarden), or n8n
+  refuses to start.
 - Vaultwarden: stop it, put `dumps/vaultwarden/db.sqlite3` in place as
   `data/db.sqlite3` with the rest of `data/`, and start it.
 - After restoring a Postgres database, rerun `pg-reader` for it: a dump

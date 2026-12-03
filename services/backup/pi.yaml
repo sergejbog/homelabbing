@@ -75,6 +75,25 @@ services:
     networks:
       - bookorbit_db
 
+  dump-n8n:
+    <<: *pg-dump
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    # The uid of n8n-db. It has no passwd entry, hence HOME.
+    user: "65525:65525"
+    environment:
+      PGHOST: n8n-db
+      PGDATABASE: n8n
+      PGUSER: backup
+      PGCONNECT_TIMEOUT: "10"
+      HOME: /tmp
+    secrets:
+      - source: n8n_db_password
+        target: db_password
+    volumes:
+      - /srv/backup/dumps/n8n:/dumps
+    networks:
+      - n8n_db
+
   dump-vaultwarden:
     image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
     profiles: [jobs]
@@ -118,6 +137,8 @@ secrets:
     file: /srv/backup/dump-secrets/infisical_db_password
   bookorbit_db_password:
     file: /srv/backup/dump-secrets/bookorbit_db_password
+  n8n_db_password:
+    file: /srv/backup/dump-secrets/n8n_db_password
 
 networks:
   # The stacks' private database networks. No internet.
@@ -126,4 +147,7 @@ networks:
     external: true
   bookorbit_db:
     name: bookorbit_db
+    external: true
+  n8n_db:
+    name: n8n_db
     external: true
