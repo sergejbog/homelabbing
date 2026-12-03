@@ -33,16 +33,23 @@ variables in their own file.
 
 ## Widgets that are off
 
-Commented out in `home.yml` until they exist on the Pi. To turn one on, add
-its keys to Infisical `/glance`, uncomment the include, and deploy.
+Commented out in `home.yml`. To turn one on, add its keys to Infisical
+`/glance`, uncomment the include, and deploy.
 
 - `widgets/uptime-kuma.yml`: reads the status page `homepage` from
-  `http://uptime-kuma:3001`, so the container must be named `uptime-kuma`
-  and be on the `proxy` network. No keys.
+  `http://uptime-kuma:3001`. No keys, but the status page has to be made
+  and kept up to date by hand in Uptime Kuma (AutoKuma can't place
+  monitors on one by name). `widgets/monitor.yml` already checks every Pi
+  service itself.
 - `widgets/grafana.yml`: an iframe of a Grafana public dashboard. Key:
-  `GRAFANA_PUBLIC_DASHBOARD_ID`.
-- `widgets/komodo.yml`: keys `KOMODO_URL`, `KOMODO_API_KEY` and
-  `KOMODO_API_SECRET`. Use the key of a non-admin Komodo user with read
-  access only. The template uses `KOMODO_URL` both for the API calls (from
-  the container) and for the links (in your browser), so one URL has to work
-  from both.
+  `GRAFANA_PUBLIC_DASHBOARD_ID`. No Grafana on the Pi yet.
+- `widgets/komodo.yml`: keys `KOMODO_API_KEY` and `KOMODO_API_SECRET`. The
+  API calls go to `http://komodo-core:9120` over the `proxy` network; the
+  links point at `https://komodo.pi.sniperoo.app`. Use a service user with
+  read access only:
+  1. Komodo → Settings → Users → **New Service User**, e.g. `glance`.
+  2. Give it **Read** on stacks and servers (Settings → User Groups: a
+     group with `Read` on all Stacks and Servers, the user added to it).
+  3. On the user's page, **Create Api Key**; put the key and secret in
+     Infisical Homelab → prod → `/glance`.
+  4. Uncomment the include in `home.yml` (a PR), then deploy `glance`.

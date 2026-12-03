@@ -1,0 +1,10 @@
+# BookOrbit, checked straight over the proxy network (same path as its
+# container healthcheck where it has one).
+type = "http"
+name = "BookOrbit"
+url = "http://bookorbit:3000/api/v1/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2

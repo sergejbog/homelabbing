@@ -1,0 +1,13 @@
+# ntfy notification for every monitor: the topic alerts-uptime on the Pi's
+# ntfy, reached over the proxy network. Anyone may publish to alerts-*, so
+# there is no token here (services/ntfy/README.md).
+#
+# - is_default: monitors made by hand in the UI get it ticked too.
+# - applyExisting must stay in config. Uptime Kuma stores it there, and
+#   AutoKuma re-saves a notification whose config has a key more or less
+#   than this file, every sync (5 s), forever.
+type = "notification"
+name = "ntfy alerts-uptime"
+active = true
+is_default = true
+config = '{"type": "ntfy", "ntfyserverurl": "http://ntfy:8080", "ntfytopic": "alerts-uptime", "ntfyPriority": 4, "ntfyAuthenticationMethod": "none", "applyExisting": false}'

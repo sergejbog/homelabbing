@@ -1,14 +1,20 @@
 # Uptime Kuma (uptime monitoring) for uptime-kuma.pi.sniperoo.app on the Pi,
-# tailnet only. Komodo stack "uptime-kuma" (main.toml) deploys this file.
-# Its state (monitors, history, settings) is a SQLite database in
-# /srv/uptime-kuma/data, never in git.
+# tailnet only, plus AutoKuma, which keeps its monitors in sync with the
+# files in monitors/. Komodo stack "uptime-kuma" (main.toml) deploys this
+# folder from its own clone of the repo. Uptime Kuma's state (monitors,
+# history, settings) is a SQLite database in /srv/uptime-kuma/data, never in
+# git.
 #
-# - No secrets in the stack, so no pre_deploy. Notification settings live in
-#   the database; ntfy needs no token for the alerts-* topics.
+# - Secrets: Uptime Kuma's login for AutoKuma, from Infisical (Homelab -> prod
+#   -> /uptime-kuma). The stack's pre_deploy writes them to .env here and
+#   post_deploy deletes it again. Compose interpolation hands them to
+#   AutoKuma only; they show in `docker inspect autokuma`.
 # - The slim image: no embedded MariaDB or Chromium (no "Browser Engine"
 #   monitors). The rootless variant, run as an unused uid instead of 1000.
-# - Two networks: proxy, to check the Pi's services by container name and to
-#   publish to ntfy; egress, for checks of public sites and certificates.
+# - Uptime Kuma has two networks: proxy, to check the Pi's services by
+#   container name and to publish to ntfy; egress, for checks of public
+#   sites and certificates. AutoKuma talks only to Uptime Kuma, over the
+#   private kuma network: no Docker socket, no internet.
 name: uptime-kuma
 
 services:
@@ -33,6 +39,7 @@ services:
     networks:
       - proxy
       - egress
+      - kuma
     # The image's own healthcheck (extra/healthcheck), with a shorter
     # interval and a start_interval.
     healthcheck:
@@ -48,6 +55,58 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # Creates, updates and deletes what monitors/ defines (one file per monitor
+  # or notification; the file name is its AutoKuma id), checking every 5 s.
+  # It only touches what it created, which it records in its own database in
+  # /data; monitors made in the UI are left alone. README.md has the format.
+  #
+  # 2.1.0-rc.2, not 2.0.0: it fixes duplicate monitors from a race in the
+  # cleanup (BigBoot/AutoKuma#177) and a failure creating monitors with
+  # notifications. Tested against Uptime Kuma 2.5.13 with 2FA on.
+  autokuma:
+    image: ghcr.io/bigboot/autokuma:2.1.0-rc.2@sha256:12ed0e5085feeac65db760c1a3e3d4fa3acea0e7dc4c0e601e2ea64d82485a45
+    container_name: autokuma
+    restart: unless-stopped
+    depends_on:
+      uptime-kuma:
+        condition: service_healthy
+    user: "65521:65521"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Uses about 35 MB. Its database caps its cache at this limit.
+    mem_limit: 96m
+    pids_limit: 64
+    environment:
+      AUTOKUMA__KUMA__URL: http://uptime-kuma:3001
+      AUTOKUMA__KUMA__USERNAME: ${UPTIME_KUMA_USERNAME:-}
+      AUTOKUMA__KUMA__PASSWORD: ${UPTIME_KUMA_PASSWORD:-}
+      # The base32 secret behind the login's TOTP codes. AutoKuma makes a
+      # fresh code at every login.
+      AUTOKUMA__KUMA__MFA_SECRET: ${UPTIME_KUMA_MFA_SECRET:-}
+      AUTOKUMA__DOCKER__ENABLED: "false"
+      AUTOKUMA__STATIC_MONITORS: /monitors
+      # A monitor whose file is gone is deleted, with its history, after an
+      # hour. The wait covers a monitors/ folder that is briefly empty.
+      AUTOKUMA__ON_DELETE: delete
+      AUTOKUMA__DELETE_GRACE_PERIOD: "3600"
+    volumes:
+      # Komodo updates its clone in place, so after a deploy this folder has
+      # the new files without a container restart.
+      - ./monitors:/monitors:ro
+      # AutoKuma's database: which Uptime Kuma id belongs to which file.
+      # Losing it makes AutoKuma create every monitor again (README.md).
+      - /srv/uptime-kuma/autokuma:/data
+    tmpfs:
+      - /tmp
+    networks:
+      - kuma
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
 networks:
   # Shared with Traefik and the other services. internal: no internet.
   proxy:
@@ -55,3 +114,6 @@ networks:
     external: true
   # Outbound for checks of public sites.
   egress: {}
+  # Uptime Kuma and AutoKuma only.
+  kuma:
+    internal: true

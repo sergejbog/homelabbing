@@ -1,7 +1,9 @@
 # Services that run on the Pi. Glance checks each one straight over the
-# proxy network (check-url); the url is the link you click.
+# proxy network (check-url, the same path as the service's Uptime Kuma
+# monitor); the url is the link you click.
 # Traefik itself isn't listed: if it is down, this page is unreachable.
-# Add a service here when it is ported to the Pi.
+# A new Pi service goes here and in services/uptime-kuma/monitors/
+# (services/uptime-kuma/README.md, "Adding a service").
 - type: monitor
   cache: 1m
   title: Self Hosted Services
@@ -18,3 +20,23 @@
       url: https://komodo.${DOMAIN_NAME}
       check-url: http://komodo-core:9120/
       icon: sh:komodo
+    - title: n8n
+      url: https://n8n.${DOMAIN_NAME}
+      check-url: http://n8n:5678/healthz/readiness
+      icon: sh:n8n
+    - title: Home Assistant
+      url: https://ha.${DOMAIN_NAME}
+      check-url: http://home-assistant:8123/manifest.json
+      icon: sh:home-assistant
+    - title: BookOrbit
+      url: https://bookorbit.${DOMAIN_NAME}
+      check-url: http://bookorbit:3000/api/v1/health
+      icon: sh:bookorbit
+    - title: Uptime Kuma
+      url: https://uptime-kuma.${DOMAIN_NAME}
+      check-url: http://uptime-kuma:3001/api/entry-page
+      icon: sh:uptime-kuma
+    - title: ntfy
+      url: https://ntfy.${DOMAIN_NAME}
+      check-url: http://ntfy:8080/v1/health
+      icon: sh:ntfy
