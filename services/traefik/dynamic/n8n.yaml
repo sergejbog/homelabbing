@@ -1,0 +1,17 @@
+# n8n at https://n8n.pi.sniperoo.app: editor, REST API, OAuth callbacks and
+# (tailnet-only for now) webhooks. Deployed with the traefik stack. No tls
+# section: the https entrypoint's wildcard applies (see traefik.yaml).
+# The editor's live updates use a WebSocket (/rest/push), which Traefik
+# passes through without extra config.
+http:
+  routers:
+    n8n:
+      rule: Host(`n8n.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: n8n
+  services:
+    n8n:
+      loadBalancer:
+        servers:
+          - url: http://n8n:5678
