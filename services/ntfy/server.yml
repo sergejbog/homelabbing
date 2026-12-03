@@ -1,0 +1,32 @@
+# ntfy server config for https://ntfy.pi.sniperoo.app (tailnet only).
+# Mounted read-only by docker-compose.yaml. No secrets here: the owner's
+# account lives in /srv/ntfy/lib/user.db, made once with the ntfy CLI
+# (README.md).
+base-url: "https://ntfy.pi.sniperoo.app"
+listen-http: ":8080"
+# Traefik is the one proxy in front; it sets X-Forwarded-For, which ntfy
+# uses for its per-visitor rate limits.
+behind-proxy: true
+
+# Messages are kept a day, so the phone catches up after time off the
+# tailnet. Attachments are off (no attachment-cache-dir).
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "24h"
+
+# Private server: nobody reads or writes anything unless granted below or
+# in user.db. The owner's admin account reads every topic.
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+auth-access:
+  # Anyone who can reach ntfy (tailnet devices and containers on the proxy
+  # network) may publish to alerts-*, but not read. Komodo's alerter has no
+  # auth field, and a token in its URL would be committed to the public
+  # main.toml by the managed sync. The worst abuse is alert spam.
+  - "*:alerts-*:wo"
+
+# Web app login for the owner; no sign-ups, no topic reservations.
+enable-login: true
+enable-signup: false
+enable-reservations: false
+
+log-level: info

@@ -1,27 +1,57 @@
+# Uptime Kuma (uptime monitoring) for uptime-kuma.pi.sniperoo.app on the Pi,
+# tailnet only. Komodo stack "uptime-kuma" (main.toml) deploys this file.
+# Its state (monitors, history, settings) is a SQLite database in
+# /srv/uptime-kuma/data, never in git.
+#
+# - No secrets in the stack, so no pre_deploy. Notification settings live in
+#   the database; ntfy needs no token for the alerts-* topics.
+# - The slim image: no embedded MariaDB or Chromium (no "Browser Engine"
+#   monitors). The rootless variant, run as an unused uid instead of 1000.
+# - Two networks: proxy, to check the Pi's services by container name and to
+#   publish to ntfy; egress, for checks of public sites and certificates.
+name: uptime-kuma
+
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2
-    restart: unless-stopped
+    image: louislam/uptime-kuma:2.5.13-slim-rootless@sha256:fcd08ebd043fbd3ab05a5d58d908d64fe72d05afab67aa0616aa7e623c4bd227
     container_name: uptime-kuma
+    restart: unless-stopped
+    user: "65522:65522"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    pids_limit: 256
+    environment:
+      # Skips the database choice on the first start.
+      UPTIME_KUMA_DB_TYPE: sqlite
+      TZ: Europe/Skopje
     volumes:
-      - data:/app/data
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.uptime-kuma.entrypoints=https"
-      - "traefik.http.routers.uptime-kuma.rule=Host(`uptime-kuma.${DOMAIN_NAME}`)"
-      - "traefik.http.routers.uptime-kuma.middlewares=AddForwardedHeader@file"
-      - "traefik.http.routers.uptime-kuma.tls=true"
-      - "traefik.http.routers.uptime-kuma.tls.certresolver=myresolver"
-      - "traefik.http.routers.uptime-kuma.service=uptime-kuma"
-      - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
-      - "traefik.docker.network=proxy"
+      - /srv/uptime-kuma/data:/app/data
+    tmpfs:
+      - /tmp
     networks:
-      proxy:
-
+      - proxy
+      - egress
+    # The image's own healthcheck (extra/healthcheck), with a shorter
+    # interval and a start_interval.
+    healthcheck:
+      test: ["CMD-SHELL", "extra/healthcheck"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 networks:
+  # Shared with Traefik and the other services. internal: no internet.
   proxy:
+    name: proxy
     external: true
-
-volumes:
-  data: {}
+  # Outbound for checks of public sites.
+  egress: {}
