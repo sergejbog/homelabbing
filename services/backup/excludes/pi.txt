@@ -13,6 +13,18 @@
 # Left behind only if a Vaultwarden dump job died halfway.
 /srv/vaultwarden/data/db_*.sqlite3
 /srv/vaultwarden/data/icon_cache
+# Home Assistant's recorder: state history and statistics, written every
+# 30 s, so a raw copy can be torn. Not dumped either: after a restore HA
+# starts a new one and only the graphs' past is gone. Everything else in
+# its config folder (.storage: integrations, devices, users, dashboards)
+# is backed up as files.
+/srv/home-assistant/config/home-assistant_v2.db
+/srv/home-assistant/config/home-assistant_v2.db-*
+# HA's own backup archives, if any are made in its UI: a second copy of
+# the folder above, compressed (no deduplication).
+/srv/home-assistant/config/backups
+# Text-to-speech cache.
+/srv/home-assistant/config/tts
 
 # Komodo Core's clones and Action scratch space; recreated on demand.
 /srv/komodo/core/repo-cache
