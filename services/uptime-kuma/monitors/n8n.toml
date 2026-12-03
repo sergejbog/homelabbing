@@ -1,0 +1,10 @@
+# n8n, checked straight over the proxy network (same path as its
+# container healthcheck where it has one).
+type = "http"
+name = "n8n"
+url = "http://n8n:5678/healthz/readiness"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2
