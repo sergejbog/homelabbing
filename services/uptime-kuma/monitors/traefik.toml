@@ -1,0 +1,10 @@
+# Traefik's ping entry point (:8082), on the proxy network. If Traefik is
+# down, the *.pi.sniperoo.app pages are unreachable but the services may be up.
+type = "http"
+name = "Traefik"
+url = "http://traefik:8082/ping"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2

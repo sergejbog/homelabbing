@@ -1,0 +1,4 @@
+# The group every Pi service sits in. No notification of its own: the
+# services alert one by one, so a down service isn't reported twice.
+type = "group"
+name = "Pi services"

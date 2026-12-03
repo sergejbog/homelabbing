@@ -112,7 +112,7 @@ file_paths = ["docker-compose.yaml"]
 
 [[stack]]
 name = "uptime-kuma"
-description = "Uptime Kuma at https://uptime-kuma.pi.sniperoo.app. State in /srv/uptime-kuma/data. No secrets in the stack."
+description = "Uptime Kuma at https://uptime-kuma.pi.sniperoo.app, with AutoKuma syncing the monitors in services/uptime-kuma/monitors. State in /srv/uptime-kuma. Secrets (AutoKuma's login) from Infisical /uptime-kuma."
 [stack.config]
 server = "pi"
 links = ["https://uptime-kuma.pi.sniperoo.app"]
@@ -120,6 +120,10 @@ repo = "sergejbog/homelabbing"
 webhook_enabled = false
 run_directory = "services/uptime-kuma"
 file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh uptime-kuma"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh uptime-kuma"
 
 ##
 

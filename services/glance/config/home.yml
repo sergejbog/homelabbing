@@ -3,10 +3,16 @@
   # hide-desktop-navigation: true
   # head-widgets:
 
-  # Commented out until they exist on the Pi: Uptime Kuma, the Grafana
-  # dashboard and the Komodo stacks. Comment out whole `$include:` lines only:
-  # Glance fills in variables even on commented-out lines, so a widget with an
-  # unset variable must live in its own file.
+  # Commented out:
+  # - uptime-kuma.yml: needs a status page with the slug "homepage" in
+  #   Uptime Kuma, kept by hand. The monitor widget below checks the same
+  #   services itself.
+  # - grafana.yml: no Grafana on the Pi.
+  # - komodo.yml: needs KOMODO_API_KEY and KOMODO_API_SECRET in Infisical
+  #   /glance first (README.md); Glance won't start with them unset.
+  # Comment out whole `$include:` lines only: Glance fills in variables even
+  # on commented-out lines, so a widget with an unset variable must live in
+  # its own file.
   columns:
     - size: small
       widgets:

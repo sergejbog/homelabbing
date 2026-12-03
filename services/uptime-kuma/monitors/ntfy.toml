@@ -1,0 +1,11 @@
+# ntfy, checked straight over the proxy network (same path as its
+# container healthcheck where it has one).
+type = "keyword"
+name = "ntfy"
+url = "http://ntfy:8080/v1/health"
+keyword = '"healthy":true'
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2
