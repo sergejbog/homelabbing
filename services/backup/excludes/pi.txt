@@ -14,6 +14,13 @@
 # Left behind only if a Vaultwarden dump job died halfway.
 /srv/vaultwarden/data/db_*.sqlite3
 /srv/vaultwarden/data/icon_cache
+# Uptime Kuma: the live database; dump-uptime-kuma copies it first.
+/srv/uptime-kuma/data/kuma.db
+/srv/uptime-kuma/data/kuma.db-*
+# ntfy: nothing worth keeping. Messages expire after 24 h, and user.db
+# holds only the owner's account, recreated with one command after a
+# restore (services/ntfy/README.md).
+/srv/ntfy
 # Home Assistant's recorder: state history and statistics, written every
 # 30 s, so a raw copy can be torn. Not dumped either: after a restore HA
 # starts a new one and only the graphs' past is gone. Everything else in

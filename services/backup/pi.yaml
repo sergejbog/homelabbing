@@ -131,6 +131,36 @@ services:
     tmpfs:
       - /tmp
 
+  dump-uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13-slim-rootless@sha256:fcd08ebd043fbd3ab05a5d58d908d64fe72d05afab67aa0616aa7e623c4bd227
+    profiles: [jobs]
+    restart: "no"
+    # The uptime-kuma stack's uid, so it can read the database (WAL mode:
+    # readers also write its -shm file) next to the running server.
+    user: "65522:65522"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 32
+    network_mode: none
+    # The image ships the sqlite3 CLI. VACUUM INTO is one read transaction:
+    # a consistent copy while Uptime Kuma keeps writing heartbeats.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        rm -f /dumps/kuma.db.tmp
+        sqlite3 /data/kuma.db "VACUUM INTO '/dumps/kuma.db.tmp'"
+        test "$$(sqlite3 /dumps/kuma.db.tmp 'PRAGMA integrity_check')" = ok
+        mv -f /dumps/kuma.db.tmp /dumps/kuma.db
+        ls -l /dumps/kuma.db
+    volumes:
+      - /srv/uptime-kuma/data:/data
+      - /srv/backup/dumps/uptime-kuma:/dumps
+    tmpfs:
+      - /tmp
+
 # Passwords of the "backup" roles, root:<the job's gid> 0640.
 secrets:
   infisical_db_password:

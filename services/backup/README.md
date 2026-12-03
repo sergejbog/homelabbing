@@ -17,7 +17,9 @@ Three Komodo procedures per server (Europe/Skopje time):
    - `dump-infisical`, then `dump-bookorbit`, then `dump-n8n`: `pg_dump -Fc` to `db.dump`,
      checked with `pg_restore --list`. They log in as `backup`, a role
      that can read every table and change nothing (`pg_read_all_data`),
-     made by `backup-host.sh pg-reader`.
+     made by `backup-host.sh pg-reader`;
+   - `dump-uptime-kuma`: a `VACUUM INTO` copy of its SQLite database to
+     `kuma.db`, checked with `PRAGMA integrity_check`.
 
    **One stack job per stage:** Komodo marks the stack busy for a
    `RunStackService` and refuses a second one while it runs, so jobs of
@@ -31,8 +33,8 @@ Three Komodo procedures per server (Europe/Skopje time):
    --read-data-subset=10%`.
 
 If a stage fails, its procedure stops and fails, and Komodo raises a
-failure alert. Alerts aren't delivered anywhere yet (ntfy comes later), so
-check the procedures' state in Komodo.
+failure alert. The `ntfy` alerter in `main.toml` sends it to the topic
+`alerts-komodo` on `https://ntfy.pi.sniperoo.app`.
 
 ## Why it is safe against a compromised server
 
@@ -135,6 +137,11 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
   refuses to start.
 - Vaultwarden: stop it, put `dumps/vaultwarden/db.sqlite3` in place as
   `data/db.sqlite3` with the rest of `data/`, and start it.
+- Uptime Kuma: stop it, put `dumps/uptime-kuma/kuma.db` in place as
+  `data/kuma.db` (owned 65522, no `-wal`/`-shm` files next to it) with
+  the rest of `data/`, and start it.
+- ntfy is not backed up: recreate the owner's account
+  (`services/ntfy/README.md`).
 - After restoring a Postgres database, rerun `pg-reader` for it: a dump
   does not carry roles, so the `backup` role is gone.
 - Komodo: `km database restore` from the `/srv/komodo/backups` folder.
