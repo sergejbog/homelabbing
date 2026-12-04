@@ -32,6 +32,10 @@
       url: https://bookorbit.${DOMAIN_NAME}
       check-url: http://bookorbit:3000/api/v1/health
       icon: sh:bookorbit
+    - title: Reactive Resume
+      url: https://resume.${DOMAIN_NAME}
+      check-url: http://reactive-resume:3000/api/health
+      icon: sh:reactive-resume
     - title: Uptime Kuma
       url: https://uptime-kuma.${DOMAIN_NAME}
       check-url: http://uptime-kuma:3001/api/entry-page
