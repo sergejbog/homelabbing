@@ -1,83 +1,132 @@
+# Reactive Resume (resume builder) for resume.pi.sniperoo.app on the Pi,
+# tailnet only. Komodo stack "reactive-resume" (main.toml) deploys this file.
+# Its state stays on the Pi in /srv/reactive-resume (root 0700, made by
+# pi-reactive-resume.sh prep), never in git. The data is the Oct 24 2026
+# backup of the old v5 instance, restored and migrated to v6 by
+# pi-reactive-resume.sh restore (README.md).
+#
+# - Secrets come from Infisical (Homelab -> prod -> /reactive-resume). The
+#   stack's pre_deploy writes them to .env here, post_deploy deletes it
+#   again. Compose interpolation hands each container only its own keys, so
+#   the database never sees AUTH_SECRET or ENCRYPTION_SECRET. The values
+#   show in `docker inspect` and in Komodo's container view.
+# - Both containers run as unused uids, read-only, with no capabilities.
+#   The app's entrypoint drops to `node` only when started as root, so it
+#   runs as the uid given here. The /srv/reactive-resume folders must
+#   already belong to these uids.
+# - Since v5.1 PDFs render in the browser: no printer or Chromium service.
+# - Postgres is only on a private internal network. The app also has
+#   egress, for AI providers, web access and fonts.
+name: reactive-resume
+
 services:
-  postgres:
-    image: postgres:latest
-    container_name: reactive_resume_postgres
+  reactive-resume:
+    image: amruthpillai/reactive-resume:v6.1.2@sha256:ffc7537f113a2283de72d5d8f5f6a108b918d68bf647a27b620ebcd55a0167ba
+    container_name: reactive-resume
     restart: unless-stopped
-    env_file: .env
+    depends_on:
+      reactive-resume-db:
+        condition: service_healthy
+    user: "65520:65520"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 256
+    stop_grace_period: 30s
     environment:
-      - POSTGRES_DB=postgres
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      APP_URL: https://resume.pi.sniperoo.app
+      DATABASE_URL: postgresql://resume:${POSTGRES_PASSWORD:-}@reactive-resume-db:5432/resume
+      # From Infisical. AUTH_SECRET signs sessions and API/MCP tokens;
+      # ENCRYPTION_SECRET encrypts the AI and web-access keys saved in
+      # Settings. Never change either (README.md).
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:-}
+      # One account (the owner's). Without SMTP there is no email, so no
+      # password reset either (README.md).
+      FLAG_DISABLE_SIGNUPS: "true"
+      # Honour X-Forwarded-For only from the proxy network (Traefik), so
+      # the sign-in rate limits count per visitor. pi-reactive-resume.sh
+      # status checks that this is still the proxy subnet.
+      TRUSTED_PROXIES: 172.18.0.0/16
+      # The uid has no passwd entry, so HOME would be / (read-only).
+      HOME: /tmp
     volumes:
-      - postgres_data:/var/lib/postgresql
+      # Uploads: profile pictures, PDFs and screenshots (LOCAL_STORAGE_PATH).
+      - /srv/reactive-resume/data:/app/data
+    tmpfs:
+      - /tmp
     networks:
       - proxy
+      - egress
+      - db
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d postgres" ]
-      interval: 10s
+      # The image's own check. /api/health also checks the database and
+      # the storage folder.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      # Migrations run at start.
+      start_period: 300s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  reactive-resume-db:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: reactive-resume-db
+    restart: unless-stopped
+    # Unused on the host. initdb works without a passwd entry.
+    user: "65519:65519"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    pids_limit: 128
+    shm_size: 128m
+    stop_grace_period: 30s
+    environment:
+      POSTGRES_USER: resume
+      POSTGRES_DB: resume
+      # Read only when the data folder is empty. pi-reactive-resume.sh
+      # restore creates the database, so this is the value from Infisical
+      # at restore time. Changing it in Infisical later does NOT change the
+      # database password (README.md).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      # Postgres 18 layout: PGDATA is /var/lib/postgresql/18/docker, so a
+      # later major upgrade can use pg_upgrade --link.
+      - /srv/reactive-resume/postgres:/var/lib/postgresql
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U resume -d resume"]
+      interval: 30s
       timeout: 5s
       retries: 5
-
-  printer:
-    image: ghcr.io/browserless/chromium:latest
-    restart: unless-stopped
-    container_name: printer
-    env_file: .env
-    environment:
-      - QUEUED=10
-      - HEALTH=true
-      - CONCURRENT=5
-      # Optional: Set a token for authentication
-      # - TOKEN=your-secret-token
-    networks:
-      - proxy
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:3000/pressure?token=your-secret-token" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  reactive_resume:
-    image: amruthpillai/reactive-resume:latest
-    restart: unless-stopped
-    container_name: reactive_resume
-    env_file: .env
-    environment:
-      - APP_URL=https://resume.${DOMAIN_NAME}
-      - PRINTER_APP_URL=http://reactive_resume:3000
-      - PRINTER_ENDPOINT=ws://printer:3000
-      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@reactive_resume_postgres:5432/postgres
-      - AUTH_SECRET=${AUTH_SECRET}
-      # Add other optional env vars as needed (SMTP, S3, OAuth, etc.)
-    volumes:
-      - reactive_resume_data:/app/data
-    networks:
-      - proxy
-    depends_on:
-      postgres:
-        condition: service_healthy
-      printer:
-        condition: service_healthy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.reactive-resume.entrypoints=https"
-      - "traefik.http.routers.reactive-resume.rule=Host(`resume.${DOMAIN_NAME}`)"
-      - "traefik.http.routers.reactive-resume.middlewares=AddForwardedHeader@file"
-      - "traefik.http.routers.reactive-resume.tls=true"
-      - "traefik.http.routers.reactive-resume.tls.certresolver=myresolver"
-      - "traefik.http.routers.reactive-resume.service=reactive-resume"
-      - "traefik.http.services.reactive-resume.loadbalancer.server.port=3000"
-      - "traefik.docker.network=proxy"
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:3000/api/health" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      start_period: 120s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 networks:
+  # Shared with Traefik. internal: no internet through it.
   proxy:
+    name: proxy
     external: true
-
-volumes:
-  postgres_data:
-  reactive_resume_data:
+  # Outbound for AI providers, web access and fonts.
+  egress: {}
+  # The app and Postgres only. The backup stack's dump-reactive-resume
+  # joins it as reactive-resume_db.
+  db:
+    internal: true

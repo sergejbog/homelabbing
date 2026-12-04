@@ -99,6 +99,23 @@ file_paths = ["docker-compose.yaml"]
 ##
 
 [[stack]]
+name = "reactive-resume"
+description = "Reactive Resume at https://resume.pi.sniperoo.app (MCP at /mcp). State in /srv/reactive-resume (restored by pi-reactive-resume.sh restore before the first deploy). Secrets from Infisical /reactive-resume."
+[stack.config]
+server = "pi"
+links = ["https://resume.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/reactive-resume"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh reactive-resume"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh reactive-resume"
+
+##
+
+[[stack]]
 name = "traefik"
 description = "Reverse proxy for *.pi.sniperoo.app on the tailnet IP. Wildcard certificate via deSEC. Route files: services/traefik/dynamic."
 [stack.config]
@@ -146,7 +163,7 @@ description = "Backup jobs for the Pi (services/backup). Never deployed: the bac
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "7d754ad14bf9033113a0ee6d7a50f167a805e0fc"
+commit = "d7671b3f0277364277c7f3f128852930839d547a"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
@@ -201,6 +218,13 @@ name = "Uptime Kuma"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-uptime-kuma", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Reactive Resume"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-reactive-resume", no_tty = true }, enabled = true }
 ]
 
 ##
