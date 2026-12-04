@@ -94,6 +94,25 @@ services:
     networks:
       - n8n_db
 
+  dump-reactive-resume:
+    <<: *pg-dump
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    # The uid of reactive-resume-db. It has no passwd entry, hence HOME.
+    user: "65519:65519"
+    environment:
+      PGHOST: reactive-resume-db
+      PGDATABASE: resume
+      PGUSER: backup
+      PGCONNECT_TIMEOUT: "10"
+      HOME: /tmp
+    secrets:
+      - source: reactive_resume_db_password
+        target: db_password
+    volumes:
+      - /srv/backup/dumps/reactive-resume:/dumps
+    networks:
+      - reactive-resume_db
+
   dump-vaultwarden:
     image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
     profiles: [jobs]
@@ -169,6 +188,8 @@ secrets:
     file: /srv/backup/dump-secrets/bookorbit_db_password
   n8n_db_password:
     file: /srv/backup/dump-secrets/n8n_db_password
+  reactive_resume_db_password:
+    file: /srv/backup/dump-secrets/reactive-resume_db_password
 
 networks:
   # The stacks' private database networks. No internet.
@@ -180,4 +201,7 @@ networks:
     external: true
   n8n_db:
     name: n8n_db
+    external: true
+  reactive-resume_db:
+    name: reactive-resume_db
     external: true

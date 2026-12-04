@@ -1,0 +1,16 @@
+# Reactive Resume at https://resume.pi.sniperoo.app: the editor, the REST
+# API (/api/openapi) and the MCP server (/mcp). Deployed with the traefik
+# stack. No tls section: the https entrypoint's wildcard applies (see
+# traefik.yaml).
+http:
+  routers:
+    reactive-resume:
+      rule: Host(`resume.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: reactive-resume
+  services:
+    reactive-resume:
+      loadBalancer:
+        servers:
+          - url: http://reactive-resume:3000
