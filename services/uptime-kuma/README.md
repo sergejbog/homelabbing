@@ -43,8 +43,10 @@ For every new service on the Pi:
    the same check URL.
 
 Both go in the same PR as the service. After the merge, deploy
-`uptime-kuma` (or just Pull it): Komodo updates the clone in place,
-AutoKuma reads the folder every 5 s and creates the monitor.
+`uptime-kuma` **and** `glance` (or just Pull them), not only the new
+service: each stack has its own clone of the repo. Komodo updates the clone
+in place, AutoKuma reads the folder every 5 s and creates the monitor, and
+Glance reloads its config by itself.
 
 ## Monitor files
 
