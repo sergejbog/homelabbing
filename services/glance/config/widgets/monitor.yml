@@ -4,6 +4,7 @@
 # Traefik itself isn't listed: if it is down, this page is unreachable.
 # A new Pi service goes here and in services/uptime-kuma/monitors/
 # (services/uptime-kuma/README.md, "Adding a service").
+# sh: and di: icons are fetched as SVG; add .png if the set has no SVG.
 - type: monitor
   cache: 1m
   title: Self Hosted Services
@@ -31,7 +32,7 @@
     - title: BookOrbit
       url: https://bookorbit.${DOMAIN_NAME}
       check-url: http://bookorbit:3000/api/v1/health
-      icon: sh:bookorbit
+      icon: sh:bookorbit.png
     - title: Reactive Resume
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health
