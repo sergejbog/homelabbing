@@ -43,6 +43,13 @@ All secrets are stored in Infisical. Each service has a folder in Infisical matc
 deploy → fetch-secrets-pre-deploy.sh → docker compose up → cleanup-secrets-post-deploy.sh
 ```
 
+Komodo logs the output of `docker compose config` on every deploy and keeps it in its database. It masks only its own variables, not values from Infisical. So every stack in `main.toml` that fetches secrets from Infisical also needs these two lines, which make that output show `${NAME}` instead of the value (the deploy itself is unchanged):
+
+```toml
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+```
+
 One secret is required at the **project root** in Infisical:
 
 | Variable | Notes |
