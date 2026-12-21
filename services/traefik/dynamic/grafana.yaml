@@ -1,0 +1,16 @@
+# Grafana at https://grafana.pi.sniperoo.app. Deployed with the traefik
+# stack. No tls section: the https entrypoint's wildcard applies (see
+# traefik.yaml). Live updates use a WebSocket (/api/live), which Traefik
+# passes through without extra config.
+http:
+  routers:
+    grafana:
+      rule: Host(`grafana.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: grafana
+  services:
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana:3000

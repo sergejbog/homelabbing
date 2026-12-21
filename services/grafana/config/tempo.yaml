@@ -1,0 +1,47 @@
+# Tempo, single process, files on disk. Traces older than 7 days are deleted.
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200
+  # At warn it logs "no jobs found" every 15 seconds.
+  log_level: error
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+
+# Everything else it stores goes under /var/tempo by default.
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/blocks
+
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 168h
+
+backend_worker:
+  compaction:
+    block_retention: 168h
+
+# Request rates, errors and durations from the traces, into Mimir.
+metrics_generator:
+  storage:
+    path: /var/tempo/generator
+    remote_write:
+      - url: http://mimir:9009/api/v1/push
+        send_exemplars: true
+
+overrides:
+  defaults:
+    metrics_generator:
+      processors: [service-graphs, span-metrics]
+
+usage_report:
+  reporting_enabled: false

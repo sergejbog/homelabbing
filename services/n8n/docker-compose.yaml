@@ -95,6 +95,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
 
   # Runs Code node JavaScript and Python. The launcher connects to n8n's
   # task broker and starts a runner when a task arrives; an idle runner
@@ -127,6 +129,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        tag: "{{.Name}}"
 
   n8n-db:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
@@ -168,6 +171,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        tag: "{{.Name}}"
 
 networks:
   # Shared with Traefik. internal: no internet through it.

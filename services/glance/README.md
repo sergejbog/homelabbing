@@ -42,7 +42,8 @@ Commented out in `home.yml`. To turn one on, add its keys to Infisical
   monitors on one by name). `widgets/monitor.yml` already checks every Pi
   service itself.
 - `widgets/grafana.yml`: an iframe of a Grafana public dashboard. Key:
-  `GRAFANA_PUBLIC_DASHBOARD_ID`. No Grafana on the Pi yet.
+  `GRAFANA_PUBLIC_DASHBOARD_ID`: share a dashboard publicly in the Pi's
+  Grafana (`services/grafana`) and use the id from its link.
 - `widgets/komodo.yml`: keys `KOMODO_API_KEY` and `KOMODO_API_SECRET`. The
   API calls go to `http://komodo-core:9120` over the `proxy` network; the
   links point at `https://komodo.pi.sniperoo.app`. Use a service user with
