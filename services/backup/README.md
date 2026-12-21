@@ -19,7 +19,9 @@ Three Komodo procedures per server (Europe/Skopje time):
      that can read every table and change nothing (`pg_read_all_data`),
      made by `backup-host.sh pg-reader`;
    - `dump-uptime-kuma`: a `VACUUM INTO` copy of its SQLite database to
-     `kuma.db`, checked with `PRAGMA integrity_check`.
+     `kuma.db`, checked with `PRAGMA integrity_check`;
+   - `dump-grafana`: the same for Grafana's database, to `grafana.db`.
+     Its logs, metrics and traces are not backed up.
 
    **One stack job per stage:** Komodo marks the stack busy for a
    `RunStackService` and refuses a second one while it runs, so jobs of
@@ -140,6 +142,11 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
 - Uptime Kuma: stop it, put `dumps/uptime-kuma/kuma.db` in place as
   `data/kuma.db` (owned 65522, no `-wal`/`-shm` files next to it) with
   the rest of `data/`, and start it.
+- Grafana: stop it, put `dumps/grafana/grafana.db` in place as
+  `/srv/grafana/grafana/grafana.db` (owned 65518), and start it with the
+  same `GRAFANA_SECRET_KEY` (Infisical `/grafana`, also in Vaultwarden),
+  or it can't read the data source passwords saved in the UI. Logs,
+  metrics and traces start empty.
 - ntfy is not backed up: recreate the owner's account
   (`services/ntfy/README.md`).
 - After restoring a Postgres database, rerun `pg-reader` for it: a dump

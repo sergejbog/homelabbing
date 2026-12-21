@@ -1,0 +1,38 @@
+# Mimir, single process, files on disk. Metrics older than 30 days are deleted.
+# Its folders are relative by default, so they all land in the working
+# directory that docker-compose.yaml sets: /data.
+multitenancy_enabled: false
+target: all
+
+server:
+  http_listen_port: 9009
+  log_level: warn
+
+# Mimir 3 defaults to Kafka in front of the ingester. One Pi needs neither
+# Kafka nor replicas: the classic path writes straight to the ingester.
+ingest_storage:
+  enabled: false
+
+ingester:
+  push_grpc_method_enabled: true
+  ring:
+    replication_factor: 1
+    kvstore:
+      store: inmemory
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+
+blocks_storage:
+  backend: filesystem
+
+ruler_storage:
+  backend: filesystem
+
+limits:
+  compactor_blocks_retention_period: 30d
+  out_of_order_time_window: 10m
+
+usage_stats:
+  enabled: false

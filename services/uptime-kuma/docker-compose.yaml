@@ -54,6 +54,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
 
   # Creates, updates and deletes what monitors/ defines (one file per monitor
   # or notification; the file name is its AutoKuma id), checking every 5 s.
@@ -106,6 +108,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        tag: "{{.Name}}"
 
 networks:
   # Shared with Traefik and the other services. internal: no internet.

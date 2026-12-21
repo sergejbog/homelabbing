@@ -7,7 +7,8 @@
   # - uptime-kuma.yml: needs a status page with the slug "homepage" in
   #   Uptime Kuma, kept by hand. The monitor widget below checks the same
   #   services itself.
-  # - grafana.yml: no Grafana on the Pi.
+  # - grafana.yml: needs a public dashboard in the Pi's Grafana and its id
+  #   as GRAFANA_PUBLIC_DASHBOARD_ID in Infisical /glance (README.md).
   # - komodo.yml: needs KOMODO_API_KEY and KOMODO_API_SECRET in Infisical
   #   /glance first (README.md); Glance won't start with them unset.
   # Comment out whole `$include:` lines only: Glance fills in variables even

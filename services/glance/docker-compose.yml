@@ -54,6 +54,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
 
 networks:
   # Outbound for the widgets that fetch from the internet.

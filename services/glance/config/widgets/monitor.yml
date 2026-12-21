@@ -37,6 +37,10 @@
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health
       icon: sh:reactive-resume
+    - title: Grafana
+      url: https://grafana.${DOMAIN_NAME}
+      check-url: http://grafana:3000/api/health
+      icon: sh:grafana
     - title: Uptime Kuma
       url: https://uptime-kuma.${DOMAIN_NAME}
       check-url: http://uptime-kuma:3001/api/entry-page

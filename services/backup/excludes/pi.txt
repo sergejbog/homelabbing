@@ -48,6 +48,17 @@
 /srv/n8n/home/.cache
 /srv/n8n/home/.npm
 /srv/n8n/home/.n8n/n8nEventLog*.log
+# Grafana: the live database (dump-grafana copies it first), and the
+# plugins, which it installs again at start. Logs, metrics and traces are
+# not backed up: they only describe the past, and they are the bulk of it.
+/srv/grafana/grafana/grafana.db
+/srv/grafana/grafana/grafana.db-*
+/srv/grafana/grafana/plugins
+/srv/grafana/loki
+/srv/grafana/mimir
+/srv/grafana/tempo
+/srv/grafana/otel-collector
+
 # The books and comics themselves: replaceable, and soon too big (an HDD,
 # 100 GB+). The owner's choice, 2026-11-26. BookOrbit's database dump and
 # data/ (covers) are still backed up: reading progress, stats, settings,
