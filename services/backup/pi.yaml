@@ -212,6 +212,37 @@ services:
     tmpfs:
       - /tmp
 
+  dump-vikunja:
+    # Vikunja's image has no shell and no sqlite3 CLI either; same image as
+    # dump-grafana, same read-only mount, run as Vikunja's uid.
+    image: louislam/uptime-kuma:2.5.13-slim-rootless@sha256:fcd08ebd043fbd3ab05a5d58d908d64fe72d05afab67aa0616aa7e623c4bd227
+    profiles: [jobs]
+    restart: "no"
+    user: "65514:65514"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 32
+    network_mode: none
+    # Vikunja leaves most of its data in vikunja.db-wal, even when stopped,
+    # so a copy of vikunja.db alone can be almost empty. VACUUM INTO reads
+    # both and writes one complete file.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        rm -f /dumps/vikunja.db.tmp
+        sqlite3 /data/vikunja.db ".timeout 30000" "VACUUM INTO '/dumps/vikunja.db.tmp'"
+        test "$$(sqlite3 /dumps/vikunja.db.tmp 'PRAGMA integrity_check')" = ok
+        mv -f /dumps/vikunja.db.tmp /dumps/vikunja.db
+        ls -l /dumps/vikunja.db
+    volumes:
+      - /srv/vikunja/db:/data:ro
+      - /srv/backup/dumps/vikunja:/dumps
+    tmpfs:
+      - /tmp
+
 # Passwords of the "backup" roles, root:<the job's gid> 0640.
 secrets:
   infisical_db_password:

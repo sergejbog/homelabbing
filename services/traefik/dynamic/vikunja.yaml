@@ -1,0 +1,16 @@
+# Vikunja at https://vikunja.pi.sniperoo.app: the web app, the API (/api),
+# CalDAV (/dav) and the MCP server (/api/v2/mcp). Deployed with the traefik
+# stack. No tls section: the https entrypoint's wildcard applies (see
+# traefik.yaml).
+http:
+  routers:
+    vikunja:
+      rule: Host(`vikunja.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: vikunja
+  services:
+    vikunja:
+      loadBalancer:
+        servers:
+          - url: http://vikunja:3456
