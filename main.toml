@@ -45,6 +45,25 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "grafana"
+description = "Grafana at https://grafana.pi.sniperoo.app, with Loki, Mimir, Tempo, an OpenTelemetry collector and node-exporter. State in /srv/grafana. Secrets from Infisical /grafana."
+[stack.config]
+server = "pi"
+links = ["https://grafana.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/grafana"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh grafana"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh grafana"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "home-assistant"
 description = "Home Assistant at https://ha.pi.sniperoo.app. Config and state in /srv/home-assistant/config. No secrets in the stack."
 [stack.config]
@@ -168,12 +187,31 @@ file_paths = ["docker-compose.yaml"]
 ##
 
 [[stack]]
+name = "vikunja"
+description = "Vikunja (tasks) at https://vikunja.pi.sniperoo.app (MCP at /api/v2/mcp). State in /srv/vikunja. Secret from Infisical /vikunja."
+[stack.config]
+server = "pi"
+links = ["https://vikunja.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/vikunja"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh vikunja"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh vikunja"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "backup-pi"
 description = "Backup jobs for the Pi (services/backup). Never deployed: the backup-pi procedures run its services. Pinned to a commit; change it with a PR that bumps the sha."
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "d7671b3f0277364277c7f3f128852930839d547a"
+commit = "dff0a8ed889b34dc484d7c2a5451ee2b7017491b"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
@@ -235,6 +273,20 @@ name = "Reactive Resume"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-reactive-resume", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Grafana"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-grafana", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Vikunja"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vikunja", no_tty = true }, enabled = true }
 ]
 
 ##

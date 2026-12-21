@@ -1,0 +1,64 @@
+# Vikunja (tasks and projects) for vikunja.pi.sniperoo.app on the Pi, tailnet
+# only. Komodo stack "vikunja" (main.toml) deploys this folder. Its state is
+# in /srv/vikunja, never in git; README.md has the first deploy.
+#
+# - One container: the web app, the API, CalDAV and the MCP server are one
+#   program, and SQLite is enough for a household (about 40 MB of memory in
+#   all). It runs as an unused uid, read-only, with no capabilities.
+# - The secret comes from Infisical (Homelab -> prod -> /vikunja). The
+#   stack's pre_deploy writes it to .env here and post_deploy deletes it. It
+#   shows in `docker inspect vikunja`.
+# - No egress: nothing in use needs the internet. Email, webhooks to public
+#   addresses, Gravatar and the Todoist/Trello importers would.
+name: vikunja
+
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
+    container_name: vikunja
+    restart: unless-stopped
+    user: "65514:65514"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: https://vikunja.pi.sniperoo.app/
+      # Signs the logins, nothing else. If it is empty, Vikunja makes up a
+      # new one at every start, which signs everyone out.
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SERVICE_SECRET:-}
+      VIKUNJA_SERVICE_TIMEZONE: Europe/Skopje
+      # Accounts are made on the command line (README.md).
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+      # Honour X-Forwarded-For only from the proxy network (Traefik), so the
+      # login rate limit counts per visitor, not for everyone together.
+      VIKUNJA_SERVICE_IPEXTRACTIONMETHOD: xff
+      VIKUNJA_SERVICE_TRUSTEDPROXIES: 172.18.0.0/16
+    volumes:
+      # vikunja.db (SQLite, WAL mode). The image sets this path.
+      - /srv/vikunja/db:/db
+      # Attachments and project backgrounds.
+      - /srv/vikunja/files:/app/vikunja/files
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+    # No healthcheck on purpose. The image has no shell or curl, only
+    # `vikunja healthcheck`, which never asks the running server: it opens
+    # the database in a second process and runs the migrations again, even
+    # while the server is still migrating. Uptime Kuma checks /health over
+    # HTTP instead, which covers the server and its database.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true

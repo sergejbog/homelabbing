@@ -60,6 +60,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
 
 secrets:
   admin_token:

@@ -1,0 +1,9 @@
+apiVersion: 1
+
+# The JSON files in dashboards/. Dashboards made in the UI are kept in
+# grafana.db instead and are not touched.
+providers:
+  - name: git
+    type: file
+    options:
+      path: /etc/grafana/dashboards

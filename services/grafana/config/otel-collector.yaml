@@ -1,0 +1,88 @@
+extensions:
+  # Read positions of the log files, so a restart neither repeats nor skips.
+  file_storage:
+    directory: /var/lib/otelcol
+
+receivers:
+  # Docker's log files, one JSON object per line: log, stream, time, and
+  # attrs.tag, the container name (each stack's logging options set the tag).
+  file_log:
+    include: [/var/lib/docker/containers/*/*-json.log]
+    include_file_name: false
+    include_file_path: true
+    start_at: beginning
+    storage: file_storage
+    operators:
+      - type: json_parser
+        timestamp:
+          parse_from: attributes.time
+          layout_type: gotime
+          layout: "2006-01-02T15:04:05.999999999Z07:00"
+      # Its own log lines would feed themselves back in.
+      - type: filter
+        expr: 'attributes.attrs?.tag == "otel-collector"'
+      # A container without a tag goes by its short id.
+      - type: regex_parser
+        parse_from: attributes["log.file.path"]
+        regex: '/(?P<container_id>[0-9a-f]{12})[0-9a-f]{52}-json\.log$'
+      - type: add
+        field: resource["service.name"]
+        value: EXPR(attributes.attrs?.tag ?? attributes.container_id)
+      - type: add
+        field: body
+        value: EXPR(trimSuffix(attributes.log, "\n"))
+      - type: retain
+        fields: [attributes.stream]
+
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: node
+          scrape_interval: 60s
+          static_configs:
+            - targets: ["10.91.0.1:9100"]
+              labels:
+                instance: raspberry-pi
+
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 180
+    spike_limit_mib: 40
+  batch: {}
+
+exporters:
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+  otlp_http/mimir:
+    endpoint: http://mimir:9009/otlp
+  otlp_grpc/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+service:
+  extensions: [file_storage]
+  telemetry:
+    logs:
+      level: warn
+  pipelines:
+    logs:
+      receivers: [file_log, otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/loki]
+    metrics:
+      receivers: [prometheus, otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/mimir]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_grpc/tempo]
