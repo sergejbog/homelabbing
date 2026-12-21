@@ -1,0 +1,10 @@
+# Grafana, checked straight over the proxy network (same path as its
+# container healthcheck). Loki, Mimir and Tempo aren't on that network.
+type = "http"
+name = "Grafana"
+url = "http://grafana:3000/api/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2
