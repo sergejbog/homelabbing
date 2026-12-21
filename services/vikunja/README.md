@@ -1,0 +1,94 @@
+# Vikunja: tasks and projects on the Pi
+
+`https://vikunja.pi.sniperoo.app`, tailnet only, behind the Pi's Traefik
+(route file `services/traefik/dynamic/vikunja.yaml`). Komodo stack `vikunja`
+deploys this folder. It is the self-hosted replacement for TickTick.
+
+| Container | Image | uid | Networks | Data |
+|---|---|---|---|---|
+| `vikunja` | `vikunja/vikunja:2.9.1` | 65514 | `proxy` | `/srv/vikunja/db` (SQLite `vikunja.db`), `/srv/vikunja/files` (attachments) |
+
+- The image is pinned by multi-arch digest. The container is `read_only`
+  with `cap_drop: ALL`. It uses about 40 MB when idle (measured on the PC).
+- **SQLite, not Postgres:** one container less, and enough for a few people.
+- **No internet access.** So no email, no webhooks to public addresses and
+  no Todoist or Trello import. The TickTick import is a file upload and
+  works.
+- **Sign-up is off.** Accounts are made on the command line (below).
+- **No container healthcheck,** so Komodo shows it as running, not healthy.
+  Uptime Kuma checks it over HTTP (`docker-compose.yaml` says why).
+
+## First deploy
+
+1. On the Pi:
+
+   ```sh
+   sudo install -d -o root -g root -m 0700 /srv/vikunja
+   sudo install -d -o 65514 -g 65514 -m 0700 /srv/vikunja/db /srv/vikunja/files
+   sudo bash /home/serbog/backup-setup/setup/backup-host.sh prep vikunja:65514
+   ```
+
+2. Infisical, Homelab → prod → folder `/vikunja`: `VIKUNJA_SERVICE_SECRET`,
+   from `openssl rand -hex 32`. It signs the logins and nothing else, so it
+   needs no copy in Vaultwarden: a new value only signs everyone out. If it
+   is missing, everyone is signed out at every restart.
+3. Merge, then Execute the `pi` sync. Deploy `traefik` (new route file),
+   then `vikunja`.
+4. Make an account for each person. It asks for a password (8 to 72
+   characters):
+
+   ```sh
+   sudo docker exec -it vikunja /app/vikunja/vikunja user create -u <username> -e <email>
+   ```
+
+   The email is only a label here, since nothing is ever sent.
+5. Log in, then Settings → turn on two-factor authentication.
+6. Pull `uptime-kuma` and `glance` (each has its own clone of the repo):
+   the monitor and the Glance entry appear.
+7. Run `dump-vikunja` once from Komodo (stack `backup-pi`, or the procedure
+   `backup-pi-dumps`).
+
+A forgotten password can't be reset by email. Set a new one with
+`sudo docker exec -it vikunja /app/vikunja/vikunja user reset-password <username> --direct`.
+
+## Moving from TickTick
+
+In TickTick on the web: Settings → Account → Backup, which downloads a CSV.
+In Vikunja: Settings → Import from other services → TickTick. Everything
+lands under a project "Migrated from TickTick".
+
+**Repeats are not imported**, so set them again on the repeating tasks. The
+import can't be undone in one step, so check the result before adding new
+tasks.
+
+## Clients
+
+- **Phone:** the Vikunja app (Android and iPhone). The phone must be on the
+  tailnet; the server address is `https://vikunja.pi.sniperoo.app`. The new
+  app with widgets and offline reminders is a beta (1.0.0-beta.2,
+  2026-12-17), from `https://github.com/go-vikunja/app/releases`.
+- **Windows:** the browser, or the desktop app from
+  `https://dl.vikunja.io/desktop/`.
+- **Reminders come from the phone app.** The server has no way to send them
+  itself: that would need an SMTP server, or webhooks to ntfy.
+- **MCP** (for Claude Code): `https://vikunja.pi.sniperoo.app/api/v2/mcp`.
+  Settings → MCP makes the token and shows the setup command. There is no
+  OAuth yet, so whoever has the token has that access: give it only the
+  permissions it needs and an expiry date. Claude on the web can't use it,
+  because it can't reach the tailnet.
+- **CalDAV:** `https://vikunja.pi.sniperoo.app/dav`, with a CalDAV token from
+  the settings.
+
+## Backups
+
+The `backup-pi` stack's `dump-vikunja` job copies the database every night
+with `VACUUM INTO`, and restic uploads that copy and the attachments. Never
+copy `vikunja.db` by hand: most of the data sits in `vikunja.db-wal` next to
+it, even when Vikunja is stopped. Restoring: `services/backup/README.md`.
+
+## Upgrades
+
+Bump the tag and digest (`docker buildx imagetools inspect
+vikunja/vikunja:<version>` prints the digest). Vikunja migrates the database
+at start; the nightly dump has the previous state. Read the changelog first:
+`https://github.com/go-vikunja/vikunja/blob/main/CHANGELOG.md`.

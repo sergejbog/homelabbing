@@ -58,6 +58,9 @@
 /srv/grafana/mimir
 /srv/grafana/tempo
 /srv/grafana/otel-collector
+# Vikunja: the live database; dump-vikunja copies it first. Attachments
+# (/srv/vikunja/files) are backed up as files.
+/srv/vikunja/db
 
 # The books and comics themselves: replaceable, and soon too big (an HDD,
 # 100 GB+). The owner's choice, 2026-11-26. BookOrbit's database dump and

@@ -187,6 +187,25 @@ file_paths = ["docker-compose.yaml"]
 ##
 
 [[stack]]
+name = "vikunja"
+description = "Vikunja (tasks) at https://vikunja.pi.sniperoo.app (MCP at /api/v2/mcp). State in /srv/vikunja. Secret from Infisical /vikunja."
+[stack.config]
+server = "pi"
+links = ["https://vikunja.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/vikunja"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh vikunja"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh vikunja"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "backup-pi"
 description = "Backup jobs for the Pi (services/backup). Never deployed: the backup-pi procedures run its services. Pinned to a commit; change it with a PR that bumps the sha."
 [stack.config]
@@ -261,6 +280,13 @@ name = "Grafana"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-grafana", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Vikunja"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vikunja", no_tty = true }, enabled = true }
 ]
 
 ##

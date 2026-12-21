@@ -1,0 +1,11 @@
+# Vikunja, checked straight over the proxy network. /health also checks the
+# database. The container has no healthcheck of its own, so this is the only
+# one (services/vikunja/docker-compose.yaml says why).
+type = "http"
+name = "Vikunja"
+url = "http://vikunja:3456/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2
