@@ -100,8 +100,8 @@ outside, so Vikunja's own image stays the official one:
 - **MCP** (for Claude Code): `https://vikunja.pi.sniperoo.app/api/v2/mcp`.
   Settings → MCP makes the token and shows the setup command. There is no
   OAuth yet, so whoever has the token has that access: give it only the
-  permissions it needs and an expiry date. Claude on the web can't use it,
-  because it can't reach the tailnet.
+  permissions it needs and an expiry date. Claude on the web and on the
+  phone can't reach the tailnet: they use `services/vikunja-mcp`.
 - **CalDAV:** `https://vikunja.pi.sniperoo.app/dav`, with a CalDAV token from
   the settings.
 
