@@ -1,0 +1,39 @@
+# What the internet may reach: Vikunja's MCP server, exactly this path, from
+# Anthropic's servers. No other rule exists, so everything else is a 404: the
+# login page, the rest of the API and CalDAV.
+#
+# The address check keeps bots out. It doesn't prove it is the owner's
+# Claude, since everyone's Claude comes from these addresses: the Vikunja
+# token does that.
+http:
+  routers:
+    mcp:
+      rule: Path(`/api/v2/mcp`)
+      entryPoints:
+        - public
+      middlewares:
+        - anthropic-only
+        - rate-limit
+      service: vikunja
+  middlewares:
+    anthropic-only:
+      ipAllowList:
+        # "Connectors" under "Outbound IP addresses" at
+        # https://platform.claude.com/docs/en/api/ip-addresses (2026-12-22).
+        # If Claude suddenly gets a 403, look there first.
+        sourceRange:
+          - 160.79.104.0/21
+          - 153.61.216.0/21
+        ipStrategy:
+          # The last address in X-Forwarded-For: the one Tailscale put there.
+          depth: 1
+    # For all callers together, so a stolen token can't hammer the Pi.
+    rate-limit:
+      rateLimit:
+        average: 10
+        burst: 50
+  services:
+    vikunja:
+      loadBalancer:
+        servers:
+          - url: http://vikunja:3456

@@ -206,6 +206,24 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "vikunja-mcp"
+description = "PUBLIC: Vikunja's MCP server for Claude, over Tailscale Funnel, for Anthropic's addresses only. Deploy vikunja first. State in /srv/vikunja-mcp. Secret from Infisical /vikunja-mcp."
+[stack.config]
+server = "pi"
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/vikunja-mcp"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh vikunja-mcp"
+post_deploy.path = "../../scripts"
+post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh vikunja-mcp"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "backup-pi"
 description = "Backup jobs for the Pi (services/backup). Never deployed: the backup-pi procedures run its services. Pinned to a commit; change it with a PR that bumps the sha."
 [stack.config]

@@ -1,0 +1,117 @@
+# Public way in to Vikunja's MCP server, and nothing else, so Claude can use
+# it on the web and on the phone: Claude connects from Anthropic's servers,
+# which can't reach the tailnet. Komodo stack "vikunja-mcp" (main.toml)
+# deploys this folder. README.md has the first deploy.
+#
+#   Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja
+#
+# - THE ONLY PUBLIC ENTRANCE ON THE PI. It has its own Tailscale node and its
+#   own Traefik, so the main Traefik and everything behind it stay tailnet
+#   only. Never add routes for other services here.
+# - tailscale has the internet but can't reach Vikunja; gateway can reach
+#   Vikunja but has no internet. Neither is on the proxy network.
+# - Deploy the vikunja stack first: it makes the vikunja_mcp network.
+name: vikunja-mcp
+
+services:
+  # The tailnet node vikunja-mcp (tag:vikunja-mcp). Holds the certificate,
+  # decrypts the requests and hands them to gateway. serve.json turns the
+  # funnel on.
+  tailscale:
+    # The version on the Pi itself, and Tailscale's "stable" tag.
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    container_name: vikunja-mcp-tailscale
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_healthy
+    user: "65512:65512"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    pids_limit: 128
+    environment:
+      TS_HOSTNAME: vikunja-mcp
+      # Single-use key, from Infisical (/vikunja-mcp). Only the first start
+      # needs it: after that the login is in the state folder.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      # No TUN device and no changes to the host's network.
+      TS_USERSPACE: "true"
+      TS_SOCKET: /tmp/tailscaled.sock
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      # The folder, not the file: Tailscale watches it for changes.
+      - ./tailscale:/config:ro
+      # The node's key and the certificate.
+      - /srv/vikunja-mcp/tailscale:/var/lib/tailscale
+    tmpfs:
+      - /tmp
+    networks:
+      - egress
+      - gateway
+    # 200 once the node is logged in and has a tailnet address.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9002/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+  # Lets through one path, from Anthropic's addresses only
+  # (dynamic/mcp.yaml). Same image as the main Traefik.
+  gateway:
+    image: traefik:v3.7.20@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+    container_name: vikunja-mcp-gateway
+    restart: unless-stopped
+    user: "65511:65511"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    volumes:
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+    tmpfs:
+      - /tmp
+    networks:
+      - gateway
+      - vikunja_mcp
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Outbound for Tailscale. Nothing is published.
+  egress: {}
+  # tailscale to gateway. internal: no internet.
+  gateway:
+    internal: true
+  # gateway to Vikunja. Made by the vikunja stack; internal too.
+  vikunja_mcp:
+    name: vikunja_mcp
+    external: true
