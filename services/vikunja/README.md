@@ -62,24 +62,33 @@ lands under a project "Migrated from TickTick".
 import can't be undone in one step, so check the result before adding new
 tasks.
 
-## Fold arrows for subtasks
+## Fold arrows and links in titles
 
-Vikunja 2.9.1 can't fold subtasks in the List view. The request is
-`go-vikunja/vikunja#4716`, and pull request #4728 for it was still open on
-2026-12-22. Until a release has it, `vikunja-fold` adds the arrows from
-outside, so Vikunja's own image stays the official one:
+`vikunja-fold` adds two things that Vikunja 2.9.1 can't do, from outside, so
+Vikunja's own image stays the official one:
+
+- **Fold arrows** for subtasks in the List view. The request is
+  `go-vikunja/vikunja#4716`; pull request #4728 for it was still open on
+  2026-12-22.
+- **Links in task titles** (`go-vikunja/vikunja#488`). Write
+  `Read this https://example.com` or `[Read this](https://example.com)`: the
+  title shows as "Read this" with a button that opens the link. Clicking the
+  title still opens the task. The saved title keeps the address, and that is
+  what the task's own page and the phone app show.
+
+How it works:
 
 - Traefik sends page loads to `vikunja-fold` (nginx), which fetches the page
   from Vikunja and adds one script tag, `fold/fold.js`. The API, CalDAV, the
   MCP server and the phone app never pass through it.
 - If `vikunja-fold` is down or returns an error, Traefik goes straight to
-  Vikunja: the arrows are gone, everything else works.
+  Vikunja: the additions are gone, everything else works.
 - Folded tasks are remembered per browser. Folded subtasks show up while they
   are selected, so a bulk edit never changes tasks you can't see.
 - It works in the browser. The phone app doesn't load it.
-- **After a Vikunja upgrade,** open a list with subtasks. No arrows means
-  Vikunja changed its HTML and `fold.js` needs a look. Two arrows means
-  Vikunja can do it now: remove this.
+- **After a Vikunja upgrade,** open a list with subtasks and a title with a
+  link. If one is missing, Vikunja changed its HTML and `fold.js` needs a
+  look. If one shows twice, Vikunja can do it now: remove that part.
 - **Removing it:** delete the `vikunja-pages` router and the `vikunja-pages`
   and `vikunja-fold` services from `services/traefik/dynamic/vikunja.yaml`
   and deploy `traefik`. Then delete the `vikunja-fold` service here and the
