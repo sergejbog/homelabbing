@@ -2,6 +2,10 @@
 # CalDAV (/dav) and the MCP server (/api/v2/mcp). Deployed with the traefik
 # stack. No tls section: the https entrypoint's wildcard applies (see
 # traefik.yaml).
+#
+# Page loads go through vikunja-fold, which adds the fold arrows for
+# subtasks (services/vikunja/fold). Everything else, and everything when
+# vikunja-fold is down, goes straight to Vikunja.
 http:
   routers:
     vikunja:
@@ -9,8 +13,33 @@ http:
       entryPoints:
         - https
       service: vikunja
+    vikunja-pages:
+      # The longer rule, so it is tried before the one above.
+      rule: >-
+        Host(`vikunja.pi.sniperoo.app`) && Method(`GET`)
+        && !PathPrefix(`/api`) && !PathPrefix(`/dav`)
+        && (PathPrefix(`/_fold/`) || HeaderRegexp(`Accept`, `text/html`))
+      entryPoints:
+        - https
+      service: vikunja-pages
   services:
     vikunja:
       loadBalancer:
         servers:
           - url: http://vikunja:3456
+    vikunja-pages:
+      failover:
+        service: vikunja-fold
+        fallback: vikunja
+        # Covers the seconds before the health check notices.
+        errors:
+          status:
+            - "500-504"
+    vikunja-fold:
+      loadBalancer:
+        healthCheck:
+          path: /_fold/health
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://vikunja-fold:8080
