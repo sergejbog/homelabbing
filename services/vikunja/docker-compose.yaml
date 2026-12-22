@@ -57,6 +57,36 @@ services:
         # The name its logs get in Loki (services/grafana).
         tag: "{{.Name}}"
 
+  # Adds fold arrows for subtasks to the List view, which Vikunja can't do
+  # yet (go-vikunja/vikunja#4716). Vikunja's own image stays untouched, so
+  # upgrades work as before. Traefik sends only page loads here and skips it
+  # when it is down. README.md says how to remove it.
+  vikunja-fold:
+    image: nginx:1.31.11-alpine-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
+    container_name: vikunja-fold
+    restart: unless-stopped
+    user: "65513:65513"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 16
+    # Skips the image's start script, which wants to edit its own config.
+    entrypoint: ["nginx", "-c", "/etc/nginx/fold/nginx.conf", "-g", "daemon off;"]
+    volumes:
+      - ./fold:/etc/nginx/fold:ro
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
 networks:
   # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
   proxy:
