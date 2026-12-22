@@ -9,6 +9,7 @@
 /srv/bookorbit/postgres
 /srv/n8n/postgres
 /srv/reactive-resume/postgres
+/srv/sparkyfitness/postgres
 /srv/komodo/mongo
 /srv/vaultwarden/data/db.sqlite3
 /srv/vaultwarden/data/db.sqlite3-*

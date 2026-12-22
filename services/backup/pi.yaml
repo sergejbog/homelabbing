@@ -113,6 +113,27 @@ services:
     networks:
       - reactive-resume_db
 
+  dump-sparkyfitness:
+    <<: *pg-dump
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    # The uid of sparkyfitness-db. It has no passwd entry, hence HOME.
+    # Its "backup" role needs BYPASSRLS (pg-reader ... --bypass-rls): with
+    # row-level security pg_dump stops instead of leaving rows out.
+    user: "65508:65508"
+    environment:
+      PGHOST: sparkyfitness-db
+      PGDATABASE: sparkyfitness
+      PGUSER: backup
+      PGCONNECT_TIMEOUT: "10"
+      HOME: /tmp
+    secrets:
+      - source: sparkyfitness_db_password
+        target: db_password
+    volumes:
+      - /srv/backup/dumps/sparkyfitness:/dumps
+    networks:
+      - sparkyfitness_db
+
   dump-vaultwarden:
     image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
     profiles: [jobs]
@@ -253,6 +274,8 @@ secrets:
     file: /srv/backup/dump-secrets/n8n_db_password
   reactive_resume_db_password:
     file: /srv/backup/dump-secrets/reactive-resume_db_password
+  sparkyfitness_db_password:
+    file: /srv/backup/dump-secrets/sparkyfitness_db_password
 
 networks:
   # The stacks' private database networks. No internet.
@@ -267,4 +290,7 @@ networks:
     external: true
   reactive-resume_db:
     name: reactive-resume_db
+    external: true
+  sparkyfitness_db:
+    name: sparkyfitness_db
     external: true

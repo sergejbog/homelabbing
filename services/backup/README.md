@@ -22,7 +22,9 @@ Three Komodo procedures per server (Europe/Skopje time):
      `kuma.db`, checked with `PRAGMA integrity_check`;
    - `dump-grafana`: the same for Grafana's database, to `grafana.db`.
      Its logs, metrics and traces are not backed up;
-   - `dump-vikunja`: the same for Vikunja's database, to `vikunja.db`.
+   - `dump-vikunja`: the same for Vikunja's database, to `vikunja.db`;
+   - `dump-sparkyfitness`: `pg_dump` again, with a `backup` role that also
+     sees through row-level security (`pg-reader ... --bypass-rls`).
 
    **One stack job per stage:** Komodo marks the stack busy for a
    `RunStackService` and refuses a second one while it runs, so jobs of
@@ -88,7 +90,8 @@ Retention (applied from the PC): 7 daily, 4 weekly, 6 monthly.
    job per stage.
 4. On the server, as root: copy `setup/backup-host.sh` there, then run
    `prep` with that server's dump folders and their uids, and
-   `pg-reader <dump> <container> <superuser> <gid>` for each Postgres.
+   `pg-reader <dump> <container> <superuser> <gid>` for each Postgres
+   (add `--bypass-rls` if it uses row-level security, like SparkyFitness).
    Run each dump job once by hand (`docker compose -p backup-<server>
    -f docker-compose.yaml -f <server>.yaml --profile jobs run --rm <job>`
    with `SERVER=<server>`).
@@ -151,6 +154,10 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
 - Vikunja: stop it, delete `vikunja.db-wal` and `vikunja.db-shm` in
   `/srv/vikunja/db`, put `dumps/vikunja/vikunja.db` there as `vikunja.db`
   and restore `/srv/vikunja/files` (all owned 65514), then start it.
+- SparkyFitness: restore `dumps/sparkyfitness/db.dump` into a new
+  `sparkyfitness-db` as the role `sparky`, and `/srv/sparkyfitness/uploads`
+  (owned 65509). Use the same keys (Infisical `/sparkyfitness`), then rerun
+  `pg-reader` with `--bypass-rls`.
 - ntfy is not backed up: recreate the owner's account
   (`services/ntfy/README.md`).
 - After restoring a Postgres database, rerun `pg-reader` for it: a dump
