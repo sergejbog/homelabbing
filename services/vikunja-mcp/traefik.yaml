@@ -1,0 +1,38 @@
+# Static config for the public gateway's Traefik. Not the main one: that is
+# services/traefik, tailnet only.
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+  # Drop headers like X_Forwarded_For that imitate a real one.
+  aliasHeadersStrategy: delete
+
+log:
+  level: INFO
+
+# Every request from the internet, with the caller's real address. Traefik
+# leaves the headers out, so the token is never logged.
+accessLog: {}
+
+entryPoints:
+  public:
+    address: ":8080"
+    forwardedHeaders:
+      # Take the caller's address from X-Forwarded-For. Safe because only the
+      # tailscale container can connect here, and it replaces whatever the
+      # caller sent. These are Docker's own ranges; if a network ever falls
+      # outside them, everyone gets a 403.
+      trustedIPs:
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  ping:
+    # Container-internal, used by the healthcheck.
+    address: ":8082"
+
+ping:
+  entryPoint: ping
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
