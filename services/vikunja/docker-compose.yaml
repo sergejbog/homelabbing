@@ -44,6 +44,7 @@ services:
       - /tmp
     networks:
       - proxy
+      - vikunja_mcp
     # No healthcheck on purpose. The image has no shell or curl, only
     # `vikunja healthcheck`, which never asks the running server: it opens
     # the database in a second process and runs the migrations again, even
@@ -92,3 +93,8 @@ networks:
   proxy:
     name: proxy
     external: true
+  # The public MCP gateway (services/vikunja-mcp) reaches Vikunja over this
+  # one and sees nothing else. internal: no internet.
+  vikunja_mcp:
+    name: vikunja_mcp
+    internal: true
