@@ -3,9 +3,10 @@
 # stack. No tls section: the https entrypoint's wildcard applies (see
 # traefik.yaml).
 #
-# Page loads go through vikunja-fold, which adds the fold arrows for
-# subtasks (services/vikunja/fold). Everything else, and everything when
-# vikunja-fold is down, goes straight to Vikunja.
+# Page loads and the MCP server go through vikunja-fold, which adds the fold
+# arrows for subtasks and the pointer to the project rules
+# (services/vikunja/fold). Everything else, and everything when vikunja-fold
+# is down, goes straight to Vikunja.
 http:
   routers:
     vikunja:
@@ -22,6 +23,11 @@ http:
       entryPoints:
         - https
       service: vikunja-pages
+    vikunja-mcp:
+      rule: Host(`vikunja.pi.sniperoo.app`) && Path(`/api/v2/mcp`)
+      entryPoints:
+        - https
+      service: vikunja-mcp
   services:
     vikunja:
       loadBalancer:
@@ -43,3 +49,16 @@ http:
           timeout: 3s
         servers:
           - url: http://vikunja-fold:8080
+    vikunja-mcp:
+      # No "errors" here: a retry could create a task twice.
+      failover:
+        service: vikunja-rules
+        fallback: vikunja
+    vikunja-rules:
+      loadBalancer:
+        healthCheck:
+          path: /_fold/health
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://vikunja-fold:8081

@@ -7,7 +7,7 @@ deploys this folder. It is the self-hosted replacement for TickTick.
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
 | `vikunja` | `vikunja/vikunja:2.9.1` | 65514 | `proxy` | `/srv/vikunja/db` (SQLite `vikunja.db`), `/srv/vikunja/files` (attachments) |
-| `vikunja-fold` | `nginx:1.31.11-alpine-slim` | 65513 | `proxy` | none |
+| `vikunja-fold` | `nginx:1.31.11-alpine-slim` | 65513 | `proxy`, `vikunja_mcp` | none |
 
 - The image is pinned by multi-arch digest. The container is `read_only`
   with `cap_drop: ALL`. It uses about 40 MB when idle (measured on the PC).
@@ -79,8 +79,8 @@ Vikunja's own image stays the official one:
 How it works:
 
 - Traefik sends page loads to `vikunja-fold` (nginx), which fetches the page
-  from Vikunja and adds one script tag, `fold/fold.js`. The API, CalDAV, the
-  MCP server and the phone app never pass through it.
+  from Vikunja and adds one script tag, `fold/fold.js`. The API, CalDAV and
+  the phone app never pass through it. The MCP server does, see below.
 - If `vikunja-fold` is down or returns an error, Traefik goes straight to
   Vikunja: the additions are gone, everything else works.
 - Folded tasks are remembered per browser. Folded subtasks show up while they
@@ -91,10 +91,34 @@ How it works:
   look. If one shows twice, Vikunja can do it now: remove that part.
 - **Removing it:** delete the `vikunja-pages` router and the `vikunja-pages`
   and `vikunja-fold` services from `services/traefik/dynamic/vikunja.yaml`
-  and deploy `traefik`. Then delete the `vikunja-fold` service here and the
-  `fold` folder, and deploy `vikunja`.
+  and deploy `traefik`. If the project rules below go too, also delete the
+  `vikunja-mcp` router and the `vikunja-mcp` and `vikunja-rules` services
+  there, and point `services/vikunja-mcp/dynamic/mcp.yaml` back to
+  `vikunja`. Then delete the `vikunja-fold` service here and the `fold`
+  folder, and deploy `vikunja`.
 - A change to `fold.js` is live after a pull of this stack. A change to
   `nginx.conf` needs a restart of `vikunja-fold`.
+
+## Project rules for Claude
+
+Every Claude that uses the MCP server is told to read a project's description
+before it adds or changes tasks there, and to follow the rules in it. That
+covers Claude Code on the PC and, through `services/vikunja-mcp`, Claude on
+the web and the phone.
+
+- **The rules are in Vikunja:** the project's description. Change them there,
+  no deploy needed. Shopping has the longest list, because an n8n job
+  calculates its nutrition tables and needs a fixed format.
+- **How:** Vikunja has no setting for this, so `vikunja-fold` (port 8081 in
+  `fold/nginx.conf`) adds one sentence to the MCP server's instructions and
+  to the descriptions of `tasks_create`, `tasks_bulk_create` and
+  `tasks_update`. If `vikunja-fold` is down, Traefik goes straight to Vikunja
+  and only the sentence is missing.
+- **It is a request, not a lock:** Claude can still get it wrong.
+- **After a Vikunja upgrade,** start a new Claude session and ask what the
+  description of Vikunja's `tasks_create` tool says. If "First read the
+  project" is missing, Vikunja changed its wording: adjust the `sub_filter`
+  lines.
 
 ## Clients
 
