@@ -31,9 +31,11 @@ Images are pinned by multi-arch digest; all three containers are
 
 ## Secrets: Infisical, Homelab → prod → `/n8n`
 
-The stack's `pre_deploy` writes them to `.env`
-(`scripts/fetch-secrets-pre-deploy.sh n8n`), compose interpolation hands
-each container only the keys it needs, and `post_deploy` deletes the file.
+The stack's `pre_deploy` (`scripts/fetch-secrets-pre-deploy.sh n8n --files
+...`) writes each one to a file in `/etc/komodo/secrets/n8n`, which only
+root can open. Each container mounts only the files it needs in
+`/run/secrets` and reads them through `*_FILE` variables. A new key must
+also be added to the `pre_deploy` command in `main.toml`.
 
 | Key | Value | Used by |
 |---|---|---|
@@ -57,9 +59,9 @@ Infisical, then clear the clipboard:
   `pi-n8n.sh restore`). Changing it later in Infisical breaks n8n's login
   to the database. To rotate it, run `ALTER USER n8n PASSWORD '...'` in
   `n8n-db` first, then update Infisical and deploy.
-- `N8N_RUNNERS_AUTH_TOKEN` can change at any time; deploy afterwards.
-- The values are container env vars, visible in `docker inspect` and in
-  Komodo's container view.
+- `N8N_RUNNERS_AUTH_TOKEN` can change at any time. Deploy afterwards, then
+  restart the stack: compose doesn't restart a container when only the
+  content of a secret file changes.
 
 ## The restore (once, before the first deploy)
 
