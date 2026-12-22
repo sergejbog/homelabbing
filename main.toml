@@ -102,9 +102,7 @@ webhook_enabled = false
 run_directory = "services/n8n"
 file_paths = ["docker-compose.yaml"]
 pre_deploy.path = "../../scripts"
-pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh n8n"
-post_deploy.path = "../../scripts"
-post_deploy.command = "bash ./cleanup-secrets-post-deploy.sh n8n"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh n8n --files N8N_ENCRYPTION_KEY DB_POSTGRESDB_PASSWORD N8N_RUNNERS_AUTH_TOKEN"
 compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
 compose_cmd_wrapper_include = ["config"]
 
