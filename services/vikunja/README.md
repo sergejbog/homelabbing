@@ -7,6 +7,7 @@ deploys this folder. It is the self-hosted replacement for TickTick.
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
 | `vikunja` | `vikunja/vikunja:2.9.1` | 65514 | `proxy` | `/srv/vikunja/db` (SQLite `vikunja.db`), `/srv/vikunja/files` (attachments) |
+| `vikunja-fold` | `nginx:1.31.11-alpine-slim` | 65513 | `proxy` | none |
 
 - The image is pinned by multi-arch digest. The container is `read_only`
   with `cap_drop: ALL`. It uses about 40 MB when idle (measured on the PC).
@@ -60,6 +61,31 @@ lands under a project "Migrated from TickTick".
 **Repeats are not imported**, so set them again on the repeating tasks. The
 import can't be undone in one step, so check the result before adding new
 tasks.
+
+## Fold arrows for subtasks
+
+Vikunja 2.9.1 can't fold subtasks in the List view. The request is
+`go-vikunja/vikunja#4716`, and pull request #4728 for it was still open on
+2026-12-22. Until a release has it, `vikunja-fold` adds the arrows from
+outside, so Vikunja's own image stays the official one:
+
+- Traefik sends page loads to `vikunja-fold` (nginx), which fetches the page
+  from Vikunja and adds one script tag, `fold/fold.js`. The API, CalDAV, the
+  MCP server and the phone app never pass through it.
+- If `vikunja-fold` is down or returns an error, Traefik goes straight to
+  Vikunja: the arrows are gone, everything else works.
+- Folded tasks are remembered per browser. Folded subtasks show up while they
+  are selected, so a bulk edit never changes tasks you can't see.
+- It works in the browser. The phone app doesn't load it.
+- **After a Vikunja upgrade,** open a list with subtasks. No arrows means
+  Vikunja changed its HTML and `fold.js` needs a look. Two arrows means
+  Vikunja can do it now: remove this.
+- **Removing it:** delete the `vikunja-pages` router and the `vikunja-pages`
+  and `vikunja-fold` services from `services/traefik/dynamic/vikunja.yaml`
+  and deploy `traefik`. Then delete the `vikunja-fold` service here and the
+  `fold` folder, and deploy `vikunja`.
+- A change to `fold.js` is live after a pull of this stack. A change to
+  `nginx.conf` needs a restart of `vikunja-fold`.
 
 ## Clients
 
