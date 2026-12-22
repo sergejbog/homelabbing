@@ -14,7 +14,7 @@ http:
       middlewares:
         - anthropic-only
         - rate-limit
-      service: vikunja
+      service: mcp
   middlewares:
     anthropic-only:
       ipAllowList:
@@ -33,6 +33,21 @@ http:
         average: 10
         burst: 50
   services:
+    # Through vikunja-fold, which adds the pointer to the project rules
+    # (services/vikunja/fold/nginx.conf), or straight to Vikunja when it is
+    # down. No "errors" here: a retry could create a task twice.
+    mcp:
+      failover:
+        service: vikunja-rules
+        fallback: vikunja
+    vikunja-rules:
+      loadBalancer:
+        healthCheck:
+          path: /_fold/health
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://vikunja-fold:8081
     vikunja:
       loadBalancer:
         servers:

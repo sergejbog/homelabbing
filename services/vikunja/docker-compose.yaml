@@ -59,10 +59,11 @@ services:
         tag: "{{.Name}}"
 
   # Adds fold arrows for subtasks and clickable links in task titles, which
-  # Vikunja can't do yet (go-vikunja/vikunja#4716 and #488). Vikunja's own
-  # image stays untouched, so upgrades work as before. Traefik sends only
-  # page loads here and skips it when it is down. README.md says how to
-  # remove it.
+  # Vikunja can't do yet (go-vikunja/vikunja#4716 and #488), and tells every
+  # Claude that uses the MCP server to follow the rules in a project's
+  # description. Vikunja's own image stays untouched, so upgrades work as
+  # before. Traefik sends only page loads and the MCP server here and skips
+  # it when it is down. README.md says how to remove it.
   vikunja-fold:
     image: nginx:1.31.11-alpine-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
     container_name: vikunja-fold
@@ -81,6 +82,7 @@ services:
       - /tmp
     networks:
       - proxy
+      - vikunja_mcp
     logging:
       driver: json-file
       options:
@@ -94,8 +96,8 @@ networks:
   proxy:
     name: proxy
     external: true
-  # The public MCP gateway (services/vikunja-mcp) reaches Vikunja over this
-  # one and sees nothing else. internal: no internet.
+  # The public MCP gateway (services/vikunja-mcp) reaches Vikunja and
+  # vikunja-fold over this one and sees nothing else. internal: no internet.
   vikunja_mcp:
     name: vikunja_mcp
     internal: true

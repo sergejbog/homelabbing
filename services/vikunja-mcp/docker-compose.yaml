@@ -3,7 +3,8 @@
 # which can't reach the tailnet. Komodo stack "vikunja-mcp" (main.toml)
 # deploys this folder. README.md has the first deploy.
 #
-#   Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja
+#   Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja-fold
+#   -> vikunja
 #
 # - THE ONLY PUBLIC ENTRANCE ON THE PI. It has its own Tailscale node and its
 #   own Traefik, so the main Traefik and everything behind it stay tailnet
