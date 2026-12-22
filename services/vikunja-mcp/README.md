@@ -7,8 +7,12 @@ else, at `https://vikunja-mcp.<tailnet>.ts.net/api/v2/mcp`. Komodo stack
 `vikunja-mcp` deploys this folder.
 
 ```
-Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja
+Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja-fold -> vikunja
 ```
+
+`vikunja-fold` belongs to the `vikunja` stack and adds the pointer to the
+project rules (`services/vikunja/README.md`). If it is down, the gateway goes
+straight to Vikunja.
 
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
