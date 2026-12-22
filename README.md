@@ -29,7 +29,7 @@ A production-grade homelab running 31 self-hosted services across two servers, m
 
 **Key design decisions:**
 - Each service lives in its own `services/<name>/` directory with a `docker-compose` file
-- Secrets are **never stored in this repo** — injected at deploy time via [Infisical](https://infisical.com/) and cleaned up immediately after
+- Secrets are **never stored in this repo** — injected at deploy time via [Infisical](https://infisical.com/), either as a `.env` that is deleted right after the deploy or as root-only files on the server
 - [Komodo](https://komo.do/) orchestrates deployments and syncs state from `main.toml` in this repo
 - [Traefik](https://traefik.io/) handles routing and automatic TLS certificates via Let's Encrypt
 - Encrypted offsite backups to Backblaze B2 via [Restic](https://restic.net/), scheduled via Komodo
@@ -37,10 +37,20 @@ A production-grade homelab running 31 self-hosted services across two servers, m
 
 ## Secrets Management
 
-All secrets are stored in Infisical. Each service has a folder in Infisical matching its directory name under `services/`. Secrets are fetched immediately before deployment and deleted immediately after — they never persist on disk beyond the deploy lifecycle.
+All secrets are stored in Infisical. Each service has a folder in Infisical matching its directory name under `services/`. Secrets are fetched immediately before deployment, in one of two ways:
+
+**As files**, for images that can read secrets from files (`*_FILE` variables). Used by `n8n`; prefer it for new stacks. The values don't show in `docker inspect` or in Komodo.
 
 ```
-deploy → fetch-secrets-pre-deploy.sh → docker compose up → cleanup-secrets-post-deploy.sh
+deploy → fetch-secrets-pre-deploy.sh <service> --files KEY... → docker compose up
+```
+
+Each key becomes `/etc/komodo/secrets/<service>/KEY`, and the compose file mounts it with `secrets:`. The files stay on the server, in a folder only root can open, because Docker mounts them again at every container start. Compose doesn't restart a container when only the content of a secret file changes, so after changing a value in Infisical, deploy and then restart the stack. When you move an existing stack to files, run the resource sync before the deploy: without the files, Docker starts the containers with empty folders in their place.
+
+**As a `.env`** that compose reads and that is deleted immediately after. The values end up as container environment variables, visible in `docker inspect`.
+
+```
+deploy → fetch-secrets-pre-deploy.sh <service> → docker compose up → cleanup-secrets-post-deploy.sh
 ```
 
 Komodo logs the output of `docker compose config` on every deploy and keeps it in its database. It masks only its own variables, not values from Infisical. So every stack in `main.toml` that fetches secrets from Infisical also needs these two lines, which make that output show `${NAME}` instead of the value (the deploy itself is unchanged):
