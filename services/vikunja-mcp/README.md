@@ -1,6 +1,7 @@
 # vikunja-mcp: Vikunja for Claude on the web and the phone
 
-**The only thing on the Pi that the internet can reach.** Claude's web and
+**One of the two things on the Pi that the internet can reach** (the other is
+`services/sparkyfitness-mcp`, built the same way). Claude's web and
 phone apps connect to MCP servers from Anthropic's servers, which can't reach
 the tailnet. This stack publishes Vikunja's MCP server to them, and nothing
 else, at `https://vikunja-mcp.<tailnet>.ts.net/api/v2/mcp`. Komodo stack

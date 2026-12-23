@@ -158,6 +158,18 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "sparkyfitness-mcp"
+description = "PUBLIC: SparkyFitness's MCP server for Claude, over Tailscale Funnel, for Anthropic's addresses only. Deploy sparkyfitness first. State in /srv/sparkyfitness-mcp. No secrets in the stack."
+[stack.config]
+server = "pi"
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/sparkyfitness-mcp"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "traefik"
 description = "Reverse proxy for *.pi.sniperoo.app on the tailnet IP. Wildcard certificate via deSEC. Route files: services/traefik/dynamic."
 [stack.config]

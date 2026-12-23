@@ -1,0 +1,125 @@
+# Public way in to SparkyFitness's MCP server, and nothing else, so Claude can
+# log food on the web and on the phone: Claude connects from Anthropic's
+# servers, which can't reach the tailnet. Komodo stack "sparkyfitness-mcp"
+# (main.toml) deploys this folder. README.md has the first deploy.
+#
+#   Anthropic -> Tailscale Funnel -> tailscale -> gateway -> sparkyfitness
+#
+# - Built like services/vikunja-mcp: its own Tailscale node and its own
+#   Traefik, so the main Traefik and everything behind it stay tailnet only.
+#   Never add routes for other services here.
+# - tailscale has the internet but can't reach SparkyFitness; gateway can
+#   reach SparkyFitness but has no internet. Neither is on the proxy network.
+# - Deploy the sparkyfitness stack first: it makes the sparkyfitness_mcp
+#   network.
+name: sparkyfitness-mcp
+
+services:
+  # The tailnet node sparkyfitness-mcp (tag:sparkyfitness-mcp). Holds the
+  # certificate, decrypts the requests and hands them to gateway. serve.json
+  # turns the funnel on. It logs in once, by hand (README.md), so there is no
+  # auth key and no secret in this stack.
+  tailscale:
+    # Same image as services/vikunja-mcp.
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    container_name: sparkyfitness-mcp-tailscale
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_healthy
+    user: "65507:65507"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    pids_limit: 128
+    environment:
+      TS_HOSTNAME: sparkyfitness-mcp
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      # No TUN device and no changes to the host's network.
+      TS_USERSPACE: "true"
+      TS_SOCKET: /tmp/tailscaled.sock
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      # The folder, not the file: Tailscale watches it for changes.
+      - ./tailscale:/config:ro
+      # The node's key and the certificate.
+      - /srv/sparkyfitness-mcp/tailscale:/var/lib/tailscale
+    tmpfs:
+      - /tmp
+    networks:
+      - egress
+      - gateway
+    # 200 once the node is logged in and has a tailnet address.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9002/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+  # Lets through one path, from Anthropic's addresses only
+  # (dynamic/mcp.yaml). Same image as the main Traefik.
+  gateway:
+    image: traefik:v3.7.20@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+    container_name: sparkyfitness-mcp-gateway
+    restart: unless-stopped
+    user: "65506:65506"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    volumes:
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+    tmpfs:
+      - /tmp
+    networks:
+      - gateway
+      - sparkyfitness_mcp
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+# Subnets are set by hand because Docker on the Pi has almost no address
+# ranges of its own left (2026-12-23).
+networks:
+  # Outbound for Tailscale. Nothing is published.
+  egress:
+    ipam:
+      config:
+        - subnet: 10.91.2.0/24
+  # tailscale to gateway. internal: no internet. traefik.yaml trusts exactly
+  # this subnet.
+  gateway:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.91.3.0/24
+  # gateway to SparkyFitness. Made by the sparkyfitness stack; internal too.
+  sparkyfitness_mcp:
+    name: sparkyfitness_mcp
+    external: true

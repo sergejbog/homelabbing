@@ -10,7 +10,7 @@
 
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
-| `sparkyfitness` (nginx) | `codewithcj/sparkyfitness:v1.13.2` | 65510 | `proxy`, `app` | none |
+| `sparkyfitness` (nginx) | `codewithcj/sparkyfitness:v1.13.2` | 65510 | `proxy`, `app`, `sparkyfitness_mcp` | none |
 | `sparkyfitness-server` | `codewithcj/sparkyfitness_server:v1.13.2` | 65509 | `app`, `egress`, `db` | `/srv/sparkyfitness/uploads` |
 | `sparkyfitness-db` | `postgres:18.7-alpine` | 65508 | `db` (internal) | `/srv/sparkyfitness/postgres` |
 
@@ -94,9 +94,22 @@ can go up if another stack needs room (`MaxSizeMiB` in
 
 ## MCP
 
-`https://fitness.pi.sniperoo.app/mcp`, tailnet only. Each person uses their
-own API key (Settings → API keys), sent as `Authorization: Bearer <key>`. A
-key can be read-only.
+`https://fitness.pi.sniperoo.app/mcp`, tailnet only. Two ways to connect:
+
+- **Claude Code on the PC:** signs in through the browser. For that, "Remote
+  MCP OAuth" is on in SparkyFitness (Admin → Login Management).
+- **An API key** (Settings → Developer & Integrations), sent as
+  `Authorization: Bearer <key>`. Each person has their own, and it can be
+  read-only.
+
+Claude on the web and on the phone can't reach the tailnet: they use
+`services/sparkyfitness-mcp`.
+
+## Foods from Vikunja
+
+The n8n workflow "Vikunja – Calorie tracker sync" copies the Shopping list's
+products and recipes here every 5 minutes, with an API key of the owner. They
+have the external id `vikunja-<task>`. Change them in Vikunja, not here.
 
 ## Upgrades
 
