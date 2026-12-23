@@ -57,7 +57,10 @@ services:
       TRUST_PROXY: 172.18.0.0/16
     volumes:
       - /srv/bookorbit/data:/data
-      - /srv/bookorbit/books:/books
+      # rslave: a USB drive mounted under books/ on the host (README.md, "The
+      # USB drive") shows up here even if it is mounted after this container
+      # started. The drive itself is mounted read-only.
+      - /srv/bookorbit/books:/books:rslave
       # Uploads stream to os.tmpdir() before they move into a library. On
       # disk, not tmpfs: a tmpfs keeps each upload in RAM, charged to
       # mem_limit.
