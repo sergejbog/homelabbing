@@ -44,7 +44,7 @@
   margin-top: 10px;
 }
 
-/* Home controls: lights and vacuum presets (assets/home-controls.js).
+/* Home controls: lights, air purifier, vacuum presets (assets/home-controls.js).
    Two panels side by side in a wide column, stacked on a phone. */
 home-controls {
   display: block;
@@ -81,14 +81,14 @@ home-controls [hidden] {
 }
 
 .hc-light,
-.hc-vacuum-head {
+.hc-head {
   display: flex;
   align-items: center;
   gap: 1.2rem;
 }
 
 .hc-light-body,
-.hc-vacuum-text {
+.hc-text {
   flex: 1;
   min-width: 0;
 }
@@ -175,7 +175,7 @@ home-controls button:disabled {
   color: var(--hc-light);
 }
 
-.hc-vacuum.hc-on .hc-badge {
+:is(.hc-vacuum, .hc-purifier).hc-on .hc-badge {
   color: var(--color-primary);
 }
 

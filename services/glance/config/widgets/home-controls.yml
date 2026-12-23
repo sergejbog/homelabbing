@@ -1,4 +1,4 @@
-# Lights and vacuum presets, live from Home Assistant. The element is defined
+# Lights, air purifier and vacuum presets, live from Home Assistant. The element is defined
 # in assets/home-controls.js (loaded by document.head in glance.yml) and
 # styled in assets/user.css. Each device signs in to Home Assistant once; no
 # token is stored on the server (README.md, "Home controls").
@@ -18,6 +18,9 @@
       data-error="sensor.hallway_xiaomi_robot_vacuum_x20_max_error">
       <data data-light value="light.living_room_led_light_tv">Living room (TV)</data>
       <data data-light value="light.bedroom_led_light_bedroom">Bedroom</data>
+      <data data-purifier value="fan.living_room_xiaomi_air_purifier_4"
+        data-automation="automation.air_purifier_level_by_pm2_5"
+        data-pm="sensor.living_room_xiaomi_air_purifier_4_pm2_5">Air purifier</data>
       <data data-preset value="script.vacuum_deep_clean" data-icon="shimmer"
         data-description="Vacuum + mop, Turbo, water 3">Deep clean</data>
       <data data-preset value="script.vacuum_daily_clean" data-icon="robot-vacuum"
