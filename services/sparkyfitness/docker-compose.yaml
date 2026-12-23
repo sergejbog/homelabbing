@@ -48,6 +48,7 @@ services:
     networks:
       - proxy
       - app
+      - sparkyfitness_mcp
     healthcheck:
       # Through nginx to the server, which also checks the database.
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health/ready"]
@@ -214,3 +215,11 @@ networks:
   # joins it as sparkyfitness_db.
   db:
     internal: true
+  # The public MCP gateway (services/sparkyfitness-mcp) reaches nginx through
+  # this. The subnet is set by hand: Docker has almost none of its own left.
+  sparkyfitness_mcp:
+    name: sparkyfitness_mcp
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.91.1.0/24

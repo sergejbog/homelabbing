@@ -6,9 +6,10 @@
 #   Anthropic -> Tailscale Funnel -> tailscale -> gateway -> vikunja-fold
 #   -> vikunja
 #
-# - THE ONLY PUBLIC ENTRANCE ON THE PI. It has its own Tailscale node and its
-#   own Traefik, so the main Traefik and everything behind it stay tailnet
-#   only. Never add routes for other services here.
+# - A PUBLIC ENTRANCE, one of two on the Pi (services/sparkyfitness-mcp is
+#   the other). It has its own Tailscale node and its own Traefik, so the
+#   main Traefik and everything behind it stay tailnet only. Never add
+#   routes for other services here.
 # - tailscale has the internet but can't reach Vikunja; gateway can reach
 #   Vikunja but has no internet. Neither is on the proxy network.
 # - Deploy the vikunja stack first: it makes the vikunja_mcp network.
