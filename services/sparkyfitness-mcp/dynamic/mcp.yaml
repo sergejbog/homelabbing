@@ -1,0 +1,40 @@
+# What the internet may reach: SparkyFitness's MCP server, exactly this path,
+# from Anthropic's servers. No other rule exists, so everything else is a
+# 404: the app, its login and sign-up pages, and the rest of the API.
+#
+# The address check keeps bots out. It doesn't prove whose Claude it is,
+# since everyone's Claude comes from these addresses: the personal
+# SparkyFitness API key does that.
+http:
+  routers:
+    mcp:
+      rule: Path(`/mcp`)
+      entryPoints:
+        - public
+      middlewares:
+        - anthropic-only
+        - rate-limit
+      service: mcp
+  middlewares:
+    anthropic-only:
+      ipAllowList:
+        # Same ranges as services/vikunja-mcp/dynamic/mcp.yaml. "Connectors"
+        # under "Outbound IP addresses" at
+        # https://platform.claude.com/docs/en/api/ip-addresses (2026-12-23).
+        # If Claude suddenly gets a 403, look there first.
+        sourceRange:
+          - 160.79.104.0/21
+          - 153.61.216.0/21
+        ipStrategy:
+          # The last address in X-Forwarded-For: the one Tailscale put there.
+          depth: 1
+    # For all callers together, so a stolen key can't hammer the Pi.
+    rate-limit:
+      rateLimit:
+        average: 10
+        burst: 50
+  services:
+    mcp:
+      loadBalancer:
+        servers:
+          - url: http://sparkyfitness:8080
