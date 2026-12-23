@@ -37,6 +37,10 @@
       url: https://bookorbit.${DOMAIN_NAME}
       check-url: http://bookorbit:3000/api/v1/health
       icon: sh:bookorbit.png
+    - title: Kindle updates
+      url: https://kindle.${DOMAIN_NAME}
+      check-url: http://koreader-updates:8080/health
+      icon: di:koreader
     - title: Reactive Resume
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health

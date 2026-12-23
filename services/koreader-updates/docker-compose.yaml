@@ -1,0 +1,67 @@
+# koreader-updates: offers KOReader plugins and patches to the Kindle at
+# kindle.pi.sniperoo.app, tailnet only. Komodo stack "koreader-updates"
+# (main.toml) deploys this folder. README.md has the list of plugins, the
+# first deploy and how to add a private repository.
+#
+# - One small Python program from the standard library, no image of its own.
+#   It fetches from GitHub and serves the result; about 30 MB of memory.
+# - The optional GitHub token comes from Infisical (Homelab -> prod ->
+#   /koreader-updates). The stack's pre_deploy writes it to .env here and
+#   post_deploy deletes it. It shows in `docker inspect`, and it never goes
+#   to the Kindle.
+# - The Kindle runs what this offers as root, but only after a tap there.
+name: koreader-updates
+
+services:
+  koreader-updates:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    container_name: koreader-updates
+    restart: unless-stopped
+    user: "65504:65504"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 32
+    command: ["python", "-B", "/app/updates.py"]
+    environment:
+      # Reads private repositories, and raises GitHub's limit from 60 to 5000
+      # requests an hour. Empty is fine while the list has only public ones.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      TZ: Europe/Skopje
+    volumes:
+      - ./app:/app:ro
+      # The list, the patches and the Kindle's own plugin. The folder, not
+      # single files: those would keep showing the old file after a git pull.
+      - ./config:/config:ro
+      # The repacked zips. Outside /srv, so not backed up: it can always
+      # fetch them again.
+      - /var/cache/koreader-updates:/data
+    networks:
+      - proxy
+      - egress
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true
+  # Outbound for GitHub. The subnet is set by hand: Docker has almost none of
+  # its own left (2026-12-23).
+  egress:
+    ipam:
+      config:
+        - subnet: 10.91.4.0/24

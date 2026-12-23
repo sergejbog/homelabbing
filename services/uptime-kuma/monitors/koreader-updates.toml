@@ -1,0 +1,10 @@
+# koreader-updates (plugins for the Kindle), checked straight over the proxy
+# network. It answers 503 when a plugin could not be checked for 3 days.
+type = "http"
+name = "Kindle updates"
+url = "http://koreader-updates:8080/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 300
+retry_interval = 60
+max_retries = 2
