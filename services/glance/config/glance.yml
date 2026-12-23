@@ -8,7 +8,7 @@ server:
 # assets for hours: raise ?v= whenever home-controls.js changes.
 document:
   head: |
-    <script src="/assets/home-controls.js?v=3" defer></script>
+    <script src="/assets/home-controls.js?v=4" defer></script>
 
 theme:
   background-color: 225 14 15
