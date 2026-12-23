@@ -30,9 +30,9 @@ The "Home" cards at the top of the left column: `config/widgets/home-controls.ym
 lists the entities, `assets/home-controls.js` is the widget, `assets/user.css`
 styles it (one card each for lights, air purifier and vacuum).
 
-A phone shows one column at a time and starts with the middle one, so there
-the script moves the widget to the top of that column. It also fits the middle
-column on a PC: move its `$include:` line in `home.yml`.
+A phone shows one column at a time and starts with the middle one: the left
+dot at the bottom opens this one. The widget also fits the middle column: move
+its `$include:` line in `home.yml`.
 
 - **Sign-in, once per device.** The browser talks to Home Assistant
   (`https://ha.pi.sniperoo.app`) directly, as the person who signed in, and
