@@ -17,8 +17,6 @@
   const HIDDEN_CLOSE_MS = 60_000;
   const CONFIRM_MS = 5_000;
   const DOUBLE_CLICK_MS = 600;
-  // Where Glance switches to its phone layout, one column at a time.
-  const PHONE = matchMedia("(max-width: 1190px)");
 
   const ICONS = {
     "air-purifier": "M11,9A4,4 0 0,1 15,13A4,4 0 0,1 11,17A4,4 0 0,1 7,13A4,4 0 0,1 11,9M11,11A2,2 0 0,0 9,13A2,2 0 0,0 11,15A2,2 0 0,0 13,13A2,2 0 0,0 11,11M7,4H14A4,4 0 0,1 18,8V9H16V8A2,2 0 0,0 14,6H7A2,2 0 0,0 5,8V20H16V18H18V22H3V8A4,4 0 0,1 7,4M16,11C18.5,11 18.5,9 21,9V11C18.5,11 18.5,13 16,13V11M16,15C18.5,15 18.5,13 21,13V15C18.5,15 18.5,17 16,17V15Z",
@@ -836,31 +834,12 @@
 
   class HomeControls extends HTMLElement {
     connectedCallback() {
-      if (!this.connection) {
-        this.build();
-        this.widget = this.closest(".widget");
-        this.spot = document.createComment("home-controls");
-        this.widget?.before(this.spot);
-        PHONE.addEventListener("change", () => this.moveToColumn());
-        if (this.moveToColumn()) return; // moving it has just called this again
-      }
+      if (!this.connection) this.build();
       this.connect();
     }
 
     disconnectedCallback() {
       this.connection.stop();
-    }
-
-    // A phone shows one column at a time and starts with the wide one, so the
-    // card goes to the top of that column there. On a PC it stays where
-    // home.yml puts it.
-    moveToColumn() {
-      const main = this.widget?.closest(".page-columns")?.querySelector(".page-column-full");
-      const column = PHONE.matches ? main : this.spot.parentElement;
-      if (!main || this.widget.parentElement === column) return false;
-      if (PHONE.matches) main.prepend(this.widget);
-      else this.spot.after(this.widget);
-      return true;
     }
 
     build() {
