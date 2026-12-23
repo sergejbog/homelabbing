@@ -16,16 +16,22 @@
   const CALLBACK_PAGE = "/assets/home-controls-signed-in.html";
   const HIDDEN_CLOSE_MS = 60_000;
   const CONFIRM_MS = 5_000;
+  const DOUBLE_CLICK_MS = 600;
+  // Where Glance switches to its phone layout, one column at a time.
+  const PHONE = matchMedia("(max-width: 1190px)");
 
   const ICONS = {
     "air-purifier": "M11,9A4,4 0 0,1 15,13A4,4 0 0,1 11,17A4,4 0 0,1 7,13A4,4 0 0,1 11,9M11,11A2,2 0 0,0 9,13A2,2 0 0,0 11,15A2,2 0 0,0 13,13A2,2 0 0,0 11,11M7,4H14A4,4 0 0,1 18,8V9H16V8A2,2 0 0,0 14,6H7A2,2 0 0,0 5,8V20H16V18H18V22H3V8A4,4 0 0,1 7,4M16,11C18.5,11 18.5,9 21,9V11C18.5,11 18.5,13 16,13V11M16,15C18.5,15 18.5,13 21,13V15C18.5,15 18.5,17 16,17V15Z",
+    fan: "M12,11A1,1 0 0,0 11,12A1,1 0 0,0 12,13A1,1 0 0,0 13,12A1,1 0 0,0 12,11M12.5,2C17,2 17.11,5.57 14.75,6.75C13.76,7.24 13.32,8.29 13.13,9.22C13.61,9.42 14.03,9.73 14.35,10.13C18.05,8.13 22.03,8.92 22.03,12.5C22.03,17 18.46,17.1 17.28,14.73C16.78,13.74 15.72,13.3 14.79,13.11C14.59,13.59 14.28,14 13.88,14.34C15.87,18.03 15.08,22 11.5,22C7,22 6.91,18.42 9.27,17.24C10.25,16.75 10.69,15.71 10.89,14.79C10.4,14.59 9.97,14.27 9.65,13.87C5.96,15.85 2,15.07 2,11.5C2,7 5.56,6.89 6.74,9.26C7.24,10.25 8.29,10.68 9.22,10.87C9.41,10.39 9.73,9.97 10.14,9.65C8.15,5.96 8.94,2 12.5,2Z",
     lightbulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
+    "lightbulb-group": "M15 14V16A1 1 0 0 1 14 17H10A1 1 0 0 1 9 16V14A5 5 0 1 1 15 14M14 18H10V19A1 1 0 0 0 11 20H13A1 1 0 0 0 14 19M7 19V18H5V19A1 1 0 0 0 6 20H7.17A2.93 2.93 0 0 1 7 19M5 10A6.79 6.79 0 0 1 5.68 7A4 4 0 0 0 4 14.45V16A1 1 0 0 0 5 17H7V14.88A6.92 6.92 0 0 1 5 10M17 18V19A2.93 2.93 0 0 1 16.83 20H18A1 1 0 0 0 19 19V18M18.32 7A6.79 6.79 0 0 1 19 10A6.92 6.92 0 0 1 17 14.88V17H19A1 1 0 0 0 20 16V14.45A4 4 0 0 0 18.32 7Z",
     "lightbulb-group-off": "M20.84 22.73L18.09 20C18.06 20 18.03 20 18 20H16.83C16.94 19.68 17 19.34 17 19V18.89L14.75 16.64C14.57 16.86 14.31 17 14 17H10C9.45 17 9 16.55 9 16V14C7.4 12.8 6.74 10.84 7.12 9L5.5 7.4C5.18 8.23 5 9.11 5 10C5 11.83 5.72 13.58 7 14.88V17H5C4.45 17 4 16.55 4 16V14.45C2.86 13.79 2.12 12.62 2 11.31C1.85 9.27 3.25 7.5 5.2 7.09L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M15 6C13.22 4.67 10.86 4.72 9.13 5.93L16.08 12.88C17.63 10.67 17.17 7.63 15 6M19.79 16.59C19.91 16.42 20 16.22 20 16V14.45C21.91 13.34 22.57 10.9 21.46 9C20.8 7.85 19.63 7.11 18.32 7C18.77 7.94 19 8.96 19 10C19 11.57 18.47 13.09 17.5 14.31L19.79 16.59M10 19C10 19.55 10.45 20 11 20H13C13.55 20 14 19.55 14 19V18H10V19M7 18H5V19C5 19.55 5.45 20 6 20H7.17C7.06 19.68 7 19.34 7 19V18Z",
     "robot-vacuum": "M12,2C14.65,2 17.19,3.06 19.07,4.93L17.65,6.35C16.15,4.85 14.12,4 12,4C9.88,4 7.84,4.84 6.35,6.35L4.93,4.93C6.81,3.06 9.35,2 12,2M3.66,6.5L5.11,7.94C4.39,9.17 4,10.57 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,10.57 19.61,9.17 18.88,7.94L20.34,6.5C21.42,8.12 22,10.04 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12C2,10.04 2.58,8.12 3.66,6.5M12,6A6,6 0 0,1 18,12C18,13.59 17.37,15.12 16.24,16.24L14.83,14.83C14.08,15.58 13.06,16 12,16C10.94,16 9.92,15.58 9.17,14.83L7.76,16.24C6.63,15.12 6,13.59 6,12A6,6 0 0,1 12,6M12,8A1,1 0 0,0 11,9A1,1 0 0,0 12,10A1,1 0 0,0 13,9A1,1 0 0,0 12,8Z",
     pause: "M14,19H18V5H14M6,19H10V5H6V19Z",
     play: "M8,5.14V19.14L19,12.14L8,5.14Z",
     dock: "M15 13L11 17V14H2V12H11V9L15 13M5 20V16H7V18H17V10.19L12 5.69L7.21 10H4.22L12 3L22 12H19V20H5Z",
     shimmer: "M10.6 9.6L9 15L7.4 9.6L2 8L7.4 6.4L9 1L10.6 6.4L16 8L10.6 9.6M17 14.2L21 12L18.8 16L21 20L17 17.8L13 20L15.2 16L13 12L17 14.2M10 16L8.3 19L10 22L7 20.3L4 22L5.7 19L4 16L7 17.7L10 16",
+    tune: "M8 13C6.14 13 4.59 14.28 4.14 16H2V18H4.14C4.59 19.72 6.14 21 8 21S11.41 19.72 11.86 18H22V16H11.86C11.41 14.28 9.86 13 8 13M8 19C6.9 19 6 18.1 6 17C6 15.9 6.9 15 8 15S10 15.9 10 17C10 18.1 9.1 19 8 19M19.86 6C19.41 4.28 17.86 3 16 3S12.59 4.28 12.14 6H2V8H12.14C12.59 9.72 14.14 11 16 11S19.41 9.72 19.86 8H22V6H19.86M16 9C14.9 9 14 8.1 14 7C14 5.9 14.9 5 16 5S18 5.9 18 7C18 8.1 17.1 9 16 9Z",
     vacuum: "M23 20V22H16L16 20H18.46L12 4.61C11.81 4.14 11.5 3.76 11.06 3.46S10.14 3 9.61 3C8.9 3 8.28 3.27 7.76 3.79S7 4.92 7 5.64L7 9H8C10.21 9 12 10.79 12 13V22H8C8.61 21.16 9 20.13 9 19C9 16.24 6.76 14 4 14C3.29 14 2.61 14.15 2 14.42V9H5V5.64C5 4.8 5.23 4 5.63 3.32C6.04 2.62 6.59 2.06 7.3 1.63C8 1.21 8.77 1 9.61 1C10.55 1 11.4 1.26 12.16 1.77S13.5 2.97 13.87 3.81L20.66 20H23M7 19C7 20.66 5.66 22 4 22S1 20.66 1 19 2.34 16 4 16 7 17.34 7 19M5 19C5 18.45 4.55 18 4 18S3 18.45 3 19 3.45 20 4 20 5 19.55 5 19Z",
     "weather-night": "M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z",
     water: "M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z",
@@ -457,6 +463,24 @@
     return node;
   };
 
+  // A name that opens the device in Home Assistant.
+  const deviceLink = (host, path, name, title) => {
+    const link = element("a", "hc-name", name);
+    Object.assign(link, { href: `${host.url}${path}`, target: "_blank", rel: "noreferrer", title });
+    return link;
+  };
+
+  const moreInfo = (id) => `/dashboard-home/home?more-info-entity-id=${encodeURIComponent(id)}`;
+
+  // Every panel is a card of its own: icon, name and its buttons, then the rest.
+  const panel = (className, iconName, name, buttons, ...body) =>
+    element(
+      "section",
+      `hc-panel widget-content-frame ${className}`,
+      element("div", "hc-head", icon(iconName), name, element("div", "hc-actions", ...buttons)),
+      ...body,
+    );
+
   class LightRow {
     constructor(host, id, name) {
       this.host = host;
@@ -467,11 +491,7 @@
 
       this.power = iconButton("lightbulb", `${name} light`, () => this.toggle());
       this.power.setAttribute("role", "switch");
-      const link = element("a", "hc-name", name);
-      link.href = `${host.url}/dashboard-home/home?more-info-entity-id=${encodeURIComponent(id)}`;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.title = "Colours and more in Home Assistant";
+      const link = deviceLink(host, moreInfo(id), name, "Colours and more in Home Assistant");
       this.value = element("span", "hc-value");
       this.slider = element("input", "hc-slider");
       Object.assign(this.slider, { type: "range", min: 1, max: 100, step: 1 });
@@ -572,33 +592,51 @@
     }
   }
 
+  // Sleep and Manual are presets of the purifier (Xiaomi's app calls Favorite
+  // "Manual"); 1 to 3 are its fan levels, which only count in the Fan preset.
+  const PURIFIER_MODES = [
+    { name: "Sleep", icon: "weather-night", preset: "Silent", title: "Sleep" },
+    { name: "1", icon: "fan", preset: "Fan", level: 1, title: "Level 1" },
+    { name: "2", icon: "fan", preset: "Fan", level: 2, title: "Level 2" },
+    { name: "3", icon: "fan", preset: "Fan", level: 3, title: "Level 3" },
+    { name: "Manual", icon: "tune", preset: "Favorite", title: "Manual: the favourite speed set in Home Assistant" },
+  ];
+
   // The purifier's level follows the air quality through a Home Assistant
-  // automation. This row shows both, and pauses or resumes the automation; it
-  // never switches the purifier itself. Resuming applies the right level at once.
-  class PurifierRow {
-    constructor(host, { id, name, automation, pm }) {
+  // automation. The header button pauses or resumes that automation; resuming
+  // applies the right level at once. A mode picked here doesn't pause it, so
+  // it lasts until the automation next has a reason to change the level.
+  class PurifierPanel {
+    constructor(host, { id, name, automation, pm, level }) {
       this.host = host;
-      this.ids = { fan: id, automation, pm };
+      this.ids = { fan: id, automation, pm, level };
       this.name = name;
+      this.picked = null; // the mode just asked for, until the purifier has it
 
-      const link = element("a", "hc-name", name);
-      link.href = `${host.url}/dashboard-home/home?more-info-entity-id=${encodeURIComponent(id)}`;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.title = "Level and mode in Home Assistant";
-      this.value = element("span", "hc-value");
-      this.statusLine = element("div", "hc-status");
+      this.pause = button("hc-chip hc-action", "pause", "Pause auto", () => this.command("automation.turn_off"));
+      this.pause.title = "Pause the automation";
+      this.resume = button("hc-chip hc-action", "play", "Resume auto", () => this.command("automation.turn_on"));
+      this.resume.title = "Resume the automation";
+      this.air = element("span", "hc-reading");
+      this.statusLine = element("span", "hc-status");
       this.statusLine.setAttribute("role", "status");
-      this.pause = iconButton("pause", "Pause the automation", () => this.command("automation.turn_off"));
-      this.resume = iconButton("play", "Resume the automation", () => this.command("automation.turn_on"));
+      this.modes = PURIFIER_MODES.map((mode) => {
+        const node = button("hc-mode", mode.icon, mode.name, () => this.pick(mode));
+        node.title = mode.title;
+        node.setAttribute("aria-label", mode.title);
+        return { ...mode, node };
+      });
+      const modes = element("div", "hc-modes", ...this.modes.map((mode) => mode.node));
+      modes.setAttribute("role", "group");
+      modes.setAttribute("aria-label", `${name} mode`);
 
-      this.node = element(
-        "div",
-        "hc-head hc-purifier",
-        element("span", "hc-badge", icon("air-purifier")),
-        element("div", "hc-text", element("div", "hc-line", link, this.value), this.statusLine),
-        this.pause,
-        this.resume,
+      this.node = panel(
+        "hc-purifier",
+        "air-purifier",
+        deviceLink(host, moreInfo(id), name, "More in Home Assistant"),
+        [this.pause, this.resume],
+        element("div", "hc-line", this.air, this.statusLine),
+        modes,
       );
     }
 
@@ -620,35 +658,61 @@
       }
     }
 
+    async pick(mode) {
+      if (this.picked) return;
+      this.picked = mode;
+      this.render();
+      const { connection } = this.host;
+      try {
+        // The same two steps as the automation, which watches both entities.
+        if (this.entity("fan")?.attributes.preset_mode !== mode.preset) {
+          await connection.call("fan.set_preset_mode", this.ids.fan, { preset_mode: mode.preset });
+        }
+        if (mode.level) await connection.call("number.set_value", this.ids.level, { value: mode.level });
+      } catch (error) {
+        this.host.showError(`${this.name}: ${error.message}`);
+      } finally {
+        this.picked = null;
+        this.render();
+      }
+    }
+
+    isActive(mode, fan) {
+      if (this.picked) return this.picked.name === mode.name;
+      if (fan?.state !== "on" || fan.attributes.preset_mode !== mode.preset) return false;
+      return !mode.level || Number(this.entity("level")?.state) === mode.level;
+    }
+
     render() {
       const fan = this.entity("fan");
       const automation = this.entity("automation");
       const pm = this.entity("pm");
+      const on = fan?.state === "on";
       this.node.classList.toggle("hc-unavailable", !fan);
-      this.node.classList.toggle("hc-on", fan?.state === "on");
+      this.node.classList.toggle("hc-on", on);
 
       this.pause.hidden = automation?.state !== "on";
       this.resume.hidden = automation?.state !== "off";
       this.pause.disabled = this.resume.disabled = Boolean(this.busy);
 
-      this.value.textContent = pm ? `${Math.round(Number(pm.state))} µg/m³` : "";
+      this.air.replaceChildren(...(pm ? [element("strong", "", String(Math.round(Number(pm.state)))), " µg/m³"] : []));
       this.statusLine.textContent = this.statusText(fan, automation);
+      for (const mode of this.modes) {
+        const active = this.isActive(mode, fan);
+        mode.node.classList.toggle("hc-active", active);
+        mode.node.setAttribute("aria-pressed", String(active));
+        mode.node.disabled = !on;
+      }
     }
 
+    // The buttons show the level, so this only says what they can't.
     statusText(fan, automation) {
       const known = Object.keys(this.host.connection.states).length > 0;
       if (!known) return "";
-      const mode = automation && (automation.state === "on" ? "Automatic" : "Automation paused");
-      const doing = fan ? this.fanText(fan) : "offline";
-      return mode ? `${mode}, ${doing}` : doing[0].toUpperCase() + doing.slice(1);
-    }
-
-    fanText({ state, attributes }) {
-      if (state !== "on") return "off";
-      const { preset_mode: preset, percentage } = attributes;
-      if (preset === "Silent") return "sleep";
-      if (preset && preset !== "Fan") return `${preset} mode`;
-      return percentage ? `level ${Math.round(percentage / (attributes.percentage_step || 100 / 3))}` : "on";
+      if (!fan) return "Offline";
+      if (fan.state !== "on") return "Off";
+      if (automation) return automation.state === "on" ? "Automatic" : "Auto paused";
+      return "";
     }
   }
 
@@ -658,17 +722,13 @@
       this.ids = { vacuum, battery, status, error };
       this.armed = null;
 
-      const link = element("a", "hc-name", "Vacuum");
-      link.href = `${host.url}/dashboard-home/vacuum`;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.title = "Map and settings in Home Assistant";
       this.battery = element("span", "hc-value");
-      this.statusLine = element("div", "hc-status");
+      this.statusLine = element("span", "hc-status");
       this.statusLine.setAttribute("role", "status");
-      this.pause = iconButton("pause", "Pause", () => this.command("vacuum.pause"));
-      this.resume = iconButton("play", "Resume", () => this.command("vacuum.start"));
-      this.dock = iconButton("dock", "Send to dock", () => this.command("vacuum.return_to_base"));
+      this.pause = button("hc-chip hc-action", "pause", "Pause", () => this.command("vacuum.pause"));
+      this.resume = button("hc-chip hc-action", "play", "Resume", () => this.command("vacuum.start"));
+      this.dock = button("hc-chip hc-action", "dock", "Dock", () => this.command("vacuum.return_to_base"));
+      this.dock.title = "Send to the dock";
 
       this.presets = presets.map((preset) => {
         const node = button("hc-chip", preset.icon, preset.name, () => this.pressed(preset));
@@ -676,19 +736,12 @@
         return Object.assign(preset, { node, label: node.querySelector("span") });
       });
 
-      const badge = element("span", "hc-badge", icon("robot-vacuum"));
-      this.node = element(
-        "div",
-        "hc-panel hc-vacuum",
-        element(
-          "div",
-          "hc-head",
-          badge,
-          element("div", "hc-text", element("div", "hc-line", link, this.battery), this.statusLine),
-          this.pause,
-          this.resume,
-          this.dock,
-        ),
+      this.node = panel(
+        "hc-vacuum",
+        "robot-vacuum",
+        deviceLink(host, "/dashboard-home/vacuum", "Vacuum", "Map and settings in Home Assistant"),
+        [this.pause, this.resume, this.dock],
+        element("div", "hc-line", this.statusLine, this.battery),
         element("div", "hc-chips", ...this.presets.map((preset) => preset.node)),
       );
     }
@@ -707,15 +760,17 @@
     }
 
     // The first tap explains the preset, the second one starts the robot, so
-    // a stray tap while scrolling on a phone can't.
+    // a stray tap while scrolling on a phone can't. Nor can a double click.
     pressed(preset) {
       if (this.armed !== preset) {
         this.disarm();
         this.armed = preset;
+        this.armedAt = performance.now();
         this.armedTimer = setTimeout(() => this.disarm(), CONFIRM_MS);
         this.render();
         return;
       }
+      if (performance.now() - this.armedAt < DOUBLE_CLICK_MS) return;
       this.disarm();
       this.run(preset);
     }
@@ -752,10 +807,11 @@
       this.resume.hidden = state !== "paused";
       this.dock.hidden = !["cleaning", "paused", "idle", "error"].includes(state);
 
-      const battery = this.state("battery");
-      this.battery.textContent = available && Number.isFinite(parseFloat(battery)) ? `${parseFloat(battery)}%` : "";
-
       if (!available) this.armed = null;
+      const battery = this.state("battery");
+      // The description of a preset needs the whole line.
+      this.battery.textContent =
+        available && !this.armed && Number.isFinite(parseFloat(battery)) ? `${parseFloat(battery)}%` : "";
       this.statusLine.textContent = this.statusText(state, available);
       for (const preset of this.presets) {
         const armed = this.armed === preset;
@@ -780,12 +836,31 @@
 
   class HomeControls extends HTMLElement {
     connectedCallback() {
-      if (!this.connection) this.build();
+      if (!this.connection) {
+        this.build();
+        this.widget = this.closest(".widget");
+        this.spot = document.createComment("home-controls");
+        this.widget?.before(this.spot);
+        PHONE.addEventListener("change", () => this.moveToColumn());
+        if (this.moveToColumn()) return; // moving it has just called this again
+      }
       this.connect();
     }
 
     disconnectedCallback() {
       this.connection.stop();
+    }
+
+    // A phone shows one column at a time and starts with the wide one, so the
+    // card goes to the top of that column there. On a PC it stays where
+    // home.yml puts it.
+    moveToColumn() {
+      const main = this.widget?.closest(".page-columns")?.querySelector(".page-column-full");
+      const column = PHONE.matches ? main : this.spot.parentElement;
+      if (!main || this.widget.parentElement === column) return false;
+      if (PHONE.matches) main.prepend(this.widget);
+      else this.spot.after(this.widget);
+      return true;
     }
 
     build() {
@@ -802,7 +877,7 @@
         this.auth,
         [
           ...lights.map((light) => light.id),
-          ...purifiers.flatMap(({ id, automation, pm }) => [id, automation, pm]),
+          ...purifiers.flatMap(({ id, automation, pm, level }) => [id, automation, pm, level]),
           vacuum,
           battery,
           status,
@@ -812,26 +887,28 @@
       );
 
       this.lights = lights.map((light) => new LightRow(this, light.id, light.name));
-      this.allOff = button("hc-chip hc-all-off", "lightbulb-group-off", "All lights off", () => {
+      this.allOff = button("hc-chip hc-action", "lightbulb-group-off", "All off", () => {
         for (const light of this.lights) if (light.isOn && !light.power.disabled) light.toggle();
       });
-      this.purifiers = purifiers.map((purifier) => new PurifierRow(this, purifier));
+      this.allOff.title = "Turn all lights off";
+      this.purifiers = purifiers.map((purifier) => new PurifierPanel(this, purifier));
       this.vacuum = new VacuumPanel(this, { vacuum, battery, status, error, presets });
 
       this.message = element("p", "hc-message");
       this.message.setAttribute("role", "alert");
       this.signInButton = button("hc-chip hc-sign-in", "", "Sign in", () => this.signIn());
-      this.notice = element("div", "hc-notice", this.message, this.signInButton);
+      this.notice = element("div", "hc-notice widget-content-frame", this.message, this.signInButton);
       this.panels = element(
         "div",
         "hc-panels",
-        element(
-          "div",
-          "hc-panel hc-lights",
+        panel(
+          "hc-lights",
+          "lightbulb-group",
+          element("span", "hc-name", "Lights"),
+          [this.allOff],
           ...this.lights.map((light) => light.node),
-          this.allOff,
-          ...this.purifiers.map((purifier) => purifier.node),
         ),
+        ...this.purifiers.map((purifier) => purifier.node),
         this.vacuum.node,
       );
       this.replaceChildren(this.notice, this.panels);
