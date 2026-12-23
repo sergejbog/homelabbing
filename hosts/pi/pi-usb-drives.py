@@ -179,7 +179,8 @@ def status():
     good, table = load(), mounted()
     for uuid, targets in drives().items():
         current = disk(uuid)
-        state = "not connected" if not current else "ok" if good.get(uuid) == current else "waiting"
+        ok = good.get(uuid) == current and all(t in table for t in targets)
+        state = "not connected" if not current else "ok" if ok else "waiting"
         print(f"{uuid}  {current or '-'}  {state}")
         for target in targets:
             print(f"    {'mounted    ' if target in table else 'not mounted'}  {target}")
