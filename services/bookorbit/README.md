@@ -78,8 +78,54 @@ Infisical, then clear the clipboard:
   move them in and give them to the app's uid:
   `sudo rsync -a --chown=65528:65528 <dir>/ /srv/bookorbit/books/<library>/`.
   Then scan the library in the UI.
-- Upstream does not support network storage (SMB, NFS, FUSE) for any of
-  these folders.
+- Upstream does not support network storage (SMB, NFS, FUSE) for any
+  writable folder. The USB drive below is read-only for that reason.
+
+## The USB drive (Dylan Dog)
+
+The `Dylan Dog` library is on a 1 TB USB drive (NTFS) that also holds
+other, unrelated files. Two lines in the Pi's `/etc/fstab` mount it:
+
+| Mount | What |
+|---|---|
+| `/mnt/hdd` | the whole drive, `ntfs-3g`, **read-only** |
+| `/srv/bookorbit/books/Dylan Dog` | a bind mount of only `/mnt/hdd/Comics/Dylan Dog` |
+
+```text
+UUID=FC6E3FE36E3F94FC /mnt/hdd ntfs-3g ro,nofail,noatime,uid=1000,gid=65528,umask=0027,x-systemd.device-timeout=30s,x-systemd.before=docker.service 0 0
+/mnt/hdd/Comics/Dylan\040Dog /srv/bookorbit/books/Dylan\040Dog none bind,ro,nofail,x-systemd.requires-mounts-for=/mnt/hdd,x-systemd.before=docker.service 0 0
+```
+
+- BookOrbit sees only that one folder, not the rest of the drive.
+- It stays read-only on purpose. Upstream does not support writable
+  libraries on FUSE (`ntfs-3g` is FUSE), and a power cut can't damage a
+  drive that nothing writes to.
+- So the library keeps metadata writing and file renaming **off**. Edits in
+  the UI are saved in the database only.
+- `nofail`: the Pi and BookOrbit start without the drive too. Don't scan the
+  library then: its books would be marked missing until the next scan with
+  the drive attached.
+- `:rslave` on the `/books` volume lets a mount made later reach the
+  running container.
+- The library is `File as Book`, with no folder watching or scheduled scan.
+  Under Metadata, `Regex` comes first, with this rule (flag `u`). It reads
+  series, number, title and year from the folder and file names:
+
+  ```text
+  ^(?:[^/]+/)*Dylan Dog - [A-Z0-9]+ - (?<series>[^/]+?) \([\d-]+\) \[\d+\]/Dylan Dog - [A-Z0-9]+ 0*(?<seriesIndex>\d+) - (?<title>[^/]+?)(?: \((?<publishedYear>(?:19|20)\d{2})\)| \([^()/]*\))?(?:\.cbz)?$
+  ```
+
+To add comics, make it writable for the copy only:
+
+```bash
+docker stop bookorbit
+sudo umount "/srv/bookorbit/books/Dylan Dog" /mnt/hdd
+sudo mount -t ntfs-3g -o rw,noatime,windows_names,uid=1000,gid=65528,umask=0027 /dev/disk/by-uuid/FC6E3FE36E3F94FC /mnt/hdd
+# copy into /mnt/hdd/Comics/Dylan Dog/<series folder>/
+sync && sudo umount /mnt/hdd
+sudo mount /mnt/hdd && sudo mount "/srv/bookorbit/books/Dylan Dog"
+docker start bookorbit
+```
 
 ## Devices
 
