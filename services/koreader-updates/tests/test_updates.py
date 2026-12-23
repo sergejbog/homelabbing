@@ -101,6 +101,25 @@ class Checks(Base):
         self.assertEqual(item["version"], "1.3.0"); self.assertNotIn("error", item)
         self.assertFalse((u.DATA / first["file"]).exists())
 
+    def test_a_changed_list_is_checked_at_once(self):
+        files = {"game.koplugin/main.lua": b"return {}", "game.koplugin/_meta.lua": META}
+        self.release("v1.2.0", make_zip(files))
+        self.config('[[plugin]]\nname="game"\nrepo="me/game"\n')
+        shelf = u.Shelf(); shelf.refresh(3600)
+        FakeGitHub.seen.clear(); shelf.refresh(3600)
+        self.assertEqual(FakeGitHub.seen, [])
+        self.release("v2", make_zip({k.replace("game", "chess"): v for k, v in files.items()}), repo="me/chess", asset_id=9)
+        self.config('[[plugin]]\nname="game"\nrepo="me/game"\n[[plugin]]\nname="chess"\nrepo="me/chess"\n')
+        u.Shelf().refresh(3600)  # also after a restart
+        shelf.refresh(3600)
+        self.assertEqual([i["name"] for i in shelf.manifest["items"]], ["game", "chess"])
+        # a mistake in the list: reported once, the old offers stay
+        self.config("[[plugin]]\nname='../x'\n")
+        with self.assertRaises(u.Problem):
+            shelf.refresh(3600)
+        FakeGitHub.seen.clear(); shelf.refresh(3600)
+        self.assertEqual((len(shelf.manifest["items"]), FakeGitHub.seen), (2, []))
+
     def test_wrong_checksum_is_refused(self):
         self.release("v1", make_zip({"game.koplugin/main.lua": b"", "game.koplugin/_meta.lua": META}), digest="sha256:" + "0" * 64)
         self.config('[[plugin]]\nname="game"\nrepo="me/game"\n')
@@ -134,7 +153,7 @@ class Checks(Base):
         config = u.load_config()
         folder = u.check_plugin(next(e for e in config["plugin"] if "folder" in e), None)
         patch = u.check_patch(config["patch"][0])
-        shelf = u.Shelf(); shelf.manifest = {"checked": int(time.time()), "items": [{**folder, "checked": int(time.time())}, {**patch, "checked": 1}]}
+        shelf = u.Shelf(); shelf.manifest = {"checked": int(time.time()), "config": u.fingerprint(u.CONFIG), "items": [{**folder, "checked": int(time.time())}, {**patch, "checked": 1}]}
         server = ThreadingHTTPServer(("127.0.0.1", 0), u.handler(shelf))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}"
