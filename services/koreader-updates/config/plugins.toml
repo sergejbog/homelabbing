@@ -48,6 +48,13 @@ repo = "sergejbog/kindle-plugins"
 branch = "main"
 original = "ko-toolbox/wordle.koplugin"
 
+# Our own: several readers on one Kindle.
+[[plugin]]
+name = "readers"
+repo = "sergejbog/kindle-plugins"
+branch = "main"
+title = "Who's reading"
+
 [[patch]]
 file = "2-bookorbit-tidy.lua"
 title = "BookOrbit: grouped series"
