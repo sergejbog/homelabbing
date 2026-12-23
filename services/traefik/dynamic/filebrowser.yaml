@@ -1,0 +1,15 @@
+# FileBrowser Quantum (the cloud drive) at https://cloud.pi.sniperoo.app.
+# Deployed with the traefik stack. No tls section: the https entrypoint's
+# wildcard applies (see traefik.yaml).
+http:
+  routers:
+    filebrowser:
+      rule: Host(`cloud.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: filebrowser
+  services:
+    filebrowser:
+      loadBalancer:
+        servers:
+          - url: http://filebrowser:8080

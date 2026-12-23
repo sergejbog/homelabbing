@@ -1,0 +1,73 @@
+# FileBrowser Quantum (the "cloud drive") for cloud.pi.sniperoo.app on the
+# Pi, tailnet only. Komodo stack "filebrowser" (main.toml) deploys this
+# folder. README.md has the drive's mounts, the first deploy and how to add
+# another drive.
+#
+# - The old data on the USB drive is mounted read-only, so nothing in this
+#   container can change it. Only the drive's Cloud folder is writable.
+# - No secrets: the login key is made by the app and kept in its database.
+# - No egress: nothing in use needs the internet.
+# - The slim image has no ffmpeg: no thumbnails for videos (they still
+#   play), which would be too much work for the Pi.
+name: filebrowser
+
+services:
+  filebrowser:
+    image: ghcr.io/gtsteffaniak/filebrowser:2.1.1-stable-slim@sha256:94aa03ec9780cb33f9c3cbfcb4ff1bf307909e8aa77b7cb9945d6c30b8e1b852
+    container_name: filebrowser
+    restart: unless-stopped
+    # Also the owner of everything on the drive, set in /etc/fstab.
+    user: "65505:65505"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    pids_limit: 128
+    environment:
+      FILEBROWSER_CONFIG: /config/config.yaml
+      # Makes Go free memory before the limit above is reached.
+      GOMEMLIMIT: 300MiB
+      TZ: Europe/Skopje
+    volumes:
+      - ./config:/config:ro
+      - /srv/filebrowser/data:/data
+      # Thumbnails, the search index and zip downloads in progress. Outside
+      # /srv, so it is not backed up.
+      - /var/cache/filebrowser:/cache
+      # create_host_path: false: without the drive the container must fail
+      # to start, not fill the SD card with uploads.
+      - type: bind
+        source: /mnt/hdd-rw/Cloud
+        target: /drives/cloud
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/hdd
+        target: /drives/hdd
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+    healthcheck:
+      # The image's own check asks port 80.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true

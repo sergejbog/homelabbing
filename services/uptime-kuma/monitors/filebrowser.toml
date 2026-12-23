@@ -1,0 +1,10 @@
+# FileBrowser Quantum (the cloud drive), checked straight over the proxy
+# network (same path as its container healthcheck).
+type = "http"
+name = "Cloud drive"
+url = "http://filebrowser:8080/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2
