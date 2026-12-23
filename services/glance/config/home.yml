@@ -17,8 +17,6 @@
   columns:
     - size: small
       widgets:
-        # On a phone this one shows at the top of the wide column instead, the
-        # first screen there (home-controls.js).
         - $include: ./widgets/home-controls.yml
         # - $include: ./widgets/uptime-kuma.yml
         - type: server-stats
