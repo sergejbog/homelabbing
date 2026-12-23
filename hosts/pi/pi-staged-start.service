@@ -1,6 +1,6 @@
 # Installed by install.sh. See README.md.
 [Unit]
-Description=Start the containers one at a time
+Description=Start the containers a few at a time
 After=docker.service
 # Runs again whenever Docker restarts.
 PartOf=docker.service
