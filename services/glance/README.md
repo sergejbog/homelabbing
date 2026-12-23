@@ -24,7 +24,7 @@ something else (use a read-only one).
 `DOMAIN_NAME` is set in the compose file (`pi.sniperoo.app`); it is not a
 secret.
 
-## Home controls (lights and vacuum presets)
+## Home controls (lights, air purifier, vacuum presets)
 
 The "Home" card at the top of the middle column: `config/widgets/home-controls.yml`
 lists the entities, `assets/home-controls.js` is the card, `assets/user.css`
@@ -36,12 +36,20 @@ styles it (two panels side by side on a PC, stacked on a phone).
   token in this repo, in Infisical or in the container. Any script running on
   the Glance site could read that token, so don't add widgets that load
   third-party JavaScript.
+- **Glance inside a frame** (a Firefox new tab extension, for example): Home
+  Assistant refuses to be framed, so *Sign in* opens a small window instead,
+  and `assets/home-controls-signed-in.html` passes the result back. A frame can
+  have its own storage, so it may need its own sign-in, apart from a normal
+  Glance tab in the same browser.
 - **To sign a device out:** Home Assistant → your profile → Security → Refresh
   tokens → delete the one for `https://glance.pi.sniperoo.app/`. A token
   unused for 90 days expires by itself.
 - **Presets** are the Home Assistant scripts `script.vacuum_*`. The first tap
   shows what the preset does, the second one within 5 seconds starts it.
 - **Light names** link to the light in Home Assistant, for colours.
+- **Air purifier:** the button pauses or resumes the Home Assistant automation
+  "Air purifier: level by PM2.5", not the purifier. It stays paused until
+  someone resumes it, and resuming sets the right level straight away.
 - **After changing `home-controls.js`,** raise `?v=` in `glance.yml`: browsers
   may keep the old file for 2 hours.
 

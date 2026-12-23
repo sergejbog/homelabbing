@@ -1,5 +1,5 @@
-// <home-controls>: lights and vacuum presets for Glance, live from Home
-// Assistant. Configured in config/widgets/home-controls.yml, styled in
+// <home-controls>: lights, air purifier and vacuum presets for Glance, live
+// from Home Assistant. Configured in config/widgets/home-controls.yml, styled in
 // user.css, loaded by `document.head` in glance.yml (bump ?v= there after a
 // change: Glance lets browsers cache assets).
 //
@@ -13,10 +13,12 @@
   const AUTH_KEY = "home-controls:auth";
   const SIGN_IN_KEY = "home-controls:sign-in";
   const CALLBACK_PARAM = "home-controls";
+  const CALLBACK_PAGE = "/assets/home-controls-signed-in.html";
   const HIDDEN_CLOSE_MS = 60_000;
   const CONFIRM_MS = 5_000;
 
   const ICONS = {
+    "air-purifier": "M11,9A4,4 0 0,1 15,13A4,4 0 0,1 11,17A4,4 0 0,1 7,13A4,4 0 0,1 11,9M11,11A2,2 0 0,0 9,13A2,2 0 0,0 11,15A2,2 0 0,0 13,13A2,2 0 0,0 11,11M7,4H14A4,4 0 0,1 18,8V9H16V8A2,2 0 0,0 14,6H7A2,2 0 0,0 5,8V20H16V18H18V22H3V8A4,4 0 0,1 7,4M16,11C18.5,11 18.5,9 21,9V11C18.5,11 18.5,13 16,13V11M16,15C18.5,15 18.5,13 21,13V15C18.5,15 18.5,17 16,17V15Z",
     lightbulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
     "lightbulb-group-off": "M20.84 22.73L18.09 20C18.06 20 18.03 20 18 20H16.83C16.94 19.68 17 19.34 17 19V18.89L14.75 16.64C14.57 16.86 14.31 17 14 17H10C9.45 17 9 16.55 9 16V14C7.4 12.8 6.74 10.84 7.12 9L5.5 7.4C5.18 8.23 5 9.11 5 10C5 11.83 5.72 13.58 7 14.88V17H5C4.45 17 4 16.55 4 16V14.45C2.86 13.79 2.12 12.62 2 11.31C1.85 9.27 3.25 7.5 5.2 7.09L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M15 6C13.22 4.67 10.86 4.72 9.13 5.93L16.08 12.88C17.63 10.67 17.17 7.63 15 6M19.79 16.59C19.91 16.42 20 16.22 20 16V14.45C21.91 13.34 22.57 10.9 21.46 9C20.8 7.85 19.63 7.11 18.32 7C18.77 7.94 19 8.96 19 10C19 11.57 18.47 13.09 17.5 14.31L19.79 16.59M10 19C10 19.55 10.45 20 11 20H13C13.55 20 14 19.55 14 19V18H10V19M7 18H5V19C5 19.55 5.45 20 6 20H7.17C7.06 19.68 7 19.34 7 19V18Z",
     "robot-vacuum": "M12,2C14.65,2 17.19,3.06 19.07,4.93L17.65,6.35C16.15,4.85 14.12,4 12,4C9.88,4 7.84,4.84 6.35,6.35L4.93,4.93C6.81,3.06 9.35,2 12,2M3.66,6.5L5.11,7.94C4.39,9.17 4,10.57 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,10.57 19.61,9.17 18.88,7.94L20.34,6.5C21.42,8.12 22,10.04 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12C2,10.04 2.58,8.12 3.66,6.5M12,6A6,6 0 0,1 18,12C18,13.59 17.37,15.12 16.24,16.24L14.83,14.83C14.08,15.58 13.06,16 12,16C10.94,16 9.92,15.58 9.17,14.83L7.76,16.24C6.63,15.12 6,13.59 6,12A6,6 0 0,1 12,6M12,8A1,1 0 0,0 11,9A1,1 0 0,0 12,10A1,1 0 0,0 13,9A1,1 0 0,0 12,8Z",
@@ -106,13 +108,40 @@
     }
 
     async signIn() {
+      const redirect = new URL(location.pathname, location.origin);
+      redirect.searchParams.set(CALLBACK_PARAM, "signed-in");
+      const { target, started } = await this.startSignIn(redirect);
+      sessionStorage.setItem(SIGN_IN_KEY, JSON.stringify(started));
+      location.assign(target);
+    }
+
+    // For Glance inside a frame, such as a browser's new tab page: Home
+    // Assistant refuses to be framed, so its login page gets its own window.
+    // CALLBACK_PAGE hands the answer back to this frame, because the browser
+    // may keep a frame's storage apart from the storage of a normal tab.
+    async signInWithWindow() {
+      this.signInWindow?.abort();
+      const cancel = (this.signInWindow = new AbortController());
+      // Opened before any await, or the browser blocks it as a pop-up.
+      const popup = window.open("", "home-controls-sign-in", "popup,width=500,height=760");
+      if (!popup) throw new Error("The browser blocked the sign-in window. Allow pop-ups for Glance and try again.");
+      const { target, started } = await this.startSignIn(new URL(CALLBACK_PAGE, location.origin));
+      const answer = new Promise((resolve) => {
+        const received = (event) => {
+          if (event.origin !== location.origin || event.source !== popup || event.data?.type !== CALLBACK_PARAM) return;
+          cancel.abort();
+          resolve(new URLSearchParams(event.data.search));
+        };
+        window.addEventListener("message", received, { signal: cancel.signal });
+      });
+      popup.location.replace(target.href);
+      await this.exchangeCode(await answer, started);
+    }
+
+    async startSignIn(redirect) {
       const state = randomString();
       const verifier = randomString();
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-      sessionStorage.setItem(SIGN_IN_KEY, JSON.stringify({ state, verifier }));
-
-      const redirect = new URL(location.pathname, location.origin);
-      redirect.searchParams.set(CALLBACK_PARAM, "signed-in");
       const target = new URL("/auth/authorize", this.url);
       target.search = new URLSearchParams({
         response_type: "code",
@@ -122,7 +151,7 @@
         code_challenge: base64url(new Uint8Array(digest)),
         code_challenge_method: "S256",
       });
-      location.assign(target);
+      return { target, started: { state, verifier } };
     }
 
     // Finishes a sign-in when Home Assistant has just sent the browser back.
@@ -133,6 +162,10 @@
 
       const started = read(sessionStorage, SIGN_IN_KEY);
       sessionStorage.removeItem(SIGN_IN_KEY);
+      await this.exchangeCode(params, started);
+    }
+
+    async exchangeCode(params, started) {
       const code = params.get("code");
       if (!code || !started || params.get("state") !== started.state) {
         throw new Error("Sign-in wasn't completed. Try again.");
@@ -539,6 +572,86 @@
     }
   }
 
+  // The purifier's level follows the air quality through a Home Assistant
+  // automation. This row shows both, and pauses or resumes the automation; it
+  // never switches the purifier itself. Resuming applies the right level at once.
+  class PurifierRow {
+    constructor(host, { id, name, automation, pm }) {
+      this.host = host;
+      this.ids = { fan: id, automation, pm };
+      this.name = name;
+
+      const link = element("a", "hc-name", name);
+      link.href = `${host.url}/dashboard-home/home?more-info-entity-id=${encodeURIComponent(id)}`;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.title = "Level and mode in Home Assistant";
+      this.value = element("span", "hc-value");
+      this.statusLine = element("div", "hc-status");
+      this.statusLine.setAttribute("role", "status");
+      this.pause = iconButton("pause", "Pause the automation", () => this.command("automation.turn_off"));
+      this.resume = iconButton("play", "Resume the automation", () => this.command("automation.turn_on"));
+
+      this.node = element(
+        "div",
+        "hc-head hc-purifier",
+        element("span", "hc-badge", icon("air-purifier")),
+        element("div", "hc-text", element("div", "hc-line", link, this.value), this.statusLine),
+        this.pause,
+        this.resume,
+      );
+    }
+
+    entity(name) {
+      const entity = this.host.connection.states[this.ids[name]];
+      return entity && !["unavailable", "unknown"].includes(entity.state) ? entity : null;
+    }
+
+    async command(action) {
+      this.busy = true;
+      this.render();
+      try {
+        await this.host.connection.call(action, this.ids.automation);
+      } catch (error) {
+        this.host.showError(`${this.name}: ${error.message}`);
+      } finally {
+        this.busy = false;
+        this.render();
+      }
+    }
+
+    render() {
+      const fan = this.entity("fan");
+      const automation = this.entity("automation");
+      const pm = this.entity("pm");
+      this.node.classList.toggle("hc-unavailable", !fan);
+      this.node.classList.toggle("hc-on", fan?.state === "on");
+
+      this.pause.hidden = automation?.state !== "on";
+      this.resume.hidden = automation?.state !== "off";
+      this.pause.disabled = this.resume.disabled = Boolean(this.busy);
+
+      this.value.textContent = pm ? `${Math.round(Number(pm.state))} µg/m³` : "";
+      this.statusLine.textContent = this.statusText(fan, automation);
+    }
+
+    statusText(fan, automation) {
+      const known = Object.keys(this.host.connection.states).length > 0;
+      if (!known) return "";
+      const mode = automation && (automation.state === "on" ? "Automatic" : "Automation paused");
+      const doing = fan ? this.fanText(fan) : "offline";
+      return mode ? `${mode}, ${doing}` : doing[0].toUpperCase() + doing.slice(1);
+    }
+
+    fanText({ state, attributes }) {
+      if (state !== "on") return "off";
+      const { preset_mode: preset, percentage } = attributes;
+      if (preset === "Silent") return "sleep";
+      if (preset && preset !== "Fan") return `${preset} mode`;
+      return percentage ? `level ${Math.round(percentage / (attributes.percentage_step || 100 / 3))}` : "on";
+    }
+  }
+
   class VacuumPanel {
     constructor(host, { vacuum, battery, status, error, presets }) {
       this.host = host;
@@ -569,9 +682,9 @@
         "hc-panel hc-vacuum",
         element(
           "div",
-          "hc-vacuum-head",
+          "hc-head",
           badge,
-          element("div", "hc-vacuum-text", element("div", "hc-line", link, this.battery), this.statusLine),
+          element("div", "hc-text", element("div", "hc-line", link, this.battery), this.statusLine),
           this.pause,
           this.resume,
           this.dock,
@@ -681,12 +794,20 @@
       const items = (kind) =>
         [...this.querySelectorAll(`data[data-${kind}]`)].map((node) => ({ ...node.dataset, id: node.value, name: node.textContent.trim() }));
       const lights = items("light");
+      const purifiers = items("purifier");
       const presets = items("preset").map((item) => ({ ...item, script: item.id }));
 
       this.auth = new Auth(this.url);
       this.connection = new Connection(
         this.auth,
-        [...lights.map((light) => light.id), vacuum, battery, status, error].filter(Boolean),
+        [
+          ...lights.map((light) => light.id),
+          ...purifiers.flatMap(({ id, automation, pm }) => [id, automation, pm]),
+          vacuum,
+          battery,
+          status,
+          error,
+        ].filter(Boolean),
         () => this.render(),
       );
 
@@ -694,16 +815,23 @@
       this.allOff = button("hc-chip hc-all-off", "lightbulb-group-off", "All lights off", () => {
         for (const light of this.lights) if (light.isOn && !light.power.disabled) light.toggle();
       });
+      this.purifiers = purifiers.map((purifier) => new PurifierRow(this, purifier));
       this.vacuum = new VacuumPanel(this, { vacuum, battery, status, error, presets });
 
       this.message = element("p", "hc-message");
       this.message.setAttribute("role", "alert");
-      this.signInButton = button("hc-chip hc-sign-in", "", "Sign in", () => this.auth.signIn());
+      this.signInButton = button("hc-chip hc-sign-in", "", "Sign in", () => this.signIn());
       this.notice = element("div", "hc-notice", this.message, this.signInButton);
       this.panels = element(
         "div",
         "hc-panels",
-        element("div", "hc-panel hc-lights", ...this.lights.map((light) => light.node), this.allOff),
+        element(
+          "div",
+          "hc-panel hc-lights",
+          ...this.lights.map((light) => light.node),
+          this.allOff,
+          ...this.purifiers.map((purifier) => purifier.node),
+        ),
         this.vacuum.node,
       );
       this.replaceChildren(this.notice, this.panels);
@@ -717,6 +845,20 @@
         this.showError(error.message);
       }
       if (this.isConnected) this.connection.start();
+    }
+
+    async signIn() {
+      try {
+        if (window.top === window) {
+          await this.auth.signIn(); // leaves this page
+          return;
+        }
+        await this.auth.signInWithWindow();
+        this.connection.setStatus("connecting");
+        await this.connection.open();
+      } catch (error) {
+        this.showError(error.message);
+      }
     }
 
     showError(text) {
@@ -736,7 +878,7 @@
       const text = offline
         ? "Can't reach Home Assistant. Trying again."
         : (this.error ??
-          (signedOut ? "Sign in to Home Assistant once on this device to control the lights and the vacuum." : ""));
+          (signedOut ? "Sign in to Home Assistant once on this device to control the lights, the air purifier and the vacuum." : ""));
       this.message.textContent = text;
       this.message.classList.toggle("color-negative", offline || Boolean(this.error));
       this.signInButton.hidden = !signedOut;
@@ -747,6 +889,7 @@
 
       for (const light of this.lights) light.render();
       this.allOff.disabled = !this.lights.some((light) => light.isOn);
+      for (const purifier of this.purifiers) purifier.render();
       this.vacuum.render();
     }
   }

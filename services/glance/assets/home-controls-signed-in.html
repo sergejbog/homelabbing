@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Where Home Assistant returns to after a sign-in that home-controls.js
+     started from a frame (signInWithWindow): hands the one-time code to the
+     Glance page that opened this window, then closes. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <meta name="referrer" content="no-referrer">
+    <title>Home Assistant sign-in</title>
+    <style>
+      body { margin: 3rem 2rem; font-family: sans-serif; color: #ddd; background: #1c1f26; }
+    </style>
+  </head>
+  <body>
+    <p id="message">Signed in. You can close this window.</p>
+    <script>
+      const { search } = location;
+      history.replaceState(null, "", location.pathname);
+      if (window.opener) {
+        window.opener.postMessage({ type: "home-controls", search }, location.origin);
+        window.close();
+      } else {
+        document.getElementById("message").textContent =
+          "This window lost its link to Glance. Close it and press Sign in again.";
+      }
+    </script>
+  </body>
+</html>
