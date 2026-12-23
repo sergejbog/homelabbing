@@ -29,6 +29,10 @@
       url: https://ha.${DOMAIN_NAME}
       check-url: http://home-assistant:8123/manifest.json
       icon: sh:home-assistant
+    - title: Cloud drive
+      url: https://cloud.${DOMAIN_NAME}
+      check-url: http://filebrowser:8080/health
+      icon: sh:filebrowser-quantum
     - title: BookOrbit
       url: https://bookorbit.${DOMAIN_NAME}
       check-url: http://bookorbit:3000/api/v1/health
