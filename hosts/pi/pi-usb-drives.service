@@ -1,0 +1,16 @@
+# Installed by install.sh. See README.md, "USB drives".
+[Unit]
+Description=Mount the USB drives again after a disconnect
+After=local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/sbin/pi-usb-drives run
+Restart=always
+RestartSec=10
+MemoryMax=64M
+# No sandboxing options here: they would give the service its own view of the
+# mounts, and nothing it does would reach the rest of the Pi.
+
+[Install]
+WantedBy=multi-user.target
