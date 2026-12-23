@@ -41,6 +41,10 @@
       url: https://vikunja.${DOMAIN_NAME}
       check-url: http://vikunja:3456/health
       icon: sh:vikunja
+    - title: SparkyFitness
+      url: https://fitness.${DOMAIN_NAME}
+      check-url: http://sparkyfitness:8080/api/health/ready
+      icon: sh:sparkyfitness.png
     - title: Grafana
       url: https://grafana.${DOMAIN_NAME}
       check-url: http://grafana:3000/api/health

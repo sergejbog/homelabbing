@@ -141,6 +141,23 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "sparkyfitness"
+description = "SparkyFitness (calorie tracker) at https://fitness.pi.sniperoo.app (MCP at /mcp). State in /srv/sparkyfitness. Secrets from Infisical /sparkyfitness."
+[stack.config]
+server = "pi"
+links = ["https://fitness.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/sparkyfitness"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh sparkyfitness --files SPARKY_FITNESS_DB_PASSWORD SPARKY_FITNESS_API_ENCRYPTION_KEY BETTER_AUTH_SECRET"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "traefik"
 description = "Reverse proxy for *.pi.sniperoo.app on the tailnet IP. Wildcard certificate via deSEC. Route files: services/traefik/dynamic."
 [stack.config]
@@ -227,7 +244,7 @@ description = "Backup jobs for the Pi (services/backup). Never deployed: the bac
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "dff0a8ed889b34dc484d7c2a5451ee2b7017491b"
+commit = "de1878ed93d7138aa3a6348cfe05cf1c8f6066a7"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
@@ -303,6 +320,13 @@ name = "Vikunja"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vikunja", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "SparkyFitness"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-sparkyfitness", no_tty = true }, enabled = true }
 ]
 
 ##

@@ -4,10 +4,11 @@
 # when a key changes.
 #
 #   sudo bash backup-host.sh prep <dump>:<uid> ...   e.g. prep infisical:70 vaultwarden:65533
-#   sudo bash backup-host.sh pg-reader <dump> <container> <superuser> <gid>
+#   sudo bash backup-host.sh pg-reader <dump> <container> <superuser> <gid> [--bypass-rls]
 #        a read-only Postgres role "backup" for a dump job, with a new
 #        password in dump-secrets/<dump>_db_password (rerun to rotate it,
-#        and after restoring that database: pg_dump does not carry roles)
+#        and after restoring that database: pg_dump does not carry roles).
+#        --bypass-rls: for a database with row-level security (SparkyFitness)
 #   <value> | sudo bash backup-host.sh secret <name> [--replace]
 #        names: restic_password, restic_repository, s3_credentials (two lines: key id, key)
 #   sudo bash backup-host.sh init      create the restic repo (or confirm it exists)
@@ -64,10 +65,17 @@ cmd_prep() {
 # The dump job logs in as "backup", which can read every table and change
 # nothing, so the job never holds the database owner's password. The new
 # password goes only to the role (over docker exec's stdin) and to the file.
+# With --bypass-rls it also sees every row of tables with row-level security,
+# which pg_dump insists on; it still can't write.
 cmd_pg_reader() {
-    local name=${1:-} ctr=${2:-} admin=${3:-} gid=${4:-} pw file
+    local name=${1:-} ctr=${2:-} admin=${3:-} gid=${4:-} rls=NOBYPASSRLS pw file
+    case ${5:-} in
+        '') ;;
+        --bypass-rls) rls=BYPASSRLS ;;
+        *) die "unknown option: $5" ;;
+    esac
     [[ $name =~ ^[a-z0-9-]+$ && $ctr =~ ^[A-Za-z0-9_.-]+$ && $admin =~ ^[a-z_][a-z0-9_]*$ && $gid =~ ^[0-9]+$ ]] \
-        || die "usage: pg-reader <dump> <container> <superuser> <gid of the dump job>"
+        || die "usage: pg-reader <dump> <container> <superuser> <gid of the dump job> [--bypass-rls]"
     [ "$(docker inspect -f '{{.State.Running}}' "$ctr" 2>/dev/null)" = true ] || die "container $ctr is not running"
     install -d -o root -g root -m 0700 "$DUMP_SECRETS"
     file=$DUMP_SECRETS/${name}_db_password
@@ -81,14 +89,14 @@ cmd_pg_reader() {
     docker exec -i "$ctr" psql -X -q -v ON_ERROR_STOP=1 -U "$admin" -d postgres <<SQL
 BEGIN;
 SELECT 'CREATE ROLE backup' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'backup')\gexec
-ALTER ROLE backup WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$pw';
+ALTER ROLE backup WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION $rls PASSWORD '$pw';
 GRANT pg_read_all_data TO backup;
 COMMIT;
 SQL
     pw=
     mv -f "$tmp" "$file"
     trap - EXIT
-    echo "role backup in $ctr: login, pg_read_all_data only"
+    echo "role backup in $ctr: login, pg_read_all_data only, $rls"
     echo "wrote $file (root:$gid 0640)"
 }
 
