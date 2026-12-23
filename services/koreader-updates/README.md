@@ -12,8 +12,8 @@ them; nothing installs without a tap there.
 |---|---|---|---|---|
 | `koreader-updates` | `python:3.13-alpine`, pinned by digest | 65504 | `proxy`, `egress` (10.91.4.0/24) | `/var/cache/koreader-updates`, not backed up |
 
-- `app/updates.py` checks GitHub every 6 hours, and when the Kindle opens the
-  list. Standard library only, about 30 MB of memory.
+- `app/updates.py` checks GitHub every 6 hours, when the Kindle opens the
+  list, and within a minute of a change to `config/`. Standard library only, about 30 MB of memory.
 - `config/plugins.toml` is the list. `config/patches/` holds KOReader user
   patches. `config/piupdates.koplugin/` is the Kindle's side, which updates
   itself the same way.
