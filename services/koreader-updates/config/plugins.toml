@@ -1,0 +1,47 @@
+# What the Kindle is offered (Tools > Pi Updates). README.md has the details.
+#
+# [[plugin]]
+#   name      the folder on the Kindle without .koplugin
+#   repo      owner/name on GitHub: its latest release is offered
+#   branch    offer the newest commit of this branch instead of a release
+#   asset     the file to take, when a release has more than one zip
+#   keep      files or folders in the plugin's folder that survive an update
+#   original  for your own version of someone's plugin: shows when theirs moves
+#   title     another name to show
+# [[patch]]
+#   file      a KOReader user patch in patches/
+#
+# Not here on purpose:
+# - BookOrbit's plugin: the BookOrbit server offers the version that fits it.
+# - Tailscale's plugin: a bad update would cut the Kindle off from the Pi.
+
+[[plugin]]
+name = "piupdates"
+folder = "piupdates.koplugin"
+
+[[plugin]]
+name = "simpleui"
+repo = "doctorhetfield-cmd/simpleui.koplugin"
+
+[[plugin]]
+name = "simpleui_ext"
+repo = "omer-faruq/simpleui_ext.koplugin"
+
+[[plugin]]
+name = "localsend"
+repo = "kaikozlov/localsend.koplugin"
+asset = "localsend-koplugin-armv7.zip"
+keep = ["certs"]
+
+[[plugin]]
+name = "zlibrary"
+repo = "ZlibraryKO/zlibrary.koplugin"
+
+[[plugin]]
+name = "metafileextract"
+repo = "rafaelmeirim/metafileextract.koplugin"
+
+[[patch]]
+file = "2-bookorbit-tidy.lua"
+title = "BookOrbit: grouped series"
+notes = "Series as one entry, a two-page home and a small settings file. For BookOrbit plugin 2.4.2; it switches itself off on any other version."
