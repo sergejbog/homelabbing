@@ -1,0 +1,19 @@
+# Installed by install.sh. See README.md.
+[Unit]
+Description=Start the containers one at a time
+After=docker.service
+# Runs again whenever Docker restarts.
+PartOf=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/pi-staged-start run
+Restart=on-failure
+RestartSec=30
+# 2: some container can't start. It was already tried three times.
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=docker.service
