@@ -84,7 +84,7 @@ Infisical, then clear the clipboard:
 ## The USB drive (Dylan Dog)
 
 The `Dylan Dog` library is on a 1 TB USB drive (NTFS) that also holds
-other, unrelated files. Three lines in the Pi's `/etc/fstab` mount it:
+other, unrelated files. These lines in the Pi's `/etc/fstab` mount it:
 
 | Mount | What |
 |---|---|
@@ -107,7 +107,9 @@ UUID=FC6E3FE36E3F94FC /mnt/hdd-rw ntfs-3g rw,nofail,noatime,big_writes,windows_n
   library then: its books would be marked missing until the next scan with
   the drive attached.
 - `:rslave` on the `/books` volume lets a mount made later reach the
-  running container.
+  running container. If the drive drops out, `pi-usb-drives`
+  (`hosts/pi/README.md`) mounts it again. The folder is empty until then, so
+  don't scan while the drive is away.
 - The library is `File as Book`, with no folder watching or scheduled scan.
   Under Metadata, `Regex` comes first, with this rule (flag `u`). It reads
   series, number, title and year from the folder and file names:

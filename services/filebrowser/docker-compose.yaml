@@ -3,8 +3,8 @@
 # folder. README.md has the drive's mounts, the first deploy and how to add
 # another drive.
 #
-# - The old data on the USB drive is mounted read-only, so nothing in this
-#   container can change it. Only the drive's Cloud folder is writable.
+# - The old data on the USB drives is mounted read-only, so nothing in this
+#   container can change it. Only the Toshiba's Cloud folder is writable.
 # - No secrets: the login key is made by the app and kept in its database.
 # - No egress: nothing in use needs the internet.
 # - The slim image has no ffmpeg: no thumbnails for videos (they still
@@ -34,19 +34,17 @@ services:
       # Thumbnails, the search index and zip downloads in progress. Outside
       # /srv, so it is not backed up.
       - /var/cache/filebrowser:/cache
-      # create_host_path: false: without the drive the container must fail
-      # to start, not fill the SD card with uploads.
+      # cloud/ (writable) and hdd/<drive>/ (read-only), each its own mount on
+      # the host (README.md, "The drives' mounts"). rslave: a drive that drops
+      # out and comes back shows up here without a restart. While it is gone,
+      # its folder is an empty one that belongs to root, so an upload fails
+      # instead of filling the SD card.
       - type: bind
-        source: /mnt/hdd-rw/Cloud
-        target: /drives/cloud
+        source: /mnt/drives
+        target: /drives
         bind:
           create_host_path: false
-      - type: bind
-        source: /mnt/hdd
-        target: /drives/hdd
-        read_only: true
-        bind:
-          create_host_path: false
+          propagation: rslave
     tmpfs:
       - /tmp
     networks:
