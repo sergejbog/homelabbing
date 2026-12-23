@@ -7,6 +7,8 @@ this folder: `install.sh` copies the files into place, by hand.
 |---|---|---|
 | `pi-staged-start.py` | `/usr/local/sbin/pi-staged-start` | starts the containers a few at a time |
 | `pi-staged-start.service` | `/etc/systemd/system/` | runs it whenever Docker has started |
+| `pi-usb-drives.py` | `/usr/local/sbin/pi-usb-drives` | mounts the USB drives again after a disconnect |
+| `pi-usb-drives.service` | `/etc/systemd/system/` | runs it all the time |
 | `docker-staged-start.conf` | `/etc/systemd/system/docker.service.d/20-pi-staged-start.conf` | tells Docker not to start them itself |
 | `journald-persistent.conf` | `/etc/systemd/journald.conf.d/50-persistent.conf` | keeps the system log on the SD card (at most 200 MB) |
 | `swap-size.conf` | `/etc/rpi/swap.conf.d/10-zram-size.conf` | 3 GB of compressed swap instead of 2 GB |
@@ -20,7 +22,36 @@ scp.exe -r . pi:/home/serbog/hosts-pi
 ssh.exe -t pi sudo bash /home/serbog/hosts-pi/install.sh
 ```
 
-It restarts nothing; the staged start and the swap size apply at the next boot.
+It restarts only `pi-usb-drives`, which leaves mounted drives alone. The staged
+start and the swap size apply at the next boot.
+
+## USB drives
+
+When a USB drive loses its connection for a moment, Linux gives it a new device
+and the old mounts stay behind, dead. `pi-usb-drives` looks every 5 seconds and
+repairs that:
+
+- **Gone:** it clears the drive's mounts, also when a container still has a file
+  open on them. The folders are then empty and belong to root.
+- **Back:** it waits until the drive has stayed connected for 15 seconds, then
+  mounts everything again. Every drop in the last 10 minutes doubles the wait,
+  up to 5 minutes, so a drive with a loose cable isn't mounted over and over.
+- **Containers** see it without a restart if their volume has `rslave`
+  (`filebrowser` and `bookorbit` do).
+
+It takes the drives from `/etc/fstab`: every `UUID=` line with `ntfs-3g`, and
+the bind mounts of folders on it. A new line there needs only
+`sudo systemctl daemon-reload`.
+
+It can't save what was being written at that moment, and a drive that drops out
+during a write can lose more than that one file. Replace the cable.
+
+```bash
+sudo pi-usb-drives status              # the drives and their mounts, changes nothing
+journalctl -u pi-usb-drives            # every disconnect, with times
+```
+
+**Undo:** `sudo systemctl disable --now pi-usb-drives.service`. The mounts stay.
 
 ## Staged start
 

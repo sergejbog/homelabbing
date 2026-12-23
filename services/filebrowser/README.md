@@ -4,12 +4,12 @@
 (route file `services/traefik/dynamic/filebrowser.yaml`). Komodo stack
 `filebrowser` deploys this folder.
 [FileBrowser Quantum](https://github.com/gtsteffaniak/filebrowser)
-(Apache-2.0) shows folders of the USB drive in the browser, with upload and
+(Apache-2.0) shows folders of the USB drives in the browser, with upload and
 download.
 
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
-| `filebrowser` | `ghcr.io/gtsteffaniak/filebrowser:2.1.1-stable-slim` | 65505 | `proxy` | `/srv/filebrowser/data` (SQLite), `/var/cache/filebrowser` (thumbnails, index, zips in progress), the USB drive |
+| `filebrowser` | `ghcr.io/gtsteffaniak/filebrowser:2.1.1-stable-slim` | 65505 | `proxy` | `/srv/filebrowser/data` (SQLite), `/var/cache/filebrowser` (thumbnails, index, zips in progress), `/mnt/drives` (the USB drives) |
 
 - The image is pinned by multi-arch digest. The container is `read_only`
   with `cap_drop: ALL`. It uses about 50 MB when idle (measured on the PC).
@@ -24,21 +24,23 @@ download.
 
 | Source in the app | Folder on the Pi | Access |
 |---|---|---|
-| Cloud | `/mnt/hdd-rw/Cloud` | everything |
-| USB drive | `/mnt/hdd` | look and download |
+| Cloud | `/mnt/drives/cloud` (the folder `Cloud` on the Toshiba) | everything |
+| USB drives → Toshiba | `/mnt/drives/hdd/Toshiba` | look and download |
+| USB drives → Verbatim | `/mnt/drives/hdd/Verbatim` | look and download |
 
 The old data is protected twice: the source is `readOnly` in
 `config/config.yaml`, and the container gets it as a read-only mount. To
 work on an old file, copy it to Cloud first.
 
-- **Search works only in Cloud.** The drive holds about 1.4 million files;
-  indexing them is too much for the Pi.
+- **Search works only in Cloud**, and folders in USB drives show 4 KB instead
+  of their size. Both need an index, and the Toshiba alone holds about 1.4
+  million files, too many for the Pi.
 - **The files are not backed up.** The nightly backup covers `/srv` only.
   Don't keep the only copy of anything important in Cloud.
 - A power cut or a pulled cable during an upload can damage the drive's file
-  system, old files included. Stop the container before unplugging (below).
+  system, old files included. Unmount the Toshiba before unplugging it (below).
 - Deleting in the app is final; there is no recycle bin.
-- The drive is SMR: long uploads can drop to 2-3 MB/s.
+- The Toshiba is SMR: long uploads can drop to 2-3 MB/s.
 - A folder download is zipped on the SD card first, so it is limited to
   5 GB (`maxArchiveSize`). Single files have no such limit.
 
@@ -49,30 +51,48 @@ In the Pi's `/etc/fstab`:
 ```text
 UUID=FC6E3FE36E3F94FC /mnt/hdd-rw ntfs-3g rw,nofail,noatime,big_writes,windows_names,uid=65505,gid=65528,umask=0027,x-systemd.device-timeout=30s,x-systemd.before=docker.service 0 0
 /mnt/hdd-rw /mnt/hdd none bind,ro,nofail,x-systemd.requires-mounts-for=/mnt/hdd-rw,x-systemd.before=docker.service 0 0
+/mnt/hdd-rw/Cloud /mnt/drives/cloud none bind,nofail,x-systemd.requires-mounts-for=/mnt/hdd-rw,x-systemd.before=docker.service 0 0
+/mnt/hdd /mnt/drives/hdd/Toshiba none bind,ro,nofail,x-systemd.requires-mounts-for=/mnt/hdd,x-systemd.before=docker.service 0 0
+UUID=E0DE8D49DE8D1944 /mnt/drives/hdd/Verbatim ntfs-3g ro,nofail,noatime,uid=65505,gid=65505,umask=0027,x-systemd.device-timeout=30s,x-systemd.before=docker.service 0 0
 ```
 
-- `/mnt/hdd-rw` is the drive itself. Only `Cloud` from it goes into a
-  container. `/mnt/hdd` is a read-only view for everything else (BookOrbit
-  too).
+- `/mnt/hdd-rw` is the Toshiba itself. Only `Cloud` from it goes into a
+  container writable. `/mnt/hdd` is a read-only view for everything else
+  (BookOrbit too).
+- The container gets `/mnt/drives` and nothing else.
+- The Verbatim is mounted read-only as a whole, with no upload folder: its
+  cable drops the connection at random, and a drop during a write can damage
+  the files that are already there.
 - `uid=65505`: the app must own the files. Otherwise copying a folder stops
   halfway, because only the owner may set a folder's date.
 - `gid=65528`: BookOrbit may read.
 - So on the Pi itself, looking at the drive needs `sudo`.
 - `windows_names` refuses names that Windows can't open.
 
-If the drive is missing at boot, the container fails to start on purpose, so
-uploads can't land on the SD card. After plugging it in:
+### When a drive drops out
+
+`pi-usb-drives` (`hosts/pi/README.md`, "USB drives") clears its mounts and
+mounts it again when it is back. The apps keep running, with an empty folder
+in its place meanwhile. An upload or download in progress fails; start it
+again.
+
+### Unplugging a drive
+
+The Verbatim can be pulled out at any time, since nothing writes to it. The
+Toshiba has to be unmounted first, with the service stopped, or it would mount
+the drive again:
 
 ```bash
-sudo mount /mnt/hdd-rw && sudo mount /mnt/hdd && sudo mount "/srv/bookorbit/books/Dylan Dog"
-sudo docker start filebrowser
+sudo systemctl stop pi-usb-drives
+sudo docker stop filebrowser bookorbit
+sudo umount "/srv/bookorbit/books/Dylan Dog" /mnt/drives/cloud /mnt/drives/hdd/Toshiba /mnt/hdd /mnt/hdd-rw
 ```
 
-Before unplugging it:
+After plugging it in again:
 
 ```bash
-sudo docker stop filebrowser bookorbit
-sudo umount "/srv/bookorbit/books/Dylan Dog" /mnt/hdd /mnt/hdd-rw
+sudo systemctl start pi-usb-drives
+sudo docker start bookorbit filebrowser
 ```
 
 ## First deploy
@@ -102,13 +122,16 @@ Forgot the password: `docker stop filebrowser`, repeat step 3, start it.
 
 ## Adding another drive
 
-1. Mount it in `/etc/fstab` like the one above, with `uid=65505`.
-2. Add a bind mount in `docker-compose.yaml`, with `create_host_path: false`
-   (and `read_only: true` if it should be protected).
-3. Add a source in `config/config.yaml`. For a big drive copy the rule that
-   turns indexing off.
-4. Deploy, then give your account access to the new source in Settings →
-   User Management.
+Read-only, it needs no deploy:
+
+1. `sudo blkid` shows its UUID. Make its folder: `sudo mkdir /mnt/drives/hdd/<name>`.
+2. Copy the Verbatim's line in `/etc/fstab`, with the new UUID and folder.
+3. `sudo systemctl daemon-reload`. `pi-usb-drives` mounts it within a minute,
+   and it appears under USB drives.
+
+For a writable folder on it, mount the drive like the Toshiba, bind that folder
+to `/mnt/drives/<name>`, add a source in `config/config.yaml`, deploy, and give
+your account access to it in Settings → User Management.
 
 ## Backups
 
