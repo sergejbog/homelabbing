@@ -1,0 +1,216 @@
+# SparkyFitness (calorie and fitness tracker) for fitness.pi.sniperoo.app on
+# the Pi, tailnet only. Komodo stack "sparkyfitness" (main.toml) deploys this
+# file. Its state stays on the Pi in /srv/sparkyfitness (root 0700, made by
+# hand, see README.md), never in git.
+#
+# - Secrets come from Infisical (Homelab -> prod -> /sparkyfitness). The
+#   stack's pre_deploy writes them to files in
+#   /etc/komodo/secrets/sparkyfitness. Each container mounts only its own,
+#   so the database never sees the encryption key, and no value shows in
+#   `docker inspect` or in Komodo.
+# - All three containers run as unused uids, read-only, with no
+#   capabilities. The /srv/sparkyfitness folders must already belong to
+#   these uids.
+# - Only the web server is on the proxy network. The API server is behind
+#   it, and Postgres is only on a private internal network.
+# - Everyone's data is separate: Postgres itself checks the owner of every
+#   row (row-level security), with a role the server makes at start.
+name: sparkyfitness
+
+services:
+  # nginx: the web app, and /api, /mcp and /uploads passed to the server.
+  sparkyfitness:
+    image: codewithcj/sparkyfitness:v1.13.2@sha256:155cb6ad2cc0de06007199f5ba7628c37bdeedbe10068527d855e6f2fc961837
+    container_name: sparkyfitness
+    restart: unless-stopped
+    depends_on:
+      sparkyfitness-server:
+        condition: service_healthy
+    user: "65510:65510"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 64
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.pi.sniperoo.app
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: "3010"
+      # nginx sees only Traefik's address, so this limit on sign-in requests
+      # is for everyone together. The server's own limit is per person.
+      NGINX_RATE_LIMIT: 5r/s
+    tmpfs:
+      # The entrypoint writes the nginx config at every start.
+      - /etc/nginx/conf.d:uid=65510,gid=65510,mode=0700,size=1m
+      - /var/cache/nginx:uid=65510,gid=65510,mode=0700,size=32m
+      - /run:uid=65510,gid=65510,mode=0700,size=1m
+      - /tmp:size=16m
+    networks:
+      - proxy
+      - app
+    healthcheck:
+      # Through nginx to the server, which also checks the database.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health/ready"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:v1.13.2@sha256:4fb4dbf6b10683c838141574bfe01cd64e0793a321a1c0b3c8f2d9c60e2c043c
+    container_name: sparkyfitness-server
+    restart: unless-stopped
+    depends_on:
+      sparkyfitness-db:
+        condition: service_healthy
+    user: "65509:65509"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 640m
+    pids_limit: 128
+    # Longer than the 15 s the server gives running requests to finish.
+    stop_grace_period: 20s
+    environment:
+      NODE_ENV: production
+      SPARKY_FITNESS_LOG_LEVEL: WARN
+      # The day a meal is filed under.
+      TZ: Europe/Skopje
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.pi.sniperoo.app
+      SPARKY_FITNESS_SERVER_PORT: "3010"
+      SPARKY_FITNESS_DB_HOST: sparkyfitness-db
+      SPARKY_FITNESS_DB_PORT: "5432"
+      SPARKY_FITNESS_DB_NAME: sparkyfitness
+      # The database owner, for migrations. Daily work uses the role
+      # sparky_app, which can't get around row-level security; the server
+      # makes it and gives it a new password at every start.
+      SPARKY_FITNESS_DB_USER: sparky
+      SPARKY_FITNESS_DB_PASSWORD_FILE: /run/secrets/db_password
+      SPARKY_FITNESS_APP_DB_USER: sparky_app
+      # Encrypts the keys of food databases saved in Settings. Never change.
+      SPARKY_FITNESS_API_ENCRYPTION_KEY_FILE: /run/secrets/api_encryption_key
+      # Signs sessions and encrypts 2FA keys. Never change.
+      BETTER_AUTH_SECRET_FILE: /run/secrets/better_auth_secret
+      # Only for the first start: the first account becomes the admin. Set
+      # to "true" once both accounts exist (README.md).
+      SPARKY_FITNESS_DISABLE_SIGNUP: "false"
+      # Traefik and the nginx above, so sign-in limits count per visitor.
+      SPARKY_FITNESS_TRUSTED_PROXY_HOPS: "2"
+      # The nightly backup-pi-dumps does the backups. The app's own backup
+      # (Admin -> Backup) is off by default; if someone runs it, it lands in
+      # memory and is gone at the next restart.
+      SPARKY_FITNESS_CUSTOM_BACKUP_DIRECTORY: /tmp/backup
+      # Made at start; the default is a folder in the read-only image.
+      SPARKY_FITNESS_CUSTOM_TEMP_DIRECTORY: /tmp/uploads
+      # The uid has no passwd entry, so HOME would be / (read-only).
+      HOME: /tmp
+    secrets:
+      - db_password
+      - api_encryption_key
+      - better_auth_secret
+    volumes:
+      # Food photos and profile pictures.
+      - /srv/sparkyfitness/uploads:/app/SparkyFitnessServer/uploads
+    tmpfs:
+      - /tmp:size=128m
+    networks:
+      - app
+      - egress
+      - db
+    healthcheck:
+      # The image's own check, less often. It also checks the database.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3010/api/health/ready"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      # Migrations run at start.
+      start_period: 300s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        tag: "{{.Name}}"
+
+  sparkyfitness-db:
+    # SparkyFitness ships 18.3; this is the 18.x the Pi already has for
+    # Reactive Resume.
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: sparkyfitness-db
+    restart: unless-stopped
+    # Unused on the host. initdb works without a passwd entry.
+    user: "65508:65508"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    shm_size: 64m
+    stop_grace_period: 30s
+    # Two people's food diary: the default 128 MB cache is more than the Pi
+    # can spare.
+    command: ["postgres", "-c", "shared_buffers=48MB"]
+    environment:
+      POSTGRES_USER: sparky
+      POSTGRES_DB: sparkyfitness
+      # Read only when the data folder is empty. Changing it in Infisical
+      # later does NOT change the database password (README.md).
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      # Postgres 18 layout: PGDATA is /var/lib/postgresql/18/docker, so a
+      # later major upgrade can use pg_upgrade --link.
+      - /srv/sparkyfitness/postgres:/var/lib/postgresql
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sparky -d sparkyfitness"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        tag: "{{.Name}}"
+
+secrets:
+  # Written by the stack's pre_deploy (fetch-secrets-pre-deploy.sh --files):
+  # one value each, no trailing newline, 0444 in a root-only 0700 folder.
+  db_password:
+    file: /etc/komodo/secrets/sparkyfitness/SPARKY_FITNESS_DB_PASSWORD
+  api_encryption_key:
+    file: /etc/komodo/secrets/sparkyfitness/SPARKY_FITNESS_API_ENCRYPTION_KEY
+  better_auth_secret:
+    file: /etc/komodo/secrets/sparkyfitness/BETTER_AUTH_SECRET
+
+networks:
+  # Shared with Traefik. internal: no internet through it.
+  proxy:
+    name: proxy
+    external: true
+  # nginx to the server.
+  app:
+    internal: true
+  # Outbound for the food databases (Open Food Facts, USDA).
+  egress: {}
+  # The server and Postgres only. The backup stack's dump-sparkyfitness
+  # joins it as sparkyfitness_db.
+  db:
+    internal: true

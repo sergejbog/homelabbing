@@ -1,0 +1,11 @@
+# SparkyFitness, checked straight over the proxy network (same path as its
+# container healthcheck; it goes through nginx to the server, which also
+# checks the database).
+type = "http"
+name = "SparkyFitness"
+url = "http://sparkyfitness:8080/api/health/ready"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2

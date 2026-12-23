@@ -1,0 +1,15 @@
+# SparkyFitness at https://fitness.pi.sniperoo.app: the app, the API (/api)
+# and the MCP server (/mcp). Deployed with the traefik stack. No tls
+# section: the https entrypoint's wildcard applies (see traefik.yaml).
+http:
+  routers:
+    sparkyfitness:
+      rule: Host(`fitness.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: sparkyfitness
+  services:
+    sparkyfitness:
+      loadBalancer:
+        servers:
+          - url: http://sparkyfitness:8080
