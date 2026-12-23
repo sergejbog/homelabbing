@@ -26,6 +26,19 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "filebrowser"
+description = "FileBrowser Quantum (cloud drive) at https://cloud.pi.sniperoo.app. Files on the USB drive (/mnt/hdd-rw/Cloud), state in /srv/filebrowser. No secrets in the stack."
+[stack.config]
+server = "pi"
+links = ["https://cloud.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/filebrowser"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "glance"
 description = "Glance dashboard at https://glance.pi.sniperoo.app. Secrets from Infisical /glance."
 [stack.config]

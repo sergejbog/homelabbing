@@ -1,0 +1,64 @@
+# FileBrowser Quantum's settings. A change needs a restart of the container.
+# Accounts, passwords and personal settings are in its database instead.
+http:
+  port: 8080
+  externalUrl: "https://cloud.pi.sniperoo.app"
+  # Take the visitor's address from Traefik (the proxy network) only, so the
+  # login limit counts per visitor.
+  trustProxyHeaders: true
+  trustedProxies:
+    - 172.18.0.0/16
+
+server:
+  database:
+    path: /data/database.sqlite
+  cacheDir: /cache
+  cacheDirMaxSizeMB: 500
+  # Thumbnails one at a time: the Pi is short of memory.
+  numImageProcessors: 1
+  # A folder download is first zipped in cacheDir, on the SD card. In GB.
+  maxArchiveSize: 5
+  disableUpdateCheck: true
+  sources:
+    # The only place where uploads, edits and deletes work.
+    - name: Cloud
+      path: /drives/cloud
+      config:
+        defaultEnabled: true
+    # The rest of the drive: look and download only. The mount is read-only
+    # as well (docker-compose.yaml).
+    - name: USB drive
+      path: /drives/hdd
+      config:
+        defaultEnabled: true
+        readOnly: true
+        # No public share links to the old data.
+        private: true
+        rules:
+          # Browse without indexing: 1.4 million files are too much for the
+          # Pi. So search doesn't find anything here.
+          - folderPath: "/"
+            viewable: true
+          # Hidden from the list: its own source above, and Windows' folders.
+          - folderPath: "/Cloud"
+          - folderName: "$RECYCLE.BIN"
+          - folderName: "System Volume Information"
+
+auth:
+  # Sign in once a week per device.
+  tokenExpirationHours: 168
+  methods:
+    password:
+      enabled: true
+      minLength: 12
+      signup: false
+
+frontend:
+  name: Cloud
+
+userDefaults:
+  fileLoading:
+    # Traefik cuts off any request that takes over 60 s. Two pieces of 5 MB
+    # at a time get through even at 2 Mbit/s.
+    maxConcurrentUpload: 2
+    uploadChunkSizeMb: 5
