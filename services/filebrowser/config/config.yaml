@@ -25,9 +25,9 @@ server:
       path: /drives/cloud
       config:
         defaultEnabled: true
-    # The rest of the drive: look and download only. The mount is read-only
-    # as well (docker-compose.yaml).
-    - name: USB drive
+    # A folder per drive: look and download only. The mounts are read-only as
+    # well (README.md, "The drives' mounts"). A new drive needs no change here.
+    - name: USB drives
       path: /drives/hdd
       config:
         defaultEnabled: true
@@ -40,7 +40,7 @@ server:
           - folderPath: "/"
             viewable: true
           # Hidden from the list: its own source above, and Windows' folders.
-          - folderPath: "/Cloud"
+          - folderPath: "/Toshiba/Cloud"
           - folderName: "$RECYCLE.BIN"
           - folderName: "System Volume Information"
 
