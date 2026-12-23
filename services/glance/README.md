@@ -26,9 +26,13 @@ secret.
 
 ## Home controls (lights, air purifier, vacuum presets)
 
-The "Home" card at the top of the middle column: `config/widgets/home-controls.yml`
-lists the entities, `assets/home-controls.js` is the card, `assets/user.css`
-styles it (two panels side by side on a PC, stacked on a phone).
+The "Home" cards at the top of the left column: `config/widgets/home-controls.yml`
+lists the entities, `assets/home-controls.js` is the widget, `assets/user.css`
+styles it (one card each for lights, air purifier and vacuum).
+
+A phone shows one column at a time and starts with the middle one, so there
+the script moves the widget to the top of that column. It also fits the middle
+column on a PC: move its `$include:` line in `home.yml`.
 
 - **Sign-in, once per device.** The browser talks to Home Assistant
   (`https://ha.pi.sniperoo.app`) directly, as the person who signed in, and
@@ -45,9 +49,15 @@ styles it (two panels side by side on a PC, stacked on a phone).
   tokens → delete the one for `https://glance.pi.sniperoo.app/`. A token
   unused for 90 days expires by itself.
 - **Presets** are the Home Assistant scripts `script.vacuum_*`. The first tap
-  shows what the preset does, the second one within 5 seconds starts it.
+  shows what the preset does, the second one within 5 seconds starts it. A
+  double click counts as one tap.
 - **Light names** link to the light in Home Assistant, for colours.
-- **Air purifier:** the button pauses or resumes the Home Assistant automation
+- **Air purifier modes:** Sleep is the preset `Silent`, 1 to 3 are the fan
+  levels (preset `Fan`), Manual is the preset `Favorite` with the favourite
+  level set in Home Assistant. Picking one doesn't pause the automation, so it
+  lasts until the automation next changes the level. They are off while the
+  purifier is off.
+- **Pause auto / Resume auto** pauses or resumes the Home Assistant automation
   "Air purifier: level by PM2.5", not the purifier. It stays paused until
   someone resumes it, and resuming sets the right level straight away.
 - **After changing `home-controls.js`,** raise `?v=` in `glance.yml`: browsers
