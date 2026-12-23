@@ -24,6 +24,27 @@ something else (use a read-only one).
 `DOMAIN_NAME` is set in the compose file (`pi.sniperoo.app`); it is not a
 secret.
 
+## Home controls (lights and vacuum presets)
+
+The "Home" card at the top of the middle column: `config/widgets/home-controls.yml`
+lists the entities, `assets/home-controls.js` is the card, `assets/user.css`
+styles it (two panels side by side on a PC, stacked on a phone).
+
+- **Sign-in, once per device.** The browser talks to Home Assistant
+  (`https://ha.pi.sniperoo.app`) directly, as the person who signed in, and
+  keeps its own refresh token in localStorage. There is no Home Assistant
+  token in this repo, in Infisical or in the container. Any script running on
+  the Glance site could read that token, so don't add widgets that load
+  third-party JavaScript.
+- **To sign a device out:** Home Assistant → your profile → Security → Refresh
+  tokens → delete the one for `https://glance.pi.sniperoo.app/`. A token
+  unused for 90 days expires by itself.
+- **Presets** are the Home Assistant scripts `script.vacuum_*`. The first tap
+  shows what the preset does, the second one within 5 seconds starts it.
+- **Light names** link to the light in Home Assistant, for colours.
+- **After changing `home-controls.js`,** raise `?v=` in `glance.yml`: browsers
+  may keep the old file for 2 hours.
+
 ## Gotcha: variables in comments
 
 Glance fills in `${...}` on every line of an included file, comments too. An

@@ -33,6 +33,7 @@
 
     - size: full
       widgets:
+        - $include: ./widgets/home-controls.yml
         # - $include: ./widgets/grafana.yml
         - type: group
           widgets:

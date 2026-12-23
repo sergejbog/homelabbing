@@ -1,0 +1,31 @@
+# Lights and vacuum presets, live from Home Assistant. The element is defined
+# in assets/home-controls.js (loaded by document.head in glance.yml) and
+# styled in assets/user.css. Each device signs in to Home Assistant once; no
+# token is stored on the server (README.md, "Home controls").
+#
+# To add a light or a preset, add a <data> line. data-icon is one of the names
+# in ICONS in home-controls.js; data-description shows after the first tap.
+- type: custom-api
+  title: Home
+  title-url: https://ha.${DOMAIN_NAME}/dashboard-home
+  cache: 1d
+  template: |
+    <home-controls
+      data-ha-url="https://ha.${DOMAIN_NAME}"
+      data-vacuum="vacuum.hallway_xiaomi_robot_vacuum_x20_max"
+      data-battery="sensor.hallway_xiaomi_robot_vacuum_x20_max_battery"
+      data-status="sensor.hallway_xiaomi_robot_vacuum_x20_max_status"
+      data-error="sensor.hallway_xiaomi_robot_vacuum_x20_max_error">
+      <data data-light value="light.living_room_led_light_tv">Living room (TV)</data>
+      <data data-light value="light.bedroom_led_light_bedroom">Bedroom</data>
+      <data data-preset value="script.vacuum_deep_clean" data-icon="shimmer"
+        data-description="Vacuum + mop, Turbo, water 3">Deep clean</data>
+      <data data-preset value="script.vacuum_daily_clean" data-icon="robot-vacuum"
+        data-description="Vacuum + mop, Standard, water 2">Daily clean</data>
+      <data data-preset value="script.vacuum_vacuum_only" data-icon="vacuum"
+        data-description="Vacuum, Strong, no mopping">Vacuum only</data>
+      <data data-preset value="script.vacuum_quiet" data-icon="weather-night"
+        data-description="Vacuum, Silent, no mopping">Quiet vacuum</data>
+      <data data-preset value="script.vacuum_mop_only" data-icon="water"
+        data-description="Mop, water 2, no vacuuming">Mop only</data>
+    </home-controls>
