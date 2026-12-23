@@ -276,6 +276,13 @@ def load_config():
     return config
 
 
+def fingerprint(folder):
+    """Changes when a file in the folder does, for example after a git pull."""
+    found = [(str(p), p.stat().st_mtime_ns, p.stat().st_size)
+             for p in sorted(folder.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+    return hashlib.sha256(repr(found).encode()).hexdigest()
+
+
 class Shelf:
     def __init__(self):
         self.lock = threading.Lock()
@@ -288,6 +295,8 @@ class Shelf:
     def check(self):
         old = {(i["kind"], i["name"]): i for i in self.manifest["items"]}
         items = []
+        # Noted first, so a list with a mistake in it is not tried every minute.
+        self.manifest["config"] = fingerprint(CONFIG)
         config = load_config()
         todo = [("plugin", e["name"], e) for e in config.get("plugin", [])]
         todo += [("patch", e["file"], e) for e in config.get("patch", [])]
@@ -304,7 +313,7 @@ class Shelf:
                 item = dict(before) if before else {"kind": kind, "name": name, "title": entry.get("title", name)}
                 item["error"] = text
             items.append(item)
-        manifest = {"checked": int(time.time()), "items": items}
+        manifest = {"checked": int(time.time()), "config": self.manifest["config"], "items": items}
         write(DATA / "manifest.json", json.dumps(manifest).encode())
         self.manifest = manifest
         wanted = {i.get("file") for i in items}
@@ -313,8 +322,10 @@ class Shelf:
                 path.unlink(missing_ok=True)
 
     def refresh(self, older_than):
+        """Checks when the last check is too old, or the list has changed."""
         with self.lock:
-            if time.time() - self.manifest["checked"] >= older_than:
+            if (time.time() - self.manifest["checked"] >= older_than
+                    or self.manifest.get("config") != fingerprint(CONFIG)):
                 self.check()
 
     def healthy(self):
@@ -322,12 +333,19 @@ class Shelf:
         return bool(good) and time.time() - min(good) < STALE_AFTER
 
     def loop(self):
+        program = pathlib.Path(__file__).parent
+        started = fingerprint(program)
         while True:
+            if fingerprint(program) != started:
+                # A deploy leaves the container running when only this file
+                # changed. Docker starts it again with the new one.
+                log("the program changed, starting again")
+                os._exit(0)
             try:
                 self.refresh(CHECK_EVERY)
             except Exception as error:  # the next round may work
                 log("check failed:", error)
-            time.sleep(600)
+            time.sleep(60)
 
 
 # -------------------------------------------------------------------- http
@@ -375,6 +393,10 @@ def handler(shelf):
                         log("check failed:", error)
                 self.reply(200, "application/json", json.dumps(shelf.manifest).encode())
             elif path == "/":
+                try:
+                    shelf.refresh(CHECK_EVERY)
+                except Exception as error:
+                    log("check failed:", error)
                 self.reply(200, "text/html; charset=utf-8", page(shelf.manifest).encode())
             elif served and (DATA / served[1]).is_file():
                 self.reply(200, "application/octet-stream", (DATA / served[1]).read_bytes())
