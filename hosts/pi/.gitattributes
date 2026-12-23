@@ -1,0 +1,2 @@
+# These run on Linux; a Windows checkout must not add CR.
+* text eol=lf
