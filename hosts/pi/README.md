@@ -5,7 +5,7 @@ this folder: `install.sh` copies the files into place, by hand.
 
 | File | Goes to | What it does |
 |---|---|---|
-| `pi-staged-start.py` | `/usr/local/sbin/pi-staged-start` | starts the containers one at a time |
+| `pi-staged-start.py` | `/usr/local/sbin/pi-staged-start` | starts the containers a few at a time |
 | `pi-staged-start.service` | `/etc/systemd/system/` | runs it whenever Docker has started |
 | `docker-staged-start.conf` | `/etc/systemd/system/docker.service.d/20-pi-staged-start.conf` | tells Docker not to start them itself |
 | `journald-persistent.conf` | `/etc/systemd/journald.conf.d/50-persistent.conf` | keeps the system log on the SD card (at most 200 MB) |
@@ -28,14 +28,20 @@ Docker starts every `unless-stopped` container at the same moment. With 35 of
 them on 4 GB of RAM and an SD card, a boot can overload the Pi, and the
 hardware watchdog resets it when systemd hangs for a minute.
 
-With this installed, Docker starts none of them at boot. The service then goes
-through them one by one: start, wait until healthy (at most 3 minutes), wait
-until the CPU and the SD card are at least half idle (at most 1 minute), next.
+With this installed, Docker starts none of them at boot. The service then
+starts four stacks at a time. Inside a stack it goes one container at a time:
+start, wait until healthy (at most 3 minutes), next. Before every start it
+waits until the CPU and the SD card are at least half idle and 500 MB of
+memory is available (at most 1 minute).
 
-- **Order:** Traefik, Infisical, Vaultwarden, Home Assistant, Komodo and ntfy
-  first; n8n, Grafana, Glance and Uptime Kuma last; the rest in between, by
-  name. Inside a stack it follows `depends_on`. To change it, edit `FIRST` and
-  `LAST` in the script and install again.
+- **Order:** Traefik, Infisical, Vaultwarden, Home Assistant, ntfy, Vikunja and
+  SparkyFitness first, then the rest by name. Inside a stack it follows
+  `depends_on`. To change it, edit `FIRST` and `LAST` in the script and install
+  again.
+- **Uptime Kuma and then Komodo come last**, when everything else is up. Komodo
+  sends an alert for every stack it sees coming up; when it started earlier, one
+  reboot sent 17 of them to ntfy. If you need Komodo sooner:
+  `sudo docker start komodo-mongo komodo-core komodo-periphery`.
 - **New stacks** need nothing. Keep `restart: unless-stopped`: Docker still
   restarts a container that crashes.
 - **Stopped by hand stays stopped**, the same as without this.
