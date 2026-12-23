@@ -41,6 +41,13 @@ repo = "ZlibraryKO/zlibrary.koplugin"
 name = "metafileextract"
 repo = "rafaelmeirim/metafileextract.koplugin"
 
+# Our own version, with the New York Times' puzzle.
+[[plugin]]
+name = "wordle"
+repo = "sergejbog/kindle-plugins"
+branch = "main"
+original = "ko-toolbox/wordle.koplugin"
+
 [[patch]]
 file = "2-bookorbit-tidy.lua"
 title = "BookOrbit: grouped series"
