@@ -1,0 +1,15 @@
+# koreader-updates (plugins for the Kindle) at https://kindle.pi.sniperoo.app.
+# Deployed with the traefik stack. No tls section: the https entrypoint's
+# wildcard applies (see traefik.yaml).
+http:
+  routers:
+    koreader-updates:
+      rule: Host(`kindle.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: koreader-updates
+  services:
+    koreader-updates:
+      loadBalancer:
+        servers:
+          - url: http://koreader-updates:8080
