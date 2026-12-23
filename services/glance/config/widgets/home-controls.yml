@@ -9,6 +9,8 @@
   title: Home
   title-url: https://ha.${DOMAIN_NAME}/dashboard-home
   cache: 1d
+  # The card draws a frame around each of its panels.
+  frameless: true
   template: |
     <home-controls
       data-ha-url="https://ha.${DOMAIN_NAME}"
@@ -20,7 +22,8 @@
       <data data-light value="light.bedroom_led_light_bedroom">Bedroom</data>
       <data data-purifier value="fan.living_room_xiaomi_air_purifier_4"
         data-automation="automation.air_purifier_level_by_pm2_5"
-        data-pm="sensor.living_room_xiaomi_air_purifier_4_pm2_5">Air purifier</data>
+        data-pm="sensor.living_room_xiaomi_air_purifier_4_pm2_5"
+        data-level="number.living_room_xiaomi_air_purifier_4_fan_level">Air purifier</data>
       <data data-preset value="script.vacuum_deep_clean" data-icon="shimmer"
         data-description="Vacuum + mop, Turbo, water 3">Deep clean</data>
       <data data-preset value="script.vacuum_daily_clean" data-icon="robot-vacuum"
