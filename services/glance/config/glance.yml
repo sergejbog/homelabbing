@@ -4,6 +4,12 @@ server:
   # client address for the login rate limit.
   proxied: true
 
+# The <home-controls> element of widgets/home-controls.yml. Browsers may cache
+# assets for hours: raise ?v= whenever home-controls.js changes.
+document:
+  head: |
+    <script src="/assets/home-controls.js?v=1" defer></script>
+
 theme:
   background-color: 225 14 15
   primary-color: 157 47 65
