@@ -1,153 +1,147 @@
-# Self-Hosted Homelab
+# Homelab
 
-A production-grade homelab running 31 self-hosted services across two servers, managed via GitOps with automated secrets injection, TLS termination, scheduled backups, and Ansible-based provisioning.
+Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 17 Docker Compose stacks with 34 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
 
-## Architecture
+The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security).
 
-```
-                 Internet
-                    │
-             ┌──────▼──────┐
-             │   Traefik   │  ← Reverse proxy + Let's Encrypt TLS
-             └──────┬──────┘
-                    │
-        ┌───────────┼───────────┐
-        │           │           │
-   ┌────▼────┐ ┌────▼────┐ ┌───▼─────┐
-   │ Service │ │ Service │ │ Service │  ← Docker Compose stacks
-   └─────────┘ └─────────┘ └─────────┘
+## What runs here
 
-   ┌───────────┐     ┌─────────────┐     ┌──────────┐
-   │ Infisical │     │   Komodo    │     │ Authentik│
-   │ (secrets) │     │(orchestrate)│     │  (SSO)   │
-   └───────────┘     └─────────────┘     └──────────┘
-```
-
-**Servers:**
-- **host01** (primary): Komodo Core, Infisical, Traefik, Authentik, and most services
-- **ex44** (secondary): Komodo Periphery, GitHub Runners, Grocy, Loki
-
-**Key design decisions:**
-- Each service lives in its own `services/<name>/` directory with a `docker-compose` file
-- Secrets are **never stored in this repo** — injected at deploy time via [Infisical](https://infisical.com/), either as a `.env` that is deleted right after the deploy or as root-only files on the server
-- [Komodo](https://komo.do/) orchestrates deployments and syncs state from `main.toml` in this repo
-- [Traefik](https://traefik.io/) handles routing and automatic TLS certificates via Let's Encrypt
-- Encrypted offsite backups to Backblaze B2 via [Restic](https://restic.net/), scheduled via Komodo
-- [Ansible](https://www.ansible.com/) provisions servers from scratch (packages, Docker, Infisical CLI, repo clone, encrypted `.env` files)
-
-## Secrets Management
-
-All secrets are stored in Infisical. Each service has a folder in Infisical matching its directory name under `services/`. Secrets are fetched immediately before deployment, in one of two ways:
-
-**As files**, for images that can read secrets from files (`*_FILE` variables). Used by `n8n`; prefer it for new stacks. The values don't show in `docker inspect` or in Komodo.
-
-```
-deploy → fetch-secrets-pre-deploy.sh <service> --files KEY... → docker compose up
-```
-
-Each key becomes `/etc/komodo/secrets/<service>/KEY`, and the compose file mounts it with `secrets:`. The files stay on the server, in a folder only root can open, because Docker mounts them again at every container start. Compose doesn't restart a container when only the content of a secret file changes, so after changing a value in Infisical, deploy and then restart the stack. When you move an existing stack to files, run the resource sync before the deploy: without the files, Docker starts the containers with empty folders in their place.
-
-**As a `.env`** that compose reads and that is deleted immediately after. The values end up as container environment variables, visible in `docker inspect`.
-
-```
-deploy → fetch-secrets-pre-deploy.sh <service> → docker compose up → cleanup-secrets-post-deploy.sh
-```
-
-Komodo logs the output of `docker compose config` on every deploy and keeps it in its database. It masks only its own variables, not values from Infisical. So every stack in `main.toml` that fetches secrets from Infisical also needs these two lines, which make that output show `${NAME}` instead of the value (the deploy itself is unchanged):
-
-```toml
-compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
-compose_cmd_wrapper_include = ["config"]
-```
-
-One secret is required at the **project root** in Infisical:
-
-| Variable | Notes |
+| Stack | What it does |
 |---|---|
-| `DOMAIN_NAME` | Used by virtually every service |
+| [`traefik`](services/traefik) | Reverse proxy, with one wildcard certificate for all services |
+| [`infisical`](services/infisical) | Stores the secrets of the other stacks |
+| [`vaultwarden`](services/vaultwarden) | Password manager |
+| [`home-assistant`](services/home-assistant) | Smart home |
+| [`n8n`](services/n8n) | Workflow automation |
+| [`vikunja`](services/vikunja) | Tasks and projects, with a few additions of my own to its web page |
+| [`sparkyfitness`](services/sparkyfitness) | Calorie and fitness tracker |
+| [`bookorbit`](services/bookorbit) | Book and comic library |
+| [`koreader-updates`](services/koreader-updates) | Delivers plugins to my Kindle |
+| [`filebrowser`](services/filebrowser) | Cloud drive on a USB disk |
+| [`reactive-resume`](services/reactive-resume) | Resume builder |
+| [`glance`](services/glance) | Dashboard, with controls for the smart home |
+| [`grafana`](services/grafana) | Logs, metrics and traces: Grafana, Loki, Mimir, Tempo and an OpenTelemetry collector |
+| [`uptime-kuma`](services/uptime-kuma) | Uptime checks, defined as files |
+| [`ntfy`](services/ntfy) | Push notifications for all alerts |
+| [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |
+| [`sparkyfitness-mcp`](services/sparkyfitness-mcp) | The same for SparkyFitness |
 
-All other secrets are service-specific. Refer to each service's `.env.example` for what's needed.
+An 18th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
 
-The `scripts/.env` file (deployed by Ansible from vault) contains the Infisical client credentials and Restic/B2 backup credentials used by the pre-deploy hooks and backup scripts.
+## How it fits together
 
-See `scripts/SETUP_INFISICAL.md` for initial Infisical CLI setup and `scripts/infisical-import-envs.sh` for bulk-importing existing `.env` files.
-
-## Backup Strategy
-
-Backups are orchestrated by Komodo's scheduling system — no manual cron required.
-
-To add a new backup, add a new procedure in `main.toml` that calls `backup-manager.sh` with the appropriate tags, then add the service and schedule to `backup-config.yml`.
-
-```bash
-# Manual backup commands (run on server)
-./scripts/backup-manager.sh backup-all
-./scripts/backup-manager.sh backup infisical
-./scripts/backup-manager.sh restore infisical
-./scripts/backup-manager.sh snapshots n8n
+```mermaid
+flowchart LR
+    devices["My devices"] -->|Tailscale| traefik["Traefik"]
+    claude["Claude"] -->|Tailscale Funnel| gateways["MCP gateways"]
+    traefik --> services["Services"]
+    gateways --> services
+    git["This repo"] --> komodo["Komodo"]
+    infisical["Infisical"] -->|secrets| komodo
+    komodo -->|deploys| services
+    services -->|logs| grafana["Grafana stack"]
+    services -->|nightly backup| b2["Backblaze B2"]
 ```
 
-See `scripts/BACKUP-GUIDE.md` for full setup and restore instructions. Service backup configuration is in `scripts/backup-config.yml`.
+- **Routing:** each service has one route file in [`services/traefik/dynamic`](services/traefik/dynamic). Traefik reaches the containers over an internal Docker network, `proxy`, that has no internet access.
+- **Deploying:** [`main.toml`](main.toml) lists every stack, scheduled job and alert for Komodo.
+- **The Pi itself:** [`hosts/pi`](hosts/pi) has the settings outside Docker: swap, the system log, remounting USB drives, and a staged start that brings the containers up a few at a time after a reboot.
 
-## Provisioning (Ansible)
+## Security
 
-Ansible bootstraps servers from scratch: installs packages (Docker, Restic, Infisical CLI), clones this repo, and deploys encrypted `.env` files from Ansible Vault.
+- **Private by default.** Traefik listens only on the Pi's Tailscale address. The two MCP gateways are public because Claude's apps connect from Anthropic's servers. Each one allows a single path, only from Anthropic's addresses, and still needs a personal API key.
+- **Locked-down containers.** Images are pinned by digest. Containers have a memory limit, no Linux capabilities and no way to gain new privileges. The upload job for the backups has one capability, to read every file. Except for Home Assistant, they also have a read-only filesystem. Nearly all run as their own non-root user.
+- **No Docker socket** in any of these stacks, because access to it means root on the server.
+- **Separate networks.** Postgres and Redis sit on internal networks, reachable only by their own app and the backup job.
+- **No automatic deploys.** Git webhooks are off, so a push to this repo changes nothing on the Pi until I deploy it.
+- **Backups that can't be deleted from the server.** See [Backups](#backups).
 
-```bash
-# Bootstrap a server
-ansible-playbook ansible/playbooks/setup.yml --limit host01 --ask-vault-pass
+## Making a change
 
-# Teardown a server
-ansible-playbook ansible/playbooks/teardown.yml --limit host01 --ask-vault-pass
+1. Open a pull request and merge it.
+2. If `main.toml` changed, run the `pi` resource sync in Komodo: review the changes, then **Execute**.
+3. Deploy the stack in Komodo. A new or changed route needs a deploy of `traefik`.
 
-# Test against a local Docker container first
-cd ansible/test && docker compose up -d --build
-cd .. && ansible-playbook playbooks/setup.yml --limit test --ask-vault-pass
-```
+### Adding a service
 
-Vault-encrypted secrets are in `ansible/host_vars/<host>/secrets.yml` and `ansible/group_vars/all/vault.yml`. Edit them with:
+1. Add `services/<name>/` with a compose file and a README.
+2. Add a route file in `services/traefik/dynamic/` ([how](services/traefik/README.md#adding-a-route)).
+3. Add the stack to `main.toml`. If it has secrets, see [below](#secrets).
+4. Add a monitor in `services/uptime-kuma/monitors/` and an entry in Glance's `monitor.yml` ([how](services/uptime-kuma/README.md#adding-a-service)).
+5. If it has a database, add a dump job to the backups ([how](services/backup/README.md#changing-the-backup-logic)).
+6. After the merge, sync and deploy the new stack, `traefik`, `uptime-kuma` and `glance`.
 
-```bash
-ansible-vault edit ansible/host_vars/host01/secrets.yml
-```
+## Secrets
 
-See `ansible/scripts-to-run.md` for a full command reference.
+This repo is public, so no secret belongs in it. Most are in [Infisical](https://infisical.com/), in a folder named after the stack, and are fetched right before a deploy. A few that are needed before Infisical runs, such as its own keys, are root-only files on the Pi.
 
-## Bootstrap / Disaster Recovery
+[`fetch-secrets-pre-deploy.sh`](scripts/fetch-secrets-pre-deploy.sh) fetches them in one of two ways:
 
-The bring-up order matters: Infisical must be running before any other service can fetch its secrets, and Komodo must be bootstrapped manually since it can't run its own pre-deploy hook.
+| | As files (preferred) | As a `.env` |
+|---|---|---|
+| Used by | `n8n`, `sparkyfitness` | the other stacks with secrets in Infisical |
+| Command | `fetch-secrets-pre-deploy.sh <stack> --files KEY...` | `fetch-secrets-pre-deploy.sh <stack>` |
+| Where they go | `/etc/komodo/secrets/<stack>/KEY`, mounted with `secrets:` | `.env` next to the compose file, deleted after the deploy |
+| Visible in `docker inspect` | no | yes |
 
-### 1. Provision the server with Ansible
+Things to know:
 
-```bash
-ansible-playbook ansible/playbooks/setup.yml --limit host01 --ask-vault-pass
-```
+- **Files need an image that can read them** (`*_FILE` variables).
+- **After changing a value that is read from a file,** deploy and then restart the stack. Compose doesn't notice that only the content changed.
+- **When moving a stack to files,** run the resource sync before the deploy. Otherwise Docker mounts empty folders in their place.
+- **Every stack with secrets in Infisical needs these two lines in `main.toml`.** Komodo logs the output of `docker compose config` on every deploy, and without them the log contains the values:
 
-This installs all dependencies, clones the repo to `/etc/komodo/repos/homelabbing`, and deploys the bootstrap `.env` files.
+  ```toml
+  compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+  compose_cmd_wrapper_include = ["config"]
+  ```
 
-### 2. Start Infisical
+## Backups
 
-```bash
-# If recovering from backup: restore the database first
-restic restore latest --tag infisical --target /tmp/restore
-# import the dump into the postgres container, then:
+Komodo runs them every night: consistent database dumps at 03:30, then an encrypted [restic](https://restic.net/) upload to Backblaze B2 at 04:00. A check on Sundays reads back 10% of the data.
 
-docker compose -f services/infisical/docker-compose.yml up -d
-```
+The Pi's key can't delete anything, and B2 keeps every upload for at least 30 days, even if someone takes over the server. Old backups are cleaned up from my PC, never from the Pi.
 
-### 3. Start Traefik
+[`services/backup`](services/backup) explains the design and how to restore each service.
 
-```bash
-docker compose -f services/traefik/docker-compose.yml up -d
-```
+## Monitoring and alerts
 
-### 4. Run Komodo Core (host01) and Periphery for each new server
+- **Uptime Kuma** checks the services. The checks are files in this repo.
+- **Grafana** has the logs of every container and the Pi's CPU, memory, disk, temperature and network.
+- **Komodo** reports failed backups and stacks that go down.
+- **ntfy** sends the alerts from Uptime Kuma and Komodo to my phone.
+- **healthchecks.io** emails me if the Pi itself goes silent, since ntfy runs on it too.
 
-```bash
-docker compose -f services/komodo/docker-compose.yaml up -d
-```
+## Rebuilding the Pi
 
-### 5. Let Komodo deploy everything else
+The order matters, because each step needs the one before it:
 
-Once Komodo is up, it will pull this repo and deploy all remaining stacks automatically using the pre/post deploy hooks to inject secrets from Infisical.
+1. Raspberry Pi OS, Docker and Tailscale, then the settings in [`hosts/pi`](hosts/pi).
+2. The data from the last [backup](services/backup/README.md#restoring).
+3. Traefik and Infisical, started by hand. Every stack with secrets depends on Infisical.
+4. Komodo, also by hand, connected to this repo.
+5. The resource sync, then the remaining stacks from Komodo.
 
-For secondary servers (ex44), Ansible starts Komodo Periphery automatically during provisioning.
+This is only the outline. Komodo's own compose file and the scripts for the first setup are not in this repo.
+
+## What else is in this repo
+
+This homelab used to run on more servers. The files from that time are still here for reference. They are not deployed or maintained:
+
+- the folders in `services/` that aren't in the table above, `services/komodo` included
+- [`ansible/`](ansible), which set up those servers
+- in [`scripts/`](scripts), everything except `fetch-secrets-pre-deploy.sh` and `cleanup-secrets-post-deploy.sh`
+
+## License
+
+[MIT](LICENSE): use anything here as you like, just keep the license notice. These parts come from or build on other projects and keep their licenses:
+
+| Files | From | License |
+|---|---|---|
+| `services/grafana/dashboards/node-exporter-full.json` | [rfmoz/grafana-dashboards](https://github.com/rfmoz/grafana-dashboards) | Apache-2.0 |
+| `services/node-exporter/node_exporter` | [prometheus/node_exporter](https://github.com/prometheus/node_exporter) | Apache-2.0 |
+| `services/komodo/` | [moghtech/komodo](https://github.com/moghtech/komodo) | GPL-3.0 |
+| `services/koreader-updates/config/patches/` | changes to the [BookOrbit](https://github.com/bookorbit/bookorbit) plugin | AGPL-3.0 |
+| `services/job-ops` (a link to another repo) | [job-ops](https://github.com/sergejbog/job-ops) | see that repo |
+
+The services themselves have their own licenses too.
