@@ -34,10 +34,6 @@ asset = "localsend-koplugin-armv7.zip"
 keep = ["certs"]
 
 [[plugin]]
-name = "zlibrary"
-repo = "ZlibraryKO/zlibrary.koplugin"
-
-[[plugin]]
 name = "metafileextract"
 repo = "rafaelmeirim/metafileextract.koplugin"
 
