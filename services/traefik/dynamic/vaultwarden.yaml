@@ -24,9 +24,9 @@ http:
     vaultwarden-admin-owner:
       ipAllowList:
         sourceRange:
-          - 100.125.193.68/32   # desktop-mmn885k (PC)
-          - 100.110.101.104/32  # mimence
-          - 100.77.213.42/32    # nothing-phone-3a
+          - 100.125.193.68/32
+          - 100.110.101.104/32
+          - 100.77.213.42/32
   services:
     vaultwarden:
       loadBalancer:

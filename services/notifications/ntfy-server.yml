@@ -2,5 +2,4 @@ cache-file: "/var/cache/ntfy/cache.db"
 attachment-cache-dir: "/var/cache/ntfy/attachments"
 behind-proxy: true
 auth-file: "/var/lib/ntfy/user.db"
-auth-users:
-  - "serbog:REMOVED:admin"
+# Accounts are not kept here: add them with `ntfy user add` in the container.
