@@ -131,3 +131,17 @@ This homelab used to run on more servers. The files from that time are still her
 - the folders in `services/` that aren't in the table above, `services/komodo` included
 - [`ansible/`](ansible), which set up those servers
 - in [`scripts/`](scripts), everything except `fetch-secrets-pre-deploy.sh` and `cleanup-secrets-post-deploy.sh`
+
+## License
+
+[MIT](LICENSE): use anything here as you like, just keep the license notice. These parts come from or build on other projects and keep their licenses:
+
+| Files | From | License |
+|---|---|---|
+| `services/grafana/dashboards/node-exporter-full.json` | [rfmoz/grafana-dashboards](https://github.com/rfmoz/grafana-dashboards) | Apache-2.0 |
+| `services/node-exporter/node_exporter` | [prometheus/node_exporter](https://github.com/prometheus/node_exporter) | Apache-2.0 |
+| `services/komodo/` | [moghtech/komodo](https://github.com/moghtech/komodo) | GPL-3.0 |
+| `services/koreader-updates/config/patches/` | changes to the [BookOrbit](https://github.com/bookorbit/bookorbit) plugin | AGPL-3.0 |
+| `services/job-ops` (a link to another repo) | [job-ops](https://github.com/sergejbog/job-ops) | see that repo |
+
+The services themselves have their own licenses too.
