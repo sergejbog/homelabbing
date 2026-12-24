@@ -87,6 +87,29 @@ Field names: AutoKuma's docs list them by type
 (https://github.com/BigBoot/AutoKuma). A misspelled field is ignored
 without a warning, so look at the new monitor in the UI once.
 
+## Dead man's switch
+
+If Uptime Kuma, the Pi, its power or the home internet is down, no ntfy
+alert can go out. So the monitor "Dead man's switch" requests a ping URL at
+healthchecks.io every minute, and healthchecks.io sends an email when the
+pings stop.
+
+- **healthchecks.io:** check "Uptime Kuma on the Pi", period 5 minutes,
+  grace time 5 minutes. The email comes about 10 minutes after the last
+  ping, so a normal reboot (under 3 minutes) stays quiet. A second email
+  comes when the pings are back.
+- **Uptime Kuma:** made by hand in the UI, because the ping URL is a secret
+  and this repo is public: type HTTP(s), interval 60, retries 4, ntfy on,
+  "Domain Name Expiry Notification" off. If ntfy reports this monitor down,
+  the Pi is up but can't reach healthchecks.io.
+- It doesn't notice when only ntfy is broken: Uptime Kuma keeps pinging, and
+  its alert about ntfy goes to ntfy.
+- For planned downtime, press **Pause** on the check at healthchecks.io
+  **after** the Pi is off. Any ping ends the pause, so pausing earlier has no
+  effect, and the check starts again by itself when the Pi is back.
+- To test it, pause the monitor in Uptime Kuma, wait for the email, then
+  resume it.
+
 ## First deploy
 
 On a fresh Pi (after a restore from backup, the account, 2FA and AutoKuma's
