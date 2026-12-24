@@ -3,6 +3,9 @@ name = "pi"
 description = "Raspberry Pi 5 at home. Tailnet only; Periphery connects out to Core."
 [server.config]
 enabled = true
+# Normal use is 64-80%, so the default of 75 sent alerts all night. An alert
+# clears 5 points below this. Critical stays at the default, 95.
+mem_warning = 85.0
 
 ##
 
