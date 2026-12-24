@@ -159,7 +159,10 @@ services:
     stop_grace_period: 30s
     # Two people's food diary: the default 128 MB cache is more than the Pi
     # can spare.
-    command: ["postgres", "-c", "shared_buffers=48MB"]
+    # JIT off: the row access rules make Postgres overestimate the exercise
+    # stats query, so it compiled 258 functions for each one. That took 6 s
+    # instead of 12 ms, and several at once went over mem_limit.
+    command: ["postgres", "-c", "shared_buffers=48MB", "-c", "jit=off"]
     environment:
       POSTGRES_USER: sparky
       POSTGRES_DB: sparkyfitness
