@@ -33,7 +33,7 @@ services:
     mem_limit: 256m
     pids_limit: 128
     ports:
-      # All addresses, not only 192.168.0.74: after a power cut the Pi can be
+      # All addresses, not only 192.168.0.73: after a power cut the Pi can be
       # up before the router, and Docker can't bind an address that isn't there
       # yet. The DOCKER-USER firewall on the Pi lets only the home network in
       # (README.md, "Firewall"), and the tailnet policy has no port 53.

@@ -29,21 +29,25 @@ TP-Link Archer AX23, `http://192.168.0.1` → Advanced → Network → DHCP Serv
 
 | Field | Value | Before Pi-hole |
 |---|---|---|
-| Primary DNS | `192.168.0.74` (the Pi) | `1.1.1.1` |
-| Secondary DNS | empty | `9.9.9.9` |
+| Primary DNS | `192.168.0.73` (the Pi's cable) | `1.1.1.1` |
+| Secondary DNS | `9.9.9.9` | `9.9.9.9` |
 
-- The Pi's address is reserved on the same page.
-- **No second DNS server on purpose:** devices use both as they like, so ads
-  would come through at random.
+- The address is reserved on the same page. The Pi's Wi-Fi has its own,
+  `192.168.0.74`, where Pi-hole answers too.
+- **The second server is the backup for when the Pi is down.** It doesn't block
+  anything, and devices may also use it while Pi-hole is up, so some ads can
+  come through. If that happens too often, empty the field; then the internet at
+  home depends on the Pi.
 - Devices take over a change when they renew their address, within 2 hours, or
   when their Wi-Fi is turned off and on.
 
 ## When it is down
 
-Nothing at home can look up names, so the internet seems to be down. Put the
-old values from the table above back in the router (by its address:
-`tplinkwifi.net` is a name too) and reconnect the device.
-The Pi itself keeps working: `hosts/pi/dns.conf` gives it its own DNS servers.
+Devices switch to the second DNS server by themselves. Ads are back, and names
+can take a few seconds to load. If it lasts, put the old primary DNS from the
+table above back in the router (open it by its address: `tplinkwifi.net` is a
+name too). The Pi itself keeps working: `hosts/pi/dns.conf` gives it its own DNS
+servers.
 
 After a reboot of the Pi, Pi-hole is the first container to start
 (`hosts/pi/pi-staged-start.py`).
@@ -82,8 +86,8 @@ If the container's address changes, change it there too and run the script.
 5. Test it from a computer at home, then change the router:
 
    ```powershell
-   nslookup doubleclick.net 192.168.0.74   # 0.0.0.0
-   nslookup github.com 192.168.0.74        # a real address
+   nslookup doubleclick.net 192.168.0.73   # 0.0.0.0
+   nslookup github.com 192.168.0.73        # a real address
    ```
 
 6. Pull `uptime-kuma` and `glance`: the monitor and the Glance entry appear.
