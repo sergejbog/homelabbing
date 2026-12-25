@@ -1,10 +1,13 @@
 """python -m unittest discover -s services/site-stats/tests"""
 
 import base64
+import contextlib
 import datetime
+import gzip
 import json
 import pathlib
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -379,30 +382,6 @@ class Whole(WithStore):
         self.assertIsNone(rows["bing"]["worked"])
         self.assertIsNone(rows["google"]["error"])
 
-    def test_health(self):
-        server = ThreadingHTTPServer(("127.0.0.1", 0), main.Health)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
-
-        def ask():
-            try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/health", timeout=10) as answer:
-                    return answer.status, answer.read().decode()
-            except urllib.error.HTTPError as error:
-                with error:
-                    return error.code, error.read().decode()
-
-        with mock.patch.object(main, "DATABASE", self.folder / "site-stats.db"):
-            self.assertEqual(ask(), (200, "ok"))
-            self.store.report("bing", SITE, "Bing: 500")
-            self.assertEqual(ask(), (200, "ok"))  # it broke just now
-            with self.store.change() as db:
-                db.execute("UPDATE sources SET added = '2020-01-01T00:00:00Z'")
-            code, text = ask()
-            self.assertEqual((code, text), (503, "late: bing"))
-            self.assertNotIn(SITE, text)
-
     def test_runs_at_twenty_past(self):
         for now, expected in (("05:00", "06:20"), ("06:20", "12:20"), ("23:00", "00:20")):
             moment = datetime.datetime.fromisoformat(f"2026-12-25T{now}")
@@ -433,6 +412,111 @@ class Whole(WithStore):
         self.assertEqual(
             self.store.rows("SELECT source, error FROM sources"), [{"source": "google updates", "error": None}]
         )
+
+
+class Web(WithStore):
+    def setUp(self):
+        super().setUp()
+        self.file = self.folder / "site-stats.db"
+        patch = mock.patch.object(main, "DATABASE", self.file)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), main.Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def ask(self, path, **headers):
+        """The status, the headers and the body. urllib never unzips by itself."""
+        headers = {name.replace("_", "-"): value for name, value in headers.items()}
+        request = urllib.request.Request(f"http://127.0.0.1:{self.server.server_port}{path}", headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=10) as answer:
+                return answer.status, answer.headers, answer.read()
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, error.headers, error.read()
+
+    def test_health(self):
+        def ask():
+            code, _, body = self.ask("/health")
+            return code, body.decode()
+
+        self.assertEqual(ask(), (200, "ok"))
+        self.store.report("bing", SITE, "Bing: 500")
+        self.assertEqual(ask(), (200, "ok"))  # it broke just now
+        with self.store.change() as db:
+            db.execute("UPDATE sources SET added = '2020-01-01T00:00:00Z'")
+        code, text = ask()
+        self.assertEqual((code, text), (503, "late: bing"))
+        self.assertNotIn(SITE, text)
+
+    def test_other_addresses(self):
+        for path in ("/", "/site-stats.db/", "/site-stats.db-journal", "/../site-stats.db"):
+            self.assertEqual(self.ask(path)[0], 404, path)
+
+    def test_copy(self):
+        self.store.add_site(SITE)
+        code, headers, body = self.ask("/site-stats.db")
+        self.assertEqual((code, headers["Content-Type"]), (200, "application/vnd.sqlite3"))
+        self.assertEqual(int(headers["Content-Length"]), len(body))
+        self.assertIsNone(headers["Content-Encoding"])
+        self.assertTrue(body == self.file.read_bytes())
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            db.deserialize(body)
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+            self.assertEqual(db.execute("SELECT site FROM sites").fetchall(), [(SITE,)])
+
+    def test_gzip(self):
+        plain = self.ask("/site-stats.db")
+        for accepts in ("gzip", "br, GZIP;q=0.5", "deflate, gzip"):
+            code, headers, body = self.ask("/site-stats.db", Accept_Encoding=accepts)
+            self.assertEqual((code, headers["Content-Encoding"]), (200, "gzip"), accepts)
+            self.assertEqual(int(headers["Content-Length"]), len(body))
+            self.assertLess(len(body), len(plain[2]))
+            self.assertEqual(gzip.decompress(body), plain[2])
+            self.assertNotEqual(headers["ETag"], plain[1]["ETag"])  # other bytes, other tag
+            self.assertEqual(headers["Vary"], "Accept-Encoding")
+        for accepts in ("identity", "gzip;q=0", "gzip; q=0.0", "br"):
+            code, headers, body = self.ask("/site-stats.db", Accept_Encoding=accepts)
+            self.assertEqual((headers["Content-Encoding"], body), (None, plain[2]), accepts)
+
+    def test_unchanged_is_not_sent_again(self):
+        for accepts in ("identity", "gzip"):
+            tag = self.ask("/site-stats.db", Accept_Encoding=accepts)[1]["ETag"]
+            for known in (tag, f"W/{tag}", f'"other", {tag}', "*"):
+                code, headers, body = self.ask("/site-stats.db", Accept_Encoding=accepts, If_None_Match=known)
+                self.assertEqual((code, body, headers["ETag"]), (304, b"", tag), known)
+                self.assertEqual(headers["Vary"], "Accept-Encoding")
+            self.store.report("bing", f"{accepts}.example")
+            code, headers, _ = self.ask("/site-stats.db", Accept_Encoding=accepts, If_None_Match=tag)
+            self.assertEqual(code, 200)
+            self.assertNotEqual(headers["ETag"], tag)
+
+    def test_a_copy_leaves_the_locks_of_a_change(self):
+        """Fails on Linux if the program opens the file itself. Windows has other locks."""
+        other = (
+            "import sqlite3, sys\n"
+            "db = sqlite3.connect(sys.argv[1], timeout=0, isolation_level=None)\n"
+            "try: db.execute('BEGIN IMMEDIATE')\n"
+            "except sqlite3.OperationalError as problem: print(problem)\n"
+            "else: print('got in')\n"
+        )
+
+        def another_program():
+            # This program knows its own locks, so only another one sees a lost lock.
+            answer = subprocess.run([sys.executable, "-c", other, self.file], check=True, capture_output=True, text=True)
+            return answer.stdout.strip()
+
+        self.assertEqual(another_program(), "got in")
+        with self.store.change() as db:
+            db.execute("INSERT INTO sites (site) VALUES ('unfinished.example')")
+            self.assertEqual(another_program(), "database is locked")
+            code, _, body = self.ask("/site-stats.db")
+            self.assertEqual(code, 200)
+            self.assertFalse(b"unfinished.example" in body)
+            self.assertEqual(another_program(), "database is locked")
+        self.assertTrue(b"unfinished.example" in self.ask("/site-stats.db")[2])
 
 
 if __name__ == "__main__":

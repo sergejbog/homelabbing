@@ -1,0 +1,16 @@
+# The database of site-stats at https://stats.pi.sniperoo.app/site-stats.db.
+# Only that path: /health stays inside the proxy network, where Uptime Kuma and
+# Glance ask it. Deployed with the traefik stack. No tls section: the https
+# entrypoint's wildcard applies (see traefik.yaml).
+http:
+  routers:
+    site-stats:
+      rule: Host(`stats.pi.sniperoo.app`) && Path(`/site-stats.db`)
+      entryPoints:
+        - https
+      service: site-stats
+  services:
+    site-stats:
+      loadBalancer:
+        servers:
+          - url: http://site-stats:8080
