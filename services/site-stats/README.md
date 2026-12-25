@@ -45,6 +45,8 @@ Nothing changes here. Once these are done, it appears at the next run:
 
 1. Search Console: add the property (type Domain), then add the service
    account under Settings > Users and permissions, as a restricted user.
+   For a new service account it can answer "email not found": a known fault at
+   Google, seen since April 2026. Try again after a few hours.
 2. Bing Webmaster Tools: add the website, or import it from Search Console.
 3. Cloudflare: the zone in the same account, with Web Analytics on. The token
    must cover all zones.
