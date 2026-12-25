@@ -320,7 +320,7 @@ class Cloudflare(WithStore):
         with mock.patch.object(cloud, "graphql", graphql), mock.patch.object(cloudflare, "LIMIT", 100):
             rows = cloud.by_day("", "zones", "rows", end - datetime.timedelta(days=60), end)
         self.assertEqual(len(rows), 61 * 10)
-        self.assertLess(max(asked), 30)
+        self.assertLessEqual(max(asked), 7)  # longer periods are only sampled
 
     def test_visitors_and_events(self):
         def by_day(query, *_, **__):

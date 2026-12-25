@@ -123,8 +123,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_clicks IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_clicks IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -181,8 +181,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_impressions IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_impressions IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -299,8 +299,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND ai_impressions IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND ai_impressions IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -358,8 +358,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND bing_clicks IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND bing_clicks IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -416,8 +416,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND visits IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND visits IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -452,7 +452,7 @@
         "orientation": "auto",
         "wideLayout": true
       },
-      "description": "From Cloudflare Web Analytics, which counts a sample: a small website's numbers move in steps of about 10.",
+      "description": "From Cloudflare Web Analytics. On a busy website it counts a sample.",
       "id": 6,
       "gridPos": {
         "x": 15,
@@ -535,8 +535,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND offer_clicks IS NOT NULL ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND offer_clicks IS NOT NULL ORDER BY time",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -2386,7 +2386,7 @@
           "sort": "none"
         }
       },
-      "description": "Only crawlers that Cloudflare has verified, so not the many that pretend to be Google. It counts a sample, in steps of about 10.",
+      "description": "Only crawlers that Cloudflare has verified, so not the many that pretend to be Google.",
       "id": 26,
       "gridPos": {
         "x": 0,

@@ -33,8 +33,9 @@ Good to know when reading the numbers:
 
 - Google and Bing are two to three days behind. Days they haven't counted yet
   are empty, not zero.
-- Cloudflare counts a sample. A small website's visits and crawler requests
-  move in steps of about 10.
+- Cloudflare counts every visit and crawler request of a small website, but
+  only if it is asked for a week or less at a time, so the program does that.
+  For a busy website it counts a sample.
 - Cloudflare's own "unique visitors" of a zone aren't used: most of those
   requests are bots looking for holes. Visits come from Web Analytics, which
   runs in the browser.

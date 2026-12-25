@@ -20,7 +20,9 @@ LIMIT = 10_000
 OVERLAP = 2
 # What the free plan keeps, minus a day or two to stay clear of the edge.
 VISIT_DAYS, CRAWLER_DAYS, EVENT_DAYS = 182, 29, 89
-MOST_DAYS = 29  # in one question; the crawler data allows 30
+# In one question. Up to a week Cloudflare counts every visit of a small website;
+# for longer periods it answers from one in ten (tried on 2026-12-25).
+MOST_DAYS = 7
 
 # The first match wins, so the longer names of a family come first.
 CRAWLERS = [
@@ -99,7 +101,7 @@ class Cloudflare:
     def by_day(self, query, scope, group, start, end, **variables):
         """All groups between two days, both included. Asks for shorter periods when
         the period is too long or an answer is cut off at the limit."""
-        if (end - start).days < MOST_DAYS:
+        if (end - start).days < MOST_DAYS:  # both days count, so this is a week at most
             period = {"start": start.isoformat(), "end": end.isoformat()}
             rows = self.graphql(query, **variables, **period)[scope][0][group]
             if len(rows) < LIMIT or start == end:
