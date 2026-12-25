@@ -123,8 +123,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_clicks IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_clicks IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(google_clicks) AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(google_clicks) AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -147,12 +147,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
@@ -181,8 +181,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_impressions IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND google_impressions IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(google_impressions) AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(google_impressions) AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -205,12 +205,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
@@ -299,8 +299,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND ai_impressions IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND ai_impressions IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(ai_impressions) AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(ai_impressions) AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -323,12 +323,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
@@ -358,8 +358,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND bing_clicks IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND bing_clicks IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(bing_clicks) AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(bing_clicks) AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -382,12 +382,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
@@ -416,8 +416,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND visits IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND visits IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(visits) AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(visits) AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -440,12 +440,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
@@ -535,8 +535,8 @@
             "uid": "site-stats"
           },
           "refId": "A",
-          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND offer_clicks IS NOT NULL ORDER BY time",
-          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND offer_clicks IS NOT NULL ORDER BY time",
+          "queryText": "SELECT SUM(offer_clicks) AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(offer_clicks) AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
           "queryType": "table",
           "timeColumns": [
             "time",
@@ -559,12 +559,12 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "sum"
+            "lastNotNull"
           ],
           "fields": "",
           "values": false
         },
-        "graphMode": "area",
+        "graphMode": "none",
         "colorMode": "none",
         "justifyMode": "auto",
         "textMode": "auto",
