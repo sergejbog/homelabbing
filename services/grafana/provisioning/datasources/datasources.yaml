@@ -45,3 +45,12 @@ datasources:
         tags:
           - key: service.name
             value: service_name
+
+  # The numbers of my websites, from the site-stats stack.
+  - name: Site stats
+    uid: site-stats
+    type: frser-sqlite-datasource
+    jsonData:
+      path: /var/lib/site-stats/site-stats.db
+      # Wait while site-stats is writing. The plugin opens it read-only itself.
+      pathOptions: _pragma=busy_timeout(5000)

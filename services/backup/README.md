@@ -158,6 +158,8 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
   `sparkyfitness-db` as the role `sparky`, and `/srv/sparkyfitness/uploads`
   (owned 65509). Use the same keys (Infisical `/sparkyfitness`), then rerun
   `pg-reader` with `--bypass-rls`.
+- site-stats: stop it, put `/srv/site-stats/site-stats.db` back from the
+  snapshot (owned 65503), and start it.
 - ntfy is not backed up: recreate the owner's account
   (`services/ntfy/README.md`).
 - After restoring a Postgres database, rerun `pg-reader` for it: a dump

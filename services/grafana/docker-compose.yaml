@@ -61,11 +61,16 @@ services:
       # Built-in data sources we don't use. Each one runs its own process:
       # leaving them out halves Grafana's memory. To use one, remove it here.
       GF_PLUGINS_DISABLE_PLUGINS: cloudwatch,elasticsearch,grafana-advisor-app,grafana-assistantonboarding-app,grafana-azure-monitor-datasource,grafana-postgresql-datasource,grafana-pyroscope-app,grafana-pyroscope-datasource,graphite,influxdb,jaeger,mssql,mysql,opentsdb,parca,stackdriver,zipkin
+      # Reads the file of the site-stats stack. Installed at the first start and
+      # kept in /var/lib/grafana/plugins. Pinned, or Grafana would update it.
+      GF_PLUGINS_PREINSTALL: frser-sqlite-datasource@4.1.3
     volumes:
       - /srv/grafana/grafana:/var/lib/grafana
       - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./dashboards:/etc/grafana/dashboards:ro
+      # The numbers of my websites (services/site-stats).
+      - /srv/site-stats:/var/lib/site-stats:ro
     tmpfs:
       - /tmp
     networks:
