@@ -10,8 +10,8 @@
 
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
-| `sparkyfitness` (nginx) | `codewithcj/sparkyfitness:v1.13.2` | 65510 | `proxy`, `app`, `sparkyfitness_mcp` | none |
-| `sparkyfitness-server` | `codewithcj/sparkyfitness_server:v1.13.2` | 65509 | `app`, `egress`, `db` | `/srv/sparkyfitness/uploads` |
+| `sparkyfitness` (nginx) | `codewithcj/sparkyfitness:v1.14.1` | 65510 | `proxy`, `app`, `sparkyfitness_mcp` | none |
+| `sparkyfitness-server` | `codewithcj/sparkyfitness_server:v1.14.1` | 65509 | `app`, `egress`, `db` | `/srv/sparkyfitness/uploads` |
 | `sparkyfitness-db` | `postgres:18.7-alpine` | 65508 | `db` (internal) | `/srv/sparkyfitness/postgres` |
 
 - Images are pinned by multi-arch digest. All three are `read_only` with
