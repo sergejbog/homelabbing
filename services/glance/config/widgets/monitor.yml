@@ -25,6 +25,10 @@
       url: https://n8n.${DOMAIN_NAME}
       check-url: http://n8n:5678/healthz/readiness
       icon: sh:n8n
+    - title: Pi-hole
+      url: https://pihole.${DOMAIN_NAME}
+      check-url: http://pihole/api/info/login
+      icon: sh:pi-hole
     - title: Home Assistant
       url: https://ha.${DOMAIN_NAME}
       check-url: http://home-assistant:8123/manifest.json

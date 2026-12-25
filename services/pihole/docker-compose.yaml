@@ -1,0 +1,95 @@
+# Pi-hole: blocks ads and trackers for every device on the home network, by
+# answering their DNS queries. Web page at pihole.pi.sniperoo.app, tailnet
+# only. Komodo stack "pihole" (main.toml) deploys this folder. README.md has
+# the first deploy, the router settings and what to do when it is down.
+#
+# - DNS (port 53) is the only thing on the Pi that the home network can reach.
+#   The web page is not published: it goes through Traefik.
+# - The settings below are fixed here, so the web page shows them as read-only.
+#   Lists, allowed domains and groups are changed on the web page and kept in
+#   /srv/pihole.
+# - The start script needs root and changes files of the image (the uid, cron),
+#   so this container can't be read_only. The DNS server itself runs as the uid
+#   below, without any capability. The warnings about missing capabilities in
+#   its log are expected.
+# - No secrets in the stack: the password is stored as a hash in /srv/pihole.
+name: pihole
+
+services:
+  pihole:
+    image: pihole/pihole:2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026
+    container_name: pihole
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+      - SETFCAP
+      - KILL
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    ports:
+      # All addresses, not only 192.168.0.74: after a power cut the Pi can be
+      # up before the router, and Docker can't bind an address that isn't there
+      # yet. The DOCKER-USER firewall on the Pi lets only the home network in
+      # (README.md, "Firewall"), and the tailnet policy has no port 53.
+      - "0.0.0.0:53:53/udp"
+      - "0.0.0.0:53:53/tcp"
+    environment:
+      TZ: Europe/Skopje
+      PIHOLE_UID: "65502"
+      PIHOLE_GID: "65502"
+      # Where it asks for everything that isn't blocked.
+      FTLCONF_dns_upstreams: 1.1.1.1;9.9.9.9
+      # Queries come from outside the container's own subnet.
+      FTLCONF_dns_listeningMode: ALL
+      FTLCONF_webserver_port: "80"
+      FTLCONF_webserver_domain: pihole.pi.sniperoo.app
+      # How long the query log is kept, in days (default 91).
+      FTLCONF_database_maxDBdays: "30"
+      # No time server: the Pi has its own.
+      FTLCONF_ntp_ipv4_active: "false"
+      FTLCONF_ntp_ipv6_active: "false"
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - /srv/pihole/data:/etc/pihole
+    # For the block lists: Pi-hole can't ask itself while it is starting.
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    networks:
+      proxy: {}
+      dns:
+        # Fixed, because the firewall rule names it.
+        ipv4_address: 10.91.6.2
+    # The same question as the image's own healthcheck, with a start_interval.
+    healthcheck:
+      test: ["CMD-SHELL", "dig +short +norecurse +retry=0 @127.0.0.1 pi.hole || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true
+  # The published port, the upstream DNS servers and the block lists. The
+  # subnet is set by hand: Docker has almost none of its own left.
+  dns:
+    ipam:
+      config:
+        - subnet: 10.91.6.0/24

@@ -1,0 +1,14 @@
+# Pi-hole's DNS server, asked for its own name over the proxy network (same
+# question as its container healthcheck). If it is down, no device at home can
+# look up names: services/pihole/README.md, "When it is down".
+type = "dns"
+name = "Pi-hole"
+hostname = "pi.hole"
+dns_resolve_server = "pihole"
+dns_resolve_type = "A"
+port = 53
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2

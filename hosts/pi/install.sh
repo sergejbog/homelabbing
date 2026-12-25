@@ -5,7 +5,7 @@
 #   sudo bash install.sh
 #
 # It restarts only the USB drive watcher, which leaves mounted drives alone.
-# The staged start and the swap size apply at the next boot. See README.md,
+# The staged start, the swap size and the DNS servers apply at the next boot. See README.md,
 # also for how to undo it.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "error: run as root (sudo)" >&2; exit 1; }
@@ -18,6 +18,7 @@ install -m 0644 pi-usb-drives.service /etc/systemd/system/pi-usb-drives.service
 install -D -m 0644 docker-staged-start.conf /etc/systemd/system/docker.service.d/20-pi-staged-start.conf
 install -D -m 0644 journald-persistent.conf /etc/systemd/journald.conf.d/50-persistent.conf
 install -D -m 0644 swap-size.conf /etc/rpi/swap.conf.d/10-zram-size.conf
+install -D -m 0644 dns.conf /etc/NetworkManager/conf.d/50-dns.conf
 
 systemctl daemon-reload
 systemctl enable pi-staged-start.service pi-usb-drives.service
