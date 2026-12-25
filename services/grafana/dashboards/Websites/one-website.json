@@ -1,0 +1,3016 @@
+{
+  "uid": "website",
+  "title": "One website",
+  "description": "Everything about one website: Google, visitors, crawlers, Bing and earnings.",
+  "tags": [
+    "websites"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-27d/d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "#338ced",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "enable": true,
+        "iconColor": "#6e6e6e",
+        "name": "Google ranking updates",
+        "target": {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', started) AS INTEGER) AS time,\n  CAST(strftime('%s', COALESCE(ended, date('now'))) AS INTEGER) AS timeEnd,\n  title || CASE WHEN ended IS NULL THEN ' (still rolling out)' ELSE '' END AS text\nFROM google_updates\nWHERE COALESCE(ended, date('now')) >= date($__from / 1000, 'unixepoch') AND started <= date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT CAST(strftime('%s', started) AS INTEGER) AS time,\n  CAST(strftime('%s', COALESCE(ended, date('now'))) AS INTEGER) AS timeEnd,\n  title || CASE WHEN ended IS NULL THEN ' (still rolling out)' ELSE '' END AS text\nFROM google_updates\nWHERE COALESCE(ended, date('now')) >= date($__from / 1000, 'unixepoch') AND started <= date($__to / 1000, 'unixepoch')",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      },
+      {
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "enable": false,
+        "iconColor": "#00a888",
+        "name": "New pages",
+        "target": {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', first_seen) AS INTEGER) AS time, COUNT(*) || ' new pages: ' || GROUP_CONCAT(path, ', ') AS text\nFROM pages WHERE site = '$site' AND first_seen BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY first_seen",
+          "rawQueryText": "SELECT CAST(strftime('%s', first_seen) AS INTEGER) AS time, COUNT(*) || ' new pages: ' || GROUP_CONCAT(path, ', ') AS text\nFROM pages WHERE site = '$site' AND first_seen BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY first_seen",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "site",
+        "label": "Website",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT site FROM sites ORDER BY site",
+        "definition": "SELECT site FROM sites ORDER BY site",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "All websites",
+      "type": "link",
+      "url": "/d/websites",
+      "icon": "arrow-left",
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Google clicks",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Google impressions",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 3,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Average position",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT SUM(position * impressions) / SUM(impressions) AS position FROM google_days WHERE site = '$site' AND surface = 'web' AND position IS NOT NULL AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(position * impressions) / SUM(impressions) AS position FROM google_days WHERE site = '$site' AND surface = 'web' AND position IS NOT NULL AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "decimals": 1,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "In Google, weighed by impressions. 1 is the top; the first page ends at about 10.",
+      "id": 3,
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Shown in AI answers",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, ai_impressions AS \"AI impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "Impressions in Google's AI Overviews and AI Mode. They are part of the Google impressions.",
+      "id": 4,
+      "gridPos": {
+        "x": 9,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Bing clicks",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_clicks AS \"Bing clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Visits",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, visits AS \"Visits\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "From Cloudflare Web Analytics, which counts a sample: a small website's numbers move in steps of about 10.",
+      "id": 6,
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Pages in Google",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT 1.0 * indexed / pages AS indexed FROM index_days WHERE site = '$site' ORDER BY date DESC LIMIT 1",
+          "rawQueryText": "SELECT 1.0 * indexed / pages AS indexed FROM index_days WHERE site = '$site' ORDER BY date DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "decimals": 0,
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "Share of the sitemap's pages that are in Google's index now.",
+      "id": 7,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Offer clicks",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, offer_clicks AS \"Offer clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "Clicks on affiliate links, sent by a page of the website.",
+      "id": 8,
+      "gridPos": {
+        "x": 21,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "table",
+      "title": "Compared with the period before",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH d AS (\n  SELECT *, date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AS now, date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') AS before\n  FROM site_days WHERE site = '$site'),\nm AS (\n  SELECT 0 AS n, 'Google clicks' AS name, SUM(CASE WHEN now THEN google_clicks END) AS now, SUM(CASE WHEN before THEN google_clicks END) AS before FROM d\n  UNION ALL SELECT 1 AS n, 'Google impressions' AS name, SUM(CASE WHEN now THEN google_impressions END) AS now, SUM(CASE WHEN before THEN google_impressions END) AS before FROM d\n  UNION ALL SELECT 2 AS n, 'AI impressions' AS name, SUM(CASE WHEN now THEN ai_impressions END) AS now, SUM(CASE WHEN before THEN ai_impressions END) AS before FROM d\n  UNION ALL SELECT 3 AS n, 'Bing clicks' AS name, SUM(CASE WHEN now THEN bing_clicks END) AS now, SUM(CASE WHEN before THEN bing_clicks END) AS before FROM d\n  UNION ALL SELECT 4 AS n, 'Bing impressions' AS name, SUM(CASE WHEN now THEN bing_impressions END) AS now, SUM(CASE WHEN before THEN bing_impressions END) AS before FROM d\n  UNION ALL SELECT 5 AS n, 'Visits' AS name, SUM(CASE WHEN now THEN visits END) AS now, SUM(CASE WHEN before THEN visits END) AS before FROM d\n  UNION ALL SELECT 6 AS n, 'Visits from search' AS name, SUM(CASE WHEN now THEN search_visits END) AS now, SUM(CASE WHEN before THEN search_visits END) AS before FROM d\n  UNION ALL SELECT 7 AS n, 'Page views' AS name, SUM(CASE WHEN now THEN views END) AS now, SUM(CASE WHEN before THEN views END) AS before FROM d\n  UNION ALL SELECT 8 AS n, 'Offer clicks' AS name, SUM(CASE WHEN now THEN offer_clicks END) AS now, SUM(CASE WHEN before THEN offer_clicks END) AS before FROM d)\nSELECT name AS \"What\", before AS \"Before\", now AS \"Now\", (now - before) * 1.0 / NULLIF(before, 0) AS \"Change\"\nFROM m ORDER BY n",
+          "rawQueryText": "WITH d AS (\n  SELECT *, date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AS now, date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') AS before\n  FROM site_days WHERE site = '$site'),\nm AS (\n  SELECT 0 AS n, 'Google clicks' AS name, SUM(CASE WHEN now THEN google_clicks END) AS now, SUM(CASE WHEN before THEN google_clicks END) AS before FROM d\n  UNION ALL SELECT 1 AS n, 'Google impressions' AS name, SUM(CASE WHEN now THEN google_impressions END) AS now, SUM(CASE WHEN before THEN google_impressions END) AS before FROM d\n  UNION ALL SELECT 2 AS n, 'AI impressions' AS name, SUM(CASE WHEN now THEN ai_impressions END) AS now, SUM(CASE WHEN before THEN ai_impressions END) AS before FROM d\n  UNION ALL SELECT 3 AS n, 'Bing clicks' AS name, SUM(CASE WHEN now THEN bing_clicks END) AS now, SUM(CASE WHEN before THEN bing_clicks END) AS before FROM d\n  UNION ALL SELECT 4 AS n, 'Bing impressions' AS name, SUM(CASE WHEN now THEN bing_impressions END) AS now, SUM(CASE WHEN before THEN bing_impressions END) AS before FROM d\n  UNION ALL SELECT 5 AS n, 'Visits' AS name, SUM(CASE WHEN now THEN visits END) AS now, SUM(CASE WHEN before THEN visits END) AS before FROM d\n  UNION ALL SELECT 6 AS n, 'Visits from search' AS name, SUM(CASE WHEN now THEN search_visits END) AS now, SUM(CASE WHEN before THEN search_visits END) AS before FROM d\n  UNION ALL SELECT 7 AS n, 'Page views' AS name, SUM(CASE WHEN now THEN views END) AS now, SUM(CASE WHEN before THEN views END) AS before FROM d\n  UNION ALL SELECT 8 AS n, 'Offer clicks' AS name, SUM(CASE WHEN now THEN offer_clicks END) AS now, SUM(CASE WHEN before THEN offer_clicks END) AS before FROM d)\nSELECT name AS \"What\", before AS \"Before\", now AS \"Now\", (now - before) * 1.0 / NULLIF(before, 0) AS \"Change\"\nFROM m ORDER BY n",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#8e8e8e",
+                      "value": -0.05
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "The chosen time range against the same number of days before it.",
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Where visits come from",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time,\n  SUM(CASE channel WHEN 'Search' THEN visits ELSE 0 END) AS \"Search\",\n  SUM(CASE channel WHEN 'AI' THEN visits ELSE 0 END) AS \"AI assistants\",\n  SUM(CASE channel WHEN 'Direct' THEN visits ELSE 0 END) AS \"Direct\",\n  SUM(CASE channel WHEN 'Social' THEN visits ELSE 0 END) AS \"Social\",\n  SUM(CASE channel WHEN 'Other sites' THEN visits ELSE 0 END) AS \"Other sites\"\nFROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY date ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time,\n  SUM(CASE channel WHEN 'Search' THEN visits ELSE 0 END) AS \"Search\",\n  SUM(CASE channel WHEN 'AI' THEN visits ELSE 0 END) AS \"AI assistants\",\n  SUM(CASE channel WHEN 'Direct' THEN visits ELSE 0 END) AS \"Direct\",\n  SUM(CASE channel WHEN 'Social' THEN visits ELSE 0 END) AS \"Social\",\n  SUM(CASE channel WHEN 'Other sites' THEN visits ELSE 0 END) AS \"Other sites\"\nFROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY date ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Search"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AI assistants"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Direct"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Social"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other sites"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Visits a day by where the visitor clicked. Direct also holds apps and browsers that don't say. A website that lives from one source can lose everything at once.",
+      "id": 10,
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 16,
+        "h": 10
+      }
+    },
+    {
+      "type": "row",
+      "title": "Google",
+      "collapsed": false,
+      "panels": [],
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Impressions a day",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"All\", ai_impressions AS \"In AI answers\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_impressions AS \"All\", ai_impressions AS \"In AI answers\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "All"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In AI answers"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Google needs two to three days to count, so the line ends early.",
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Clicks a day",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_clicks AS \"Clicks\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clicks"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Average position (lower is better)",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_position AS \"Position\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, google_position AS \"Position\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "decimals": 1,
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Position"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "1 is the top of the first page, which ends at about 10. New pages start far down, so the average can get worse while a website grows.",
+      "id": 14,
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Search phrases",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH now AS (\n  SELECT query, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query),\nbefore AS (\n  SELECT query, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') GROUP BY query)\nSELECT query AS \"Phrase\", clicks AS \"Clicks\", impressions AS \"Impressions\", 1.0 * clicks / impressions AS \"Click rate\",\n  n.position AS \"Position\", b.position - n.position AS \"Places won\"\nFROM now n LEFT JOIN before b USING (query) ORDER BY clicks DESC, impressions DESC LIMIT 200",
+          "rawQueryText": "WITH now AS (\n  SELECT query, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query),\nbefore AS (\n  SELECT query, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') GROUP BY query)\nSELECT query AS \"Phrase\", clicks AS \"Clicks\", impressions AS \"Impressions\", 1.0 * clicks / impressions AS \"Click rate\",\n  n.position AS \"Position\", b.position - n.position AS \"Places won\"\nFROM now n LEFT JOIN before b USING (query) ORDER BY clicks DESC, impressions DESC LIMIT 200",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clicks"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Click rate"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Position"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Places won"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#8e8e8e",
+                      "value": -0.5
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "new",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "What people searched for. Google leaves out rare phrases, so the numbers add up to less than the totals. \"Places won\" compares the position with the period before.",
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "Almost on the first page",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH now AS (\n  SELECT query, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query),\nbefore AS (\n  SELECT query, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') GROUP BY query)\nSELECT query AS \"Phrase\", (SELECT path FROM google_queries q WHERE q.site = '$site' AND q.query = n.query ORDER BY date DESC, impressions DESC LIMIT 1) AS \"Page\",\n  impressions AS \"Impressions\", n.position AS \"Position\", b.position - n.position AS \"Places won\"\nFROM now n LEFT JOIN before b USING (query) WHERE n.position BETWEEN 8 AND 20 ORDER BY impressions DESC LIMIT 100",
+          "rawQueryText": "WITH now AS (\n  SELECT query, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query),\nbefore AS (\n  SELECT query, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_queries WHERE site = '$site' AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') AND date < date($__from / 1000, 'unixepoch') GROUP BY query)\nSELECT query AS \"Phrase\", (SELECT path FROM google_queries q WHERE q.site = '$site' AND q.query = n.query ORDER BY date DESC, impressions DESC LIMIT 1) AS \"Page\",\n  impressions AS \"Impressions\", n.position AS \"Position\", b.position - n.position AS \"Places won\"\nFROM now n LEFT JOIN before b USING (query) WHERE n.position BETWEEN 8 AND 20 ORDER BY impressions DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Position"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Places won"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#8e8e8e",
+                      "value": -0.5
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "new",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Phrases at position 8 to 20. A better answer on the page or a link from another page can move these onto the first page, so they are the cheapest wins.",
+      "id": 16,
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "Pages",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH g AS (\n  SELECT path, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_pages WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND surface = 'web' GROUP BY path),\nv AS (SELECT path, SUM(visits) AS visits, SUM(views) AS views FROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY path),\ne AS (SELECT page, SUM(count) AS clicks FROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND kind = 'click' AND from_page GROUP BY page)\nSELECT p.path AS \"Page\", CASE WHEN checked IS NULL THEN 'not checked yet' WHEN indexed THEN 'indexed' ELSE state END AS \"In Google\",\n  CAST(strftime('%s', last_crawl) AS INTEGER) * 1000 AS \"Last crawled\",\n  g.impressions AS \"Impressions\", g.clicks AS \"Clicks\", g.position AS \"Position\",\n  v.views AS \"Page views\", e.clicks AS \"Offer clicks\", p.performance AS \"Speed\", p.seo AS \"SEO\",\n  p.accessibility AS \"Accessibility\"\nFROM pages p LEFT JOIN g ON g.path = p.path LEFT JOIN v ON v.path = p.path LEFT JOIN e ON e.page = p.name\nWHERE p.site = '$site' AND p.gone IS NULL ORDER BY g.impressions DESC, p.path",
+          "rawQueryText": "WITH g AS (\n  SELECT path, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / SUM(impressions) AS position\n  FROM google_pages WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND surface = 'web' GROUP BY path),\nv AS (SELECT path, SUM(visits) AS visits, SUM(views) AS views FROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY path),\ne AS (SELECT page, SUM(count) AS clicks FROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND kind = 'click' AND from_page GROUP BY page)\nSELECT p.path AS \"Page\", CASE WHEN checked IS NULL THEN 'not checked yet' WHEN indexed THEN 'indexed' ELSE state END AS \"In Google\",\n  CAST(strftime('%s', last_crawl) AS INTEGER) * 1000 AS \"Last crawled\",\n  g.impressions AS \"Impressions\", g.clicks AS \"Clicks\", g.position AS \"Position\",\n  v.views AS \"Page views\", e.clicks AS \"Offer clicks\", p.performance AS \"Speed\", p.seo AS \"SEO\",\n  p.accessibility AS \"Accessibility\"\nFROM pages p LEFT JOIN g ON g.path = p.path LEFT JOIN v ON v.path = p.path LEFT JOIN e ON e.page = p.name\nWHERE p.site = '$site' AND p.gone IS NULL ORDER BY g.impressions DESC, p.path",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "https://${site}${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In Google"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 250
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "indexed": {
+                        "text": "✓ indexed",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "not checked yet": {
+                        "text": "not checked yet",
+                        "color": "#8e8e8e",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last crawled"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Position"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clicks"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page views"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Offer clicks"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Speed"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#d28e05",
+                      "value": 50
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SEO"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#d28e05",
+                      "value": 50
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Accessibility"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#d28e05",
+                      "value": 50
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Every page of the sitemap. \"In Google\" is Google's own answer for the page. Speed, SEO and accessibility are Lighthouse scores for a phone, out of 100, renewed every week.",
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 11
+      }
+    },
+    {
+      "type": "table",
+      "title": "Shown, but never clicked",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT path AS \"Page\", SUM(impressions) AS \"Impressions\", SUM(position * impressions) / SUM(impressions) AS \"Position\"\nFROM google_pages WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND surface = 'web' GROUP BY path HAVING SUM(clicks) = 0\nORDER BY 2 DESC LIMIT 100",
+          "rawQueryText": "SELECT path AS \"Page\", SUM(impressions) AS \"Impressions\", SUM(position * impressions) / SUM(impressions) AS \"Position\"\nFROM google_pages WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND surface = 'web' GROUP BY path HAVING SUM(clicks) = 0\nORDER BY 2 DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Position"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Near the top without clicks: the title doesn't promise what people look for, or an AI answer already gives it. Far down: the page first has to rank.",
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Pages in the index",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, pages AS \"In the sitemap\", indexed AS \"In Google\" FROM index_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, pages AS \"In the sitemap\", indexed AS \"In Google\" FROM index_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In Google"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In the sitemap"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 8,
+        "y": 44,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Impressions by country",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT country, SUM(impressions) AS impressions FROM google_countries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY country ORDER BY 2 DESC LIMIT 12",
+          "rawQueryText": "SELECT country, SUM(impressions) AS impressions FROM google_countries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY country ORDER BY 2 DESC LIMIT 12",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "valueMode": "text",
+        "showUnfilled": false,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8,
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true,
+          "limit": 12
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 16,
+        "y": 44,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Visitors",
+      "collapsed": false,
+      "panels": [],
+      "id": 21,
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Which sites send visitors",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CASE referrer WHEN '' THEN '(direct)' ELSE referrer END AS \"From\", channel AS \"Kind\", SUM(visits) AS \"Visits\", SUM(views) AS \"Page views\"\nFROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel <> 'Same site' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "rawQueryText": "SELECT CASE referrer WHEN '' THEN '(direct)' ELSE referrer END AS \"From\", channel AS \"Kind\", SUM(visits) AS \"Visits\", SUM(views) AS \"Page views\"\nFROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel <> 'Same site' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visits"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page views"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 22,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 10,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Visits by country",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT country, SUM(visits) AS visits FROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY country HAVING SUM(visits) > 0 ORDER BY 2 DESC LIMIT 12",
+          "rawQueryText": "SELECT country, SUM(visits) AS visits FROM visits WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY country HAVING SUM(visits) > 0 ORDER BY 2 DESC LIMIT 12",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "valueMode": "text",
+        "showUnfilled": false,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8,
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true,
+          "limit": 12
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 23,
+      "gridPos": {
+        "x": 10,
+        "y": 53,
+        "w": 6,
+        "h": 8
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Page views with a good experience",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT 1.0 * SUM(lcp_good) / NULLIF(SUM(lcp_total), 0) AS \"Loads fast (LCP)\", 1.0 * SUM(inp_good) / NULLIF(SUM(inp_total), 0) AS \"Reacts fast (INP)\",\n  1.0 * SUM(cls_good) / NULLIF(SUM(cls_total), 0) AS \"Doesn't jump (CLS)\"\nFROM vitals WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT 1.0 * SUM(lcp_good) / NULLIF(SUM(lcp_total), 0) AS \"Loads fast (LCP)\", 1.0 * SUM(inp_good) / NULLIF(SUM(inp_total), 0) AS \"Reacts fast (INP)\",\n  1.0 * SUM(cls_good) / NULLIF(SUM(cls_total), 0) AS \"Doesn't jump (CLS)\"\nFROM vitals WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "–",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#dc3c3d",
+                "value": null
+              },
+              {
+                "color": "#d28e05",
+                "value": 0.5
+              },
+              {
+                "color": "#0aac23",
+                "value": 0.75
+              }
+            ]
+          },
+          "decimals": 0,
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "description": "Google's Core Web Vitals, measured in real visitors' browsers. A website passes with 75% or more on all three.",
+      "id": 24,
+      "gridPos": {
+        "x": 16,
+        "y": 53,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Crawlers",
+      "collapsed": false,
+      "panels": [],
+      "id": 25,
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Crawler requests a day",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time,\n  SUM(CASE purpose WHEN 'Search' THEN hits ELSE 0 END) AS \"Search engines\",\n  SUM(CASE purpose WHEN 'AI' THEN hits ELSE 0 END) AS \"AI\",\n  SUM(CASE purpose WHEN 'SEO tools' THEN hits ELSE 0 END) AS \"SEO tools\",\n  SUM(CASE purpose WHEN 'Other' THEN hits ELSE 0 END) AS \"Other\"\nFROM crawlers WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY date ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time,\n  SUM(CASE purpose WHEN 'Search' THEN hits ELSE 0 END) AS \"Search engines\",\n  SUM(CASE purpose WHEN 'AI' THEN hits ELSE 0 END) AS \"AI\",\n  SUM(CASE purpose WHEN 'SEO tools' THEN hits ELSE 0 END) AS \"SEO tools\",\n  SUM(CASE purpose WHEN 'Other' THEN hits ELSE 0 END) AS \"Other\"\nFROM crawlers WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY date ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Search engines"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AI"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SEO tools"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Only crawlers that Cloudflare has verified, so not the many that pretend to be Google. It counts a sample, in steps of about 10.",
+      "id": 26,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 10,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Who crawls",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT crawler AS \"Crawler\", purpose AS \"For\", SUM(hits) AS \"Requests\", MAX(date) AS \"Last seen\"\nFROM crawlers WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY 1, 2 ORDER BY 3 DESC",
+          "rawQueryText": "SELECT crawler AS \"Crawler\", purpose AS \"For\", SUM(hits) AS \"Requests\", MAX(date) AS \"Last seen\"\nFROM crawlers WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY 1, 2 ORDER BY 3 DESC",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "For"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 27,
+      "gridPos": {
+        "x": 10,
+        "y": 62,
+        "w": 7,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Errors that crawlers got",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT path AS \"Address\", status AS \"Status\", SUM(hits) AS \"Requests\", MAX(date) AS \"Last seen\"\nFROM crawl_errors WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "rawQueryText": "SELECT path AS \"Address\", status AS \"Status\", SUM(hits) AS \"Requests\", MAX(date) AS \"Last seen\"\nFROM crawl_errors WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Pages that search engines and AI crawlers asked for and didn't get. A 404 on a page that was moved needs a redirect.",
+      "id": 28,
+      "gridPos": {
+        "x": 17,
+        "y": 62,
+        "w": 7,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Bing",
+      "collapsed": false,
+      "panels": [],
+      "id": 29,
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Impressions a day",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, bing_impressions AS \"Impressions\" FROM site_days WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Bing's index also feeds ChatGPT search, Copilot and DuckDuckGo.",
+      "id": 30,
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Pages in Bing's index",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, indexed AS \"In Bing\" FROM bing_crawl WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, indexed AS \"In Bing\" FROM bing_crawl WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In Bing"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 31,
+      "gridPos": {
+        "x": 8,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Search phrases in Bing",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT query AS \"Phrase\", SUM(clicks) AS \"Clicks\", SUM(impressions) AS \"Impressions\"\nFROM bing_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query ORDER BY 2 DESC, 3 DESC LIMIT 100",
+          "rawQueryText": "SELECT query AS \"Phrase\", SUM(clicks) AS \"Clicks\", SUM(impressions) AS \"Impressions\"\nFROM bing_queries WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') GROUP BY query ORDER BY 2 DESC, 3 DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clicks"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Impressions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Bing gives these by the week.",
+      "id": 32,
+      "gridPos": {
+        "x": 16,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Offers and tools",
+      "collapsed": false,
+      "panels": [],
+      "id": 33,
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Uses a day",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(CASE kind WHEN 'click' THEN count ELSE 0 END) AS \"Offer clicks\", SUM(CASE kind WHEN 'tool' THEN count ELSE 0 END) AS \"Tool uses\"\nFROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND from_page GROUP BY date ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(CASE kind WHEN 'click' THEN count ELSE 0 END) AS \"Offer clicks\", SUM(CASE kind WHEN 'tool' THEN count ELSE 0 END) AS \"Tool uses\"\nFROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND from_page GROUP BY date ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Offer clicks"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tool uses"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 34,
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "By page",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT page AS \"Page\", CASE kind WHEN 'click' THEN 'offer: ' || offer ELSE 'tool' END AS \"What\", SUM(count) AS \"Count\"\nFROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND from_page GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "rawQueryText": "SELECT page AS \"Page\", CASE kind WHEN 'click' THEN 'offer: ' || offer ELSE 'tool' END AS \"What\", SUM(count) AS \"Count\"\nFROM events WHERE site = '$site' AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND from_page GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 100",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "Only what a page of the website sent. Direct requests to an offer's link are mostly bots.",
+      "id": 35,
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ]
+}

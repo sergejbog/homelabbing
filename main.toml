@@ -176,6 +176,23 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "site-stats"
+description = "Collects the search and visitor numbers of the websites for Grafana. No web page. Data in /srv/site-stats. Secrets from Infisical /site-stats."
+[stack.config]
+server = "pi"
+links = ["https://grafana.pi.sniperoo.app/d/websites"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/site-stats"
+file_paths = ["docker-compose.yaml"]
+pre_deploy.path = "../../scripts"
+pre_deploy.command = "bash ./fetch-secrets-pre-deploy.sh site-stats --files CLOUDFLARE_API_TOKEN BING_API_KEY GOOGLE_SERVICE_ACCOUNT"
+compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"
+compose_cmd_wrapper_include = ["config"]
+
+##
+
+[[stack]]
 name = "sparkyfitness"
 description = "SparkyFitness (calorie tracker) at https://fitness.pi.sniperoo.app (MCP at /mcp). State in /srv/sparkyfitness. Secrets from Infisical /sparkyfitness."
 [stack.config]

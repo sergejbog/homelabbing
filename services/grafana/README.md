@@ -24,14 +24,31 @@ take traces and metrics from services that send OpenTelemetry.
 - Grafana is the only door. It has one account, the admin (no sign-up, no
   other users), because the logs can hold anything a service prints.
 - **The old Sniperoo dashboards are not here.** They need Sniperoo's
-  database and logs, which stay off the Pi. This is a fresh Grafana with
-  the server dashboard only (`dashboards/`).
+  database and logs, which stay off the Pi. This is a fresh Grafana.
 - The built-in data sources nobody uses are switched off
   (`GF_PLUGINS_DISABLE_PLUGINS`): each one runs its own process, and
   together they doubled Grafana's memory. To use one, remove it from that
   list.
 - Grafana has `egress` to install its log, trace and metric browser apps
-  on the first start (Explore → Drilldown).
+  (Explore → Drilldown) and the SQLite plugin on the first start.
+
+## Dashboards
+
+The JSON files in `dashboards/`; a folder there is a folder in Grafana.
+
+- **Node Exporter Full**: the Pi itself.
+- **Websites → All websites**: every website side by side, by date and by
+  age, and whether each one is on track.
+- **Websites → One website**: pick one at the top. Google, visitors,
+  crawlers, Bing and offers.
+
+The two for websites read the SQLite file of the `site-stats` stack
+(`services/site-stats`), mounted read-only, through the community plugin
+`frser-sqlite-datasource`. To change one, edit it in Grafana, copy its JSON
+(Export) over the file here and open a pull request.
+
+"All websites" gives each website its own color, in the order of their
+launch, for up to eight. More need another slot in each chart.
 
 ## How data gets in
 
@@ -62,7 +79,7 @@ take traces and metrics from services that send OpenTelemetry.
 
 Measured on the PC under Pi limits (4 CPUs), with the server dashboard
 open: Grafana about 270 MB, the collector 85, Loki 75, Mimir 60, Tempo 45,
-node-exporter 13. Mimir grows over the first hours as its in-memory head
+node-exporter 13. The SQLite plugin adds about 40 to Grafana. Mimir grows over the first hours as its in-memory head
 fills; `mem_limit` and `GOMEMLIMIT` cap each one.
 
 Everything lands on the SD card. To keep writes low: metrics every 60 s,
@@ -71,7 +88,7 @@ Check after a week: `sudo du -sh /srv/grafana/*`.
 
 ## First deploy
 
-1. On the Pi:
+1. On the Pi, also make `/srv/site-stats` (`services/site-stats/README.md`), then:
 
    ```sh
    sudo install -d -o root -g root -m 0700 /srv/grafana
@@ -120,11 +137,14 @@ are the bulk of it. Restoring: `services/backup/README.md`.
 - Loki, Mimir and Tempo keep their data across minor versions. Read the
   release notes before a major one: Mimir 3 and Tempo 3 dropped settings
   that 2.x configs used (see the comments in `config/`).
+- The SQLite plugin's version is in `GF_PLUGINS_PREINSTALL`.
 - node-exporter: also check that the dashboard's panels still find their
   metrics.
 
 ## Troubleshooting
 
+- **The website dashboards say the plugin is missing:** Grafana couldn't
+  download it (`docker logs grafana`, "plugin"). Restarting it tries again.
 - **Node Exporter Full is empty, `up{job="node"}` is 0:** the ufw rule is
   missing (`sudo ufw status | grep 9100`), or node-exporter isn't running
   (`docker logs node-exporter`).

@@ -1,6 +1,6 @@
 # Homelab
 
-Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 17 Docker Compose stacks with 34 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
+Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 18 Docker Compose stacks with 35 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
 
 The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security).
 
@@ -21,12 +21,13 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`reactive-resume`](services/reactive-resume) | Resume builder |
 | [`glance`](services/glance) | Dashboard, with controls for the smart home |
 | [`grafana`](services/grafana) | Logs, metrics and traces: Grafana, Loki, Mimir, Tempo and an OpenTelemetry collector |
+| [`site-stats`](services/site-stats) | Collects the search and visitor numbers of my websites for Grafana |
 | [`uptime-kuma`](services/uptime-kuma) | Uptime checks, defined as files |
 | [`ntfy`](services/ntfy) | Push notifications for all alerts |
 | [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |
 | [`sparkyfitness-mcp`](services/sparkyfitness-mcp) | The same for SparkyFitness |
 
-An 18th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
+A 19th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
 
 ## How it fits together
 
@@ -79,7 +80,7 @@ This repo is public, so no secret belongs in it. Most are in [Infisical](https:/
 
 | | As files (preferred) | As a `.env` |
 |---|---|---|
-| Used by | `n8n`, `sparkyfitness` | the other stacks with secrets in Infisical |
+| Used by | `n8n`, `sparkyfitness`, `site-stats` | the other stacks with secrets in Infisical |
 | Command | `fetch-secrets-pre-deploy.sh <stack> --files KEY...` | `fetch-secrets-pre-deploy.sh <stack>` |
 | Where they go | `/etc/komodo/secrets/<stack>/KEY`, mounted with `secrets:` | `.env` next to the compose file, deleted after the deploy |
 | Visible in `docker inspect` | no | yes |
@@ -107,7 +108,7 @@ The Pi's key can't delete anything, and B2 keeps every upload for at least 30 da
 ## Monitoring and alerts
 
 - **Uptime Kuma** checks the services. The checks are files in this repo.
-- **Grafana** has the logs of every container and the Pi's CPU, memory, disk, temperature and network.
+- **Grafana** has the logs of every container and the Pi's CPU, memory, disk, temperature and network. It also shows how my websites do in Google, Bing and with visitors.
 - **Komodo** reports failed backups and stacks that go down.
 - **ntfy** sends the alerts from Uptime Kuma and Komodo to my phone.
 - **healthchecks.io** emails me if the Pi itself goes silent, since ntfy runs on it too.

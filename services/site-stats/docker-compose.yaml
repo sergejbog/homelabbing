@@ -1,0 +1,75 @@
+# site-stats: collects search and visitor numbers of my websites from Google
+# Search Console, Bing Webmaster Tools and Cloudflare, for the "Websites"
+# dashboards in Grafana. Komodo stack "site-stats" (main.toml) deploys this
+# folder. README.md has the first deploy.
+#
+# - One small Python program from the standard library, no image of its own.
+# - It has no web page and no list of sites: it finds the sites through the
+#   accounts. No site is named in this repository.
+# - Everything goes to one SQLite file, /srv/site-stats/site-stats.db. Grafana
+#   mounts that folder read-only.
+# - Secrets come from Infisical (Homelab -> prod -> /site-stats) as files.
+#   Google's and Cloudflare's can only read. Bing has no read-only key.
+name: site-stats
+
+services:
+  site-stats:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    container_name: site-stats
+    restart: unless-stopped
+    user: "65503:65503"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 160m
+    pids_limit: 32
+    command: ["python", "-B", "/app/main.py"]
+    environment:
+      # The hours of the runs, and the quiet ones during the backup, are local.
+      TZ: Europe/Skopje
+      # The Workers Analytics Engine dataset that the sites write their clicks to.
+      EVENTS_DATASET: site_events
+    volumes:
+      - ./app:/app:ro
+      - /srv/site-stats:/data
+    secrets:
+      - CLOUDFLARE_API_TOKEN
+      - BING_API_KEY
+      - GOOGLE_SERVICE_ACCOUNT
+    networks:
+      - proxy
+      - egress
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+secrets:
+  # Written by the stack's pre_deploy (scripts/fetch-secrets-pre-deploy.sh).
+  CLOUDFLARE_API_TOKEN:
+    file: /etc/komodo/secrets/site-stats/CLOUDFLARE_API_TOKEN
+  BING_API_KEY:
+    file: /etc/komodo/secrets/site-stats/BING_API_KEY
+  GOOGLE_SERVICE_ACCOUNT:
+    file: /etc/komodo/secrets/site-stats/GOOGLE_SERVICE_ACCOUNT
+
+networks:
+  # Shared with Uptime Kuma and Glance, which ask /health. internal: no internet.
+  proxy:
+    name: proxy
+    external: true
+  # Outbound to the APIs. The subnet is set by hand: Docker has almost none of
+  # its own left.
+  egress:
+    ipam:
+      config:
+        - subnet: 10.91.5.0/24

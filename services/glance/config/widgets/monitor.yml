@@ -41,6 +41,10 @@
       url: https://kindle.${DOMAIN_NAME}
       check-url: http://koreader-updates:8080/health
       icon: di:koreader
+    - title: Website statistics
+      url: https://grafana.${DOMAIN_NAME}/d/websites
+      check-url: http://site-stats:8080/health
+      icon: di:google-search-console
     - title: Reactive Resume
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health

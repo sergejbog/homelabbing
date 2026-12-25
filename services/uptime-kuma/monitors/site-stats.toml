@@ -1,0 +1,10 @@
+# site-stats (numbers of my websites), checked straight over the proxy
+# network. It answers 503 when a source hasn't worked for 2 days.
+type = "http"
+name = "Website statistics"
+url = "http://site-stats:8080/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 300
+retry_interval = 60
+max_retries = 2
