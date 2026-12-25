@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 # Compose projects. Everything not named here comes after FIRST, by name. That
 # includes n8n, whose jobs need Vikunja and SparkyFitness. Pi-hole is the first:
-# until it runs, no device at home can look up names.
+# until it runs, the internet at home is slower and has ads.
 FIRST = ["pihole", "traefik", "infisical", "vaultwarden", "home-assistant", "ntfy", "vikunja", "sparkyfitness"]
 # These wait until all the others are up, and go one after the other. Komodo
 # sends an alert for every stack it sees coming up, and Uptime Kuma for every

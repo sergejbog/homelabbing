@@ -1,6 +1,7 @@
 # Pi-hole's DNS server, asked for its own name over the proxy network (same
-# question as its container healthcheck). If it is down, no device at home can
-# look up names: services/pihole/README.md, "When it is down".
+# question as its container healthcheck). If it is down, devices at home use the
+# router's second DNS server, without blocking: services/pihole/README.md, "When
+# it is down".
 type = "dns"
 name = "Pi-hole"
 hostname = "pi.hole"
