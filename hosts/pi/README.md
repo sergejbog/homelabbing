@@ -23,9 +23,11 @@ scp.exe -r . pi:/home/serbog/hosts-pi
 ssh.exe -t pi sudo bash /home/serbog/hosts-pi/install.sh
 ```
 
-It restarts only `pi-usb-drives`, which leaves mounted drives alone, and reloads
-NetworkManager's settings without dropping the connection. The staged start and
-the swap size apply at the next boot.
+It restarts only `pi-usb-drives`, which leaves mounted drives alone. The staged
+start, the swap size and the DNS servers apply at the next boot. Don't reload
+NetworkManager for the last one: it overwrites Tailscale's `/etc/resolv.conf`,
+and Tailscale names stop working. If that happens:
+`sudo tailscale set --accept-dns=false && sudo tailscale set --accept-dns=true`.
 
 ## USB drives
 

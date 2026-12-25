@@ -4,9 +4,8 @@
 #
 #   sudo bash install.sh
 #
-# It restarts only the USB drive watcher, which leaves mounted drives alone, and
-# reloads NetworkManager's settings without dropping the connection.
-# The staged start and the swap size apply at the next boot. See README.md,
+# It restarts only the USB drive watcher, which leaves mounted drives alone.
+# The staged start, the swap size and the DNS servers apply at the next boot. See README.md,
 # also for how to undo it.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "error: run as root (sudo)" >&2; exit 1; }
@@ -24,6 +23,5 @@ install -D -m 0644 dns.conf /etc/NetworkManager/conf.d/50-dns.conf
 systemctl daemon-reload
 systemctl enable pi-staged-start.service pi-usb-drives.service
 systemctl restart pi-usb-drives.service
-nmcli general reload
 echo "installed; the order at the next boot:"
 /usr/local/sbin/pi-staged-start plan
