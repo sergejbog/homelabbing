@@ -408,6 +408,22 @@ class Whole(WithStore):
             moment = datetime.datetime.fromisoformat(f"2026-12-25T{now}")
             self.assertEqual(main.next_run(moment).strftime("%H:%M"), expected)
 
+    def test_page_speed_without_a_property(self):
+        """Search Console can refuse a new service account for days."""
+        tested = []
+        with (
+            mock.patch.object(main, "secret", side_effect=lambda name: None if "CLOUDFLARE" in name else "x"),
+            mock.patch.object(google, "connect", return_value="account"),
+            mock.patch.object(google, "properties", side_effect=net.Problem("no property")),
+            mock.patch.object(google, "updates"),
+            mock.patch.object(google, "test_pages", side_effect=lambda store, account, site: tested.append(site)),
+            mock.patch.object(main.bing, "properties", return_value={SITE: f"https://{SITE}/"}),
+            mock.patch.object(main.bing, "collect"),
+            mock.patch.object(main.sitemap, "collect"),
+        ):
+            main.Run(self.store).everything()
+        self.assertEqual(tested, [SITE])
+
     def test_everything_without_secrets(self):
         with (
             mock.patch.object(main, "secret", return_value=None),

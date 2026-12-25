@@ -90,6 +90,7 @@ class Run:
         store.fill_days()
         for site, name in (in_google or {}).items():
             self.step("google index", site, google.inspect, store, account, site, name)
+        for site in sites if account else ():  # the speed test needs no property
             self.step("page speed", site, google.test_pages, store, account, site)
 
 
