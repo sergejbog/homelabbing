@@ -1,0 +1,16 @@
+# Pi-hole's web page at https://pihole.pi.sniperoo.app. Its DNS server is
+# published by the pihole stack itself, not through Traefik. Deployed with the
+# traefik stack. No tls section: the https entrypoint's wildcard applies (see
+# traefik.yaml).
+http:
+  routers:
+    pihole:
+      rule: Host(`pihole.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: pihole
+  services:
+    pihole:
+      loadBalancer:
+        servers:
+          - url: http://pihole:80

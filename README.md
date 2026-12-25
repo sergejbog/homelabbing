@@ -1,8 +1,8 @@
 # Homelab
 
-Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 18 Docker Compose stacks with 35 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
+Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 19 Docker Compose stacks with 36 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
 
-The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security).
+The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security), and Pi-hole's DNS port, which is open to my home network.
 
 ## What runs here
 
@@ -11,6 +11,7 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`traefik`](services/traefik) | Reverse proxy, with one wildcard certificate for all services |
 | [`infisical`](services/infisical) | Stores the secrets of the other stacks |
 | [`vaultwarden`](services/vaultwarden) | Password manager |
+| [`pihole`](services/pihole) | Blocks ads and trackers for every device at home |
 | [`home-assistant`](services/home-assistant) | Smart home |
 | [`n8n`](services/n8n) | Workflow automation |
 | [`vikunja`](services/vikunja) | Tasks and projects, with a few additions of my own to its web page |
@@ -27,7 +28,7 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |
 | [`sparkyfitness-mcp`](services/sparkyfitness-mcp) | The same for SparkyFitness |
 
-A 19th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
+A 20th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
 
 ## How it fits together
 
@@ -46,12 +47,12 @@ flowchart LR
 
 - **Routing:** each service has one route file in [`services/traefik/dynamic`](services/traefik/dynamic). Traefik reaches the containers over an internal Docker network, `proxy`, that has no internet access.
 - **Deploying:** [`main.toml`](main.toml) lists every stack, scheduled job and alert for Komodo.
-- **The Pi itself:** [`hosts/pi`](hosts/pi) has the settings outside Docker: swap, the system log, remounting USB drives, and a staged start that brings the containers up a few at a time after a reboot.
+- **The Pi itself:** [`hosts/pi`](hosts/pi) has the settings outside Docker: swap, the system log, its DNS servers, remounting USB drives, and a staged start that brings the containers up a few at a time after a reboot.
 
 ## Security
 
 - **Private by default.** Traefik listens only on the Pi's Tailscale address. The two MCP gateways are public because Claude's apps connect from Anthropic's servers. Each one allows a single path, only from Anthropic's addresses, and still needs a personal API key.
-- **Locked-down containers.** Images are pinned by digest. Containers have a memory limit, no Linux capabilities and no way to gain new privileges. The upload job for the backups has one capability, to read every file. Except for Home Assistant, they also have a read-only filesystem. Nearly all run as their own non-root user.
+- **Locked-down containers.** Images are pinned by digest. Containers have a memory limit, no Linux capabilities and no way to gain new privileges. Two have some: the upload job for the backups, to read every file, and Pi-hole's start script, which drops them before the DNS server runs. Except for Home Assistant and Pi-hole, they also have a read-only filesystem. Nearly all run as their own non-root user.
 - **No Docker socket** in any of these stacks, because access to it means root on the server.
 - **Separate networks.** Postgres and Redis sit on internal networks, reachable only by their own app and the backup job.
 - **No automatic deploys.** Git webhooks are off, so a push to this repo changes nothing on the Pi until I deploy it.

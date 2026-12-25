@@ -11,6 +11,7 @@ this folder: `install.sh` copies the files into place, by hand.
 | `pi-usb-drives.service` | `/etc/systemd/system/` | runs it all the time |
 | `docker-staged-start.conf` | `/etc/systemd/system/docker.service.d/20-pi-staged-start.conf` | tells Docker not to start them itself |
 | `journald-persistent.conf` | `/etc/systemd/journald.conf.d/50-persistent.conf` | keeps the system log on the SD card (at most 200 MB) |
+| `dns.conf` | `/etc/NetworkManager/conf.d/50-dns.conf` | the Pi's own DNS servers, so that it never depends on its own Pi-hole |
 | `swap-size.conf` | `/etc/rpi/swap.conf.d/10-zram-size.conf` | 3 GB of compressed swap instead of 2 GB |
 
 ## Install
@@ -22,8 +23,9 @@ scp.exe -r . pi:/home/serbog/hosts-pi
 ssh.exe -t pi sudo bash /home/serbog/hosts-pi/install.sh
 ```
 
-It restarts only `pi-usb-drives`, which leaves mounted drives alone. The staged
-start and the swap size apply at the next boot.
+It restarts only `pi-usb-drives`, which leaves mounted drives alone, and reloads
+NetworkManager's settings without dropping the connection. The staged start and
+the swap size apply at the next boot.
 
 ## USB drives
 
@@ -65,7 +67,7 @@ start, wait until healthy (at most 3 minutes), next. Before every start it
 waits until the CPU and the SD card are at least half idle and 500 MB of
 memory is available (at most 1 minute).
 
-- **Order:** Traefik, Infisical, Vaultwarden, Home Assistant, ntfy, Vikunja and
+- **Order:** Pi-hole, Traefik, Infisical, Vaultwarden, Home Assistant, ntfy, Vikunja and
   SparkyFitness first, then the rest by name. Inside a stack it follows
   `depends_on`. To change it, edit `FIRST` and `LAST` in the script and install
   again.

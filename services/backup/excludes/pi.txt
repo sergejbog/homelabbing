@@ -62,6 +62,13 @@
 # Vikunja: the live database; dump-vikunja copies it first. Attachments
 # (/srv/vikunja/files) are backed up as files.
 /srv/vikunja/db
+# Pi-hole: the log of every DNS query at home (private, and it changes all
+# the time), and what it downloads or makes again by itself. Its settings
+# (pihole.toml) and lists (gravity.db) are backed up as files.
+/srv/pihole/data/pihole-FTL.db
+/srv/pihole/data/pihole-FTL.db-*
+/srv/pihole/data/gravity_old.db
+/srv/pihole/data/listsCache
 
 # The books and comics themselves: replaceable, and soon too big (an HDD,
 # 100 GB+). The owner's choice, 2026-11-26. BookOrbit's database dump and
