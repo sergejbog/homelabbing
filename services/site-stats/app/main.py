@@ -1,10 +1,13 @@
 """Collects search and visitor numbers of all sites into one SQLite file.
 
-Runs every six hours and at the start. Grafana reads the file; this program only
-answers /health. Standard library only. README.md explains the setup.
+Runs every six hours and at the start. Grafana reads the file; this program
+answers /health and gives out a copy of the file at /site-stats.db. Standard
+library only. README.md explains the setup.
 """
 
 import datetime
+import gzip
+import hashlib
 import os
 import pathlib
 import sys
@@ -24,6 +27,7 @@ PORT = int(os.environ.get("PORT", "8080"))
 HOURS = (0, 6, 12, 18)  # local time, away from the backup at 04:00
 QUIET = range(3, 5)  # the backup copies the file then, so nothing may write
 STALE_AFTER = 2 * 86400
+COPYING = threading.Lock()  # one copy at a time, because each is in memory as a whole
 
 
 def log(*parts):
@@ -129,11 +133,52 @@ def late():
         store.close()
 
 
-class Health(BaseHTTPRequestHandler):
+def takes_gzip(header):
+    """Whether an Accept-Encoding header allows gzip. "gzip;q=0" forbids it."""
+    for part in header.lower().split(","):
+        name, _, weight = part.partition(";")
+        if name.strip() == "gzip":
+            return weight.replace(" ", "") not in ("q=0", "q=0.0", "q=0.00", "q=0.000")
+    return False
+
+
+class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != "/health":
+        if self.path == "/health":
+            self.health()
+        elif self.path == "/site-stats.db":
+            self.database()
+        else:
             self.send_error(404)
-            return
+
+    def database(self):
+        zipped = takes_gzip(self.headers.get("Accept-Encoding", ""))
+        asked = [tag.strip().removeprefix("W/") for tag in self.headers.get("If-None-Match", "").split(",")]
+        with COPYING:
+            store = Store(DATABASE)
+            try:
+                body = store.copy()
+            finally:
+                store.close()
+            # The zipped answer is other bytes, so it needs a tag of its own.
+            tag = f'"{hashlib.sha256(body).hexdigest()}{"-gzip" if zipped else ""}"'
+            known = tag in asked or "*" in asked
+            if zipped and not known:
+                body = gzip.compress(body, compresslevel=6, mtime=0)
+        self.send_response(304 if known else 200)
+        self.send_header("ETag", tag)
+        self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Cache-Control", "no-cache")  # may be kept, but ask first
+        if not known:
+            self.send_header("Content-Type", "application/vnd.sqlite3")
+            self.send_header("Content-Length", str(len(body)))
+            if zipped:
+                self.send_header("Content-Encoding", "gzip")
+        self.end_headers()
+        if not known:
+            self.wfile.write(body)
+
+    def health(self):
         behind = late()
         body = ("late: " + ", ".join(behind) if behind else "ok").encode()
         self.send_response(503 if behind else 200)
@@ -153,7 +198,7 @@ def main():
     if "--once" in sys.argv:
         collect()
         return
-    threading.Thread(target=ThreadingHTTPServer(("", PORT), Health).serve_forever, daemon=True).start()
+    threading.Thread(target=ThreadingHTTPServer(("", PORT), Handler).serve_forever, daemon=True).start()
     while True:
         while datetime.datetime.now().hour in QUIET:
             time.sleep(300)

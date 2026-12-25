@@ -190,7 +190,7 @@ compose_cmd_wrapper_include = ["config"]
 
 [[stack]]
 name = "site-stats"
-description = "Collects the search and visitor numbers of the websites for Grafana. No web page. Data in /srv/site-stats. Secrets from Infisical /site-stats."
+description = "Collects the search and visitor numbers of the websites for Grafana. No web page, only a copy of the data at https://stats.pi.sniperoo.app/site-stats.db. Data in /srv/site-stats. Secrets from Infisical /site-stats."
 [stack.config]
 server = "pi"
 links = ["https://grafana.pi.sniperoo.app/d/websites"]

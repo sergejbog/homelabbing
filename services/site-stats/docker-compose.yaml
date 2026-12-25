@@ -6,6 +6,7 @@
 # - One small Python program from the standard library, no image of its own.
 # - It has no web page and no list of sites: it finds the sites through the
 #   accounts. No site is named in this repository.
+# - A copy of its data is at stats.pi.sniperoo.app/site-stats.db, tailnet only.
 # - Everything goes to one SQLite file, /srv/site-stats/site-stats.db. Grafana
 #   mounts that folder read-only.
 # - Secrets come from Infisical (Homelab -> prod -> /site-stats) as files.
@@ -63,7 +64,8 @@ secrets:
     file: /etc/komodo/secrets/site-stats/GOOGLE_SERVICE_ACCOUNT
 
 networks:
-  # Shared with Uptime Kuma and Glance, which ask /health. internal: no internet.
+  # Shared with Traefik, and with Uptime Kuma and Glance, which ask /health.
+  # internal: no internet.
   proxy:
     name: proxy
     external: true

@@ -2,7 +2,8 @@
 
 Collects what Google, Bing and Cloudflare know about each website and keeps
 it, for the **Websites** dashboards in Grafana (`services/grafana`). Komodo
-stack `site-stats` deploys this folder. It has no web page of its own.
+stack `site-stats` deploys this folder. It has no web page of its own, only a
+[copy of its data](#a-copy-of-the-data) to download.
 
 | Container | Image | uid | Networks | Data |
 |---|---|---|---|---|
@@ -84,10 +85,30 @@ After changing a key: deploy, then restart the stack.
 
    Grafana runs as another user and only reads it, so others may read it.
 2. The three keys in Infisical.
-3. In Komodo, run the resource sync, then deploy `site-stats`, `grafana`,
-   `uptime-kuma` and `glance`.
+3. In Komodo, run the resource sync, then deploy `site-stats`, `traefik`,
+   `grafana`, `uptime-kuma` and `glance`.
 4. `docker logs site-stats` shows each source with `ok` or its error. The same
    list is at the bottom of the dashboard **All websites**.
+
+## A copy of the data
+
+`https://stats.pi.sniperoo.app/site-stats.db`, tailnet only, behind the Pi's
+Traefik (`services/traefik/dynamic/site-stats.yaml`), gives the whole SQLite
+file as it is at that moment, for work on another computer:
+
+```sh
+curl --fail --compressed --etag-save stats.etag --etag-compare stats.etag \
+  -o site-stats.db https://stats.pi.sniperoo.app/site-stats.db
+```
+
+- It is zipped on the way if the client accepts gzip. With the `ETag` of the
+  last download, an unchanged file is answered with 304 and not sent again.
+- There is no login: every device on the tailnet that may use the Pi's
+  websites can read it, and so can the containers on the `proxy` network.
+- SQLite makes the copy (`serialize()`). The program must never open the file
+  itself: closing it would drop the collector's locks in the middle of a change.
+- The copy is made in memory, about twice the size of the file. If the file
+  grows past 40 MB, raise `mem_limit` or copy to a disk with `backup()`.
 
 ## Backups
 

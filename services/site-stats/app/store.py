@@ -151,6 +151,14 @@ class Store:
     def close(self):
         self.db.close()
 
+    def copy(self):
+        """The whole file as bytes, as it was between two changes.
+
+        Only SQLite may read the file. If this program opened it itself, closing it
+        again would drop every lock the program has on it, also the collector's in
+        the middle of a change: that is how POSIX locks work."""
+        return self.db.serialize()
+
     def rows(self, sql, *values):
         return [dict(row) for row in self.db.execute(sql, values)]
 
