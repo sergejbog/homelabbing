@@ -1,4 +1,5 @@
-"""Collects search and visitor numbers of all sites into one SQLite file.
+"""Collects search and visitor numbers of all sites, and the views of short video
+clips, into one SQLite file.
 
 Runs every six hours and at the start. Grafana reads the file; this program
 answers /health and gives out a copy of the file at /site-stats.db. Standard
@@ -16,6 +17,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import bing
+import clips
 import cloudflare
 import google
 import sitemap
@@ -56,6 +58,20 @@ class Run:
         return None
 
     def everything(self):
+        self.clips()  # first, because it takes seconds and the sites take minutes
+        self.websites()
+
+    def clips(self):
+        address, token, key = secret("CLIPS_URL"), secret("CLIPS_TOKEN"), secret("YOUTUBE_API_KEY")
+        if not address or not token:
+            log("Clips have no address or token, skipped")
+            return
+        self.step("clips", "", clips.collect, self.store, address, token)
+        if key:
+            self.step("clips on youtube", "", clips.youtube, self.store, key)
+        self.step("clip days", "", clips.fill, self.store)
+
+    def websites(self):
         store = self.store
         login = secret("GOOGLE_SERVICE_ACCOUNT")
         key, token = secret("BING_API_KEY"), secret("CLOUDFLARE_API_TOKEN")
