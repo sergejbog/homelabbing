@@ -1,8 +1,9 @@
 # site-stats: search and visitor numbers of my websites
 
 Collects what Google, Bing and Cloudflare know about each website and keeps
-it, for the **Websites** dashboards in Grafana (`services/grafana`). Komodo
-stack `site-stats` deploys this folder. It has no web page of its own, only a
+it, for the **Websites** dashboards in Grafana (`services/grafana`). It does
+the same for short video clips, for the dashboard **Clips**. Komodo stack
+`site-stats` deploys this folder. It has no web page of its own, only a
 [copy of its data](#a-copy-of-the-data) to download.
 
 | Container | Image | uid | Networks | Data |
@@ -29,6 +30,8 @@ stack `site-stats` deploys this folder. It has no web page of its own, only a
 | Cloudflare | Requests of verified crawlers (search engines, AI) and the errors they got |
 | Cloudflare Analytics Engine | Clicks on offers and uses of tools, which the websites write to the dataset `site_events` |
 | Google's status page | Ranking updates, shown as grey bands in the charts |
+| A JSON file in a private GitHub repository | Every video clip with its channel, style and paid campaign, and the views that were counted there |
+| YouTube Data API | Views, likes and comments of those clips on YouTube, and the subscribers of the channels |
 
 Good to know when reading the numbers:
 
@@ -40,6 +43,22 @@ Good to know when reading the numbers:
 - Cloudflare's own "unique visitors" of a zone aren't used: most of those
   requests are bots looking for holes. Visits come from Web Analytics, which
   runs in the browser.
+
+## Video clips
+
+`app/clips.py` reads one file that the program that posts the clips writes
+once a day. The top of `clips.py` shows its form. No channel is named here:
+the address of the file is a secret too.
+
+- **YouTube is asked at every run**, because one count a day is little for a
+  clip that gets most of its views on the first one. TikTok and Instagram have
+  no simple way to ask, so their numbers are as old as the file.
+- A count is never deleted. A clip that is no longer in the file disappears
+  from the dashboard, and is back with its history if the file has it again.
+- The views of a day are worked out from the counts before and after it. If
+  they are days apart, the views are spread evenly between them.
+- "After 3 days" is only filled for a clip that was counted around that time.
+- Without `CLIPS_URL` and `CLIPS_TOKEN` the clips are skipped.
 
 ## Add a website
 
@@ -58,7 +77,7 @@ of pages to check.
 
 ## Keys
 
-Infisical, Homelab > prod > folder `/site-stats`. The deploy needs all three.
+Infisical, Homelab > prod > folder `/site-stats`. The deploy needs all six.
 
 - **`CLOUDFLARE_API_TOKEN`**: My Profile > API Tokens > Create Custom Token.
   Permissions: Account > Account Analytics > Read, Zone > Analytics > Read,
@@ -71,6 +90,15 @@ Infisical, Homelab > prod > folder `/site-stats`. The deploy needs all three.
   **PageSpeed Insights API**, create a service account without any role, and
   add a JSON key. It can only see the properties it was added to. If the index
   checks fail with 403, make it a full user of the property.
+- **`CLIPS_URL`**: `https://api.github.com/repos/<owner>/<repository>/contents/<path of the file>`.
+- **`CLIPS_TOKEN`**: a fine-grained GitHub token for only that repository, with
+  Contents > Read-only. **The owner of the repository has to make it**: such a
+  token can't reach a repository that somebody else shared with you. It ends
+  after the chosen time, and then the source `clips` fails with 401.
+- **`YOUTUBE_API_KEY`**: in the same Google Cloud project, enable the **YouTube
+  Data API v3**, then Credentials > Create credentials > API key, restricted to
+  that API. It only reads public numbers. A run needs two or three requests of
+  the 10,000 a day.
 
 After changing a key: deploy, then restart the stack.
 
@@ -84,7 +112,7 @@ After changing a key: deploy, then restart the stack.
    ```
 
    Grafana runs as another user and only reads it, so others may read it.
-2. The three keys in Infisical.
+2. The six keys in Infisical.
 3. In Komodo, run the resource sync, then deploy `site-stats`, `traefik`,
    `grafana`, `uptime-kuma` and `glance`.
 4. `docker logs site-stats` shows each source with `ok` or its error. The same

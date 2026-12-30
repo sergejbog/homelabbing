@@ -22,7 +22,7 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`reactive-resume`](services/reactive-resume) | Resume builder |
 | [`glance`](services/glance) | Dashboard, with controls for the smart home |
 | [`grafana`](services/grafana) | Logs, metrics and traces: Grafana, Loki, Mimir, Tempo and an OpenTelemetry collector |
-| [`site-stats`](services/site-stats) | Collects the search and visitor numbers of my websites for Grafana |
+| [`site-stats`](services/site-stats) | Collects the search and visitor numbers of my websites, and the views of my video clips, for Grafana |
 | [`uptime-kuma`](services/uptime-kuma) | Uptime checks, defined as files |
 | [`ntfy`](services/ntfy) | Push notifications for all alerts |
 | [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |

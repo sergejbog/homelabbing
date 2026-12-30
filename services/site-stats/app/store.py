@@ -93,6 +93,47 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE TABLE IF NOT EXISTS google_updates (
   id TEXT PRIMARY KEY, title TEXT, started TEXT, ended TEXT) WITHOUT ROWID;
 
+-- Short video clips. Times are UTC. A clip on two platforms is two posts.
+CREATE TABLE IF NOT EXISTS clip_channels (
+  platform TEXT, channel TEXT, id TEXT, url TEXT, PRIMARY KEY (platform, channel)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS clip_posts (
+  platform TEXT, post TEXT, channel TEXT, title TEXT, url TEXT, posted TEXT, style TEXT, campaign TEXT,
+  creator TEXT, approval TEXT, paid_out REAL,
+  PRIMARY KEY (platform, post)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS clip_campaigns (
+  campaign TEXT PRIMARY KEY, rate REAL, status TEXT, result TEXT, url TEXT) WITHOUT ROWID;
+-- Every count, as it was read.
+CREATE TABLE IF NOT EXISTS clip_counts (
+  platform TEXT, post TEXT, at TEXT, views INTEGER, likes INTEGER, comments INTEGER,
+  PRIMARY KEY (platform, post, at)) WITHOUT ROWID;
+-- Made from the counts: views at the end of each day, and those gained on it. gained is
+-- empty after the last count. Between two counts the views are spread evenly.
+CREATE TABLE IF NOT EXISTS clip_days (
+  platform TEXT, post TEXT, date TEXT, views REAL, gained REAL,
+  PRIMARY KEY (platform, post, date)) WITHOUT ROWID;
+-- The views a number of days after posting, only where it was counted around that time.
+CREATE TABLE IF NOT EXISTS clip_ages (
+  platform TEXT, post TEXT, age INTEGER, views REAL,
+  PRIMARY KEY (platform, post, age)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS clip_channel_days (
+  platform TEXT, channel TEXT, date TEXT, subscribers INTEGER, views INTEGER, videos INTEGER,
+  PRIMARY KEY (platform, channel, date)) WITHOUT ROWID;
+-- One row per post with its latest numbers, for the dashboard. liked_by: likes for each
+-- 1,000 views, from the last count that had likes.
+DROP VIEW IF EXISTS clip_list;
+CREATE VIEW clip_list AS
+WITH last AS (
+  SELECT platform, post, MAX(at) AS counted, MAX(CASE WHEN likes IS NOT NULL THEN at END) AS liked
+  FROM clip_counts WHERE views IS NOT NULL GROUP BY platform, post)
+SELECT p.platform, p.post, p.channel, p.title, p.url, p.posted, p.style,
+  CASE p.campaign WHEN '' THEN 'None' ELSE p.campaign END AS campaign, p.creator, p.approval, p.paid_out,
+  k.rate, last.counted, n.views, l.likes, l.comments, 1000.0 * l.likes / NULLIF(l.views, 0) AS liked_by
+FROM clip_posts p
+LEFT JOIN last ON last.platform = p.platform AND last.post = p.post
+LEFT JOIN clip_counts n ON n.platform = p.platform AND n.post = p.post AND n.at = last.counted
+LEFT JOIN clip_counts l ON l.platform = p.platform AND l.post = p.post AND l.at = last.liked
+LEFT JOIN clip_campaigns k ON k.campaign = p.campaign;
+
 -- How each source did. site is empty for what covers all sites.
 CREATE TABLE IF NOT EXISTS sources (
   source TEXT, site TEXT, added TEXT, tried TEXT, worked TEXT, error TEXT,

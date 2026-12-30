@@ -1,0 +1,3672 @@
+{
+  "uid": "clips",
+  "title": "Clips",
+  "description": "Views of short video clips by channel, style and paid campaign.",
+  "tags": [
+    "clips"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "#338ced",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "channel",
+        "label": "Channel",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT DISTINCT channel FROM clip_channels ORDER BY channel",
+        "definition": "SELECT DISTINCT channel FROM clip_channels ORDER BY channel",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "platform",
+        "label": "Platform",
+        "type": "custom",
+        "query": "YouTube : youtube, TikTok : tiktok, Instagram : instagram",
+        "multi": true,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "style",
+        "label": "Style",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT DISTINCT style FROM clip_list ORDER BY style",
+        "definition": "SELECT DISTINCT style FROM clip_list ORDER BY style",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "campaign",
+        "label": "Campaign",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT DISTINCT campaign FROM clip_list ORDER BY campaign = 'None' DESC, campaign",
+        "definition": "SELECT DISTINCT campaign FROM clip_list ORDER BY campaign = 'None' DESC, campaign",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "c1",
+        "label": "Channel 1",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 0), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 0), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c2",
+        "label": "Channel 2",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 1), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 1), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c3",
+        "label": "Channel 3",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 2), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 2), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c4",
+        "label": "Channel 4",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 3), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 3), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c5",
+        "label": "Channel 5",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 4), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 4), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c6",
+        "label": "Channel 6",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 5), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 5), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c7",
+        "label": "Channel 7",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 6), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 6), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "c8",
+        "label": "Channel 8",
+        "description": "The channels in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 7), '-')",
+        "definition": "SELECT COALESCE((SELECT channel FROM clip_list GROUP BY channel ORDER BY MIN(posted), channel LIMIT 1 OFFSET 7), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s1",
+        "label": "Style 1",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 0), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 0), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s2",
+        "label": "Style 2",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 1), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 1), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s3",
+        "label": "Style 3",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 2), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 2), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s4",
+        "label": "Style 4",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 3), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 3), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s5",
+        "label": "Style 5",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 4), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 4), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s6",
+        "label": "Style 6",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 5), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 5), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s7",
+        "label": "Style 7",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 6), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 6), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "s8",
+        "label": "Style 8",
+        "description": "The styles in the order of their first clip, so that each keeps its color.",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "site-stats"
+        },
+        "query": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 7), '-')",
+        "definition": "SELECT COALESCE((SELECT style FROM clip_list GROUP BY style ORDER BY MIN(posted), style LIMIT 1 OFFSET 7), '-')",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Views",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT SUM(gained) AS \"Views\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT SUM(gained) AS \"Views\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "Views gained in the time range at the top right, by the clips chosen at the top left.",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Clips posted",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT COUNT(*) AS \"Clips\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "rawQueryText": "SELECT COUNT(*) AS \"Clips\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "locale"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "Posted in the time range. The same clip on two platforms counts twice.",
+      "id": 2,
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Views of a normal clip",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH ranked AS (\n  SELECT views AS value, ROW_NUMBER() OVER (ORDER BY views) AS n, COUNT(*) OVER () AS total\n  FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND views IS NOT NULL)\nSELECT AVG(value) AS \"Median\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2)",
+          "rawQueryText": "WITH ranked AS (\n  SELECT views AS value, ROW_NUMBER() OVER (ORDER BY views) AS n, COUNT(*) OVER () AS total\n  FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND views IS NOT NULL)\nSELECT AVG(value) AS \"Median\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2)",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "The median of the clips posted in the time range: half of them have more views up to now. One lucky clip doesn't move it.",
+      "id": 3,
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Likes per 1,000 views",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH ranked AS (\n  SELECT liked_by AS value, ROW_NUMBER() OVER (ORDER BY liked_by) AS n, COUNT(*) OVER () AS total\n  FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND liked_by IS NOT NULL)\nSELECT AVG(value) AS \"Median\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2)",
+          "rawQueryText": "WITH ranked AS (\n  SELECT liked_by AS value, ROW_NUMBER() OVER (ORDER BY liked_by) AS n, COUNT(*) OVER () AS total\n  FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND liked_by IS NOT NULL)\nSELECT AVG(value) AS \"Median\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2)",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "locale",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "The median of the clips posted in the time range. Many paid campaigns ask for a minimum.",
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Paid clips are worth",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT SUM(views * rate / 1000) AS \"Worth\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND rate IS NOT NULL AND approval NOT LIKE 'rejected%'",
+          "rawQueryText": "SELECT SUM(views * rate / 1000) AS \"Worth\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND rate IS NOT NULL AND approval NOT LIKE 'rejected%'",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "All views of campaign clips so far, times what the campaign pays for 1,000. Not money yet: a campaign can refuse a clip, and most have a minimum.",
+      "id": 5,
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Paid out",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT COALESCE(SUM(paid_out), 0) AS \"Paid out\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring})",
+          "rawQueryText": "SELECT COALESCE(SUM(paid_out), 0) AS \"Paid out\" FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring})",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "noValue": "–",
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "description": "What has really arrived, as written in the tracker. All time.",
+      "id": 6,
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "table",
+      "title": "Channels",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring})),\ngained AS (\n  SELECT channel, platform,\n    SUM(CASE WHEN date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') THEN gained END) AS now,\n    SUM(CASE WHEN date < date($__from / 1000, 'unixepoch') AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') THEN gained END) AS before\n  FROM clip_days JOIN chosen USING (platform, post) GROUP BY channel, platform),\nranked AS (\n  SELECT channel, platform, views, ROW_NUMBER() OVER (PARTITION BY channel, platform ORDER BY views) AS n,\n    COUNT(*) OVER (PARTITION BY channel, platform) AS total FROM chosen WHERE views IS NOT NULL AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),\nnormal AS (SELECT channel, platform, AVG(views) AS views FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) GROUP BY channel, platform),\npeople AS (SELECT channel, platform, subscribers, MAX(date) FROM clip_channel_days GROUP BY channel, platform)\nSELECT c.channel AS \"Channel\", CASE c.platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE c.platform END AS \"Platform\", c.url AS \"url\",\n  g.now AS \"Views\", (g.now - g.before) / NULLIF(g.before, 0) AS \"Change\",\n  COUNT(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(p.posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') THEN 1 END) AS \"Clips posted\",\n  SUM(p.views) AS \"Views, all time\", COUNT(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN 1 END) AS \"Clips, all time\",\n  m.views AS \"Normal clip\", MAX(p.views) AS \"Best clip\", s.subscribers AS \"Subscribers\",\n  CAST(strftime('%s', MAX(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN p.posted END)) AS INTEGER) * 1000 AS \"Last clip\",\n  CAST(strftime('%s', MIN(CASE WHEN p.posted > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN p.posted END)) AS INTEGER) * 1000 AS \"Next planned\"\nFROM clip_channels c LEFT JOIN chosen p ON p.channel = c.channel AND p.platform = c.platform\nLEFT JOIN gained g ON g.channel = c.channel AND g.platform = c.platform\nLEFT JOIN normal m ON m.channel = c.channel AND m.platform = c.platform\nLEFT JOIN people s ON s.channel = c.channel AND s.platform = c.platform\nWHERE c.channel IN (${channel:sqlstring}) AND c.platform IN (${platform:sqlstring})\nGROUP BY c.channel, c.platform ORDER BY g.now DESC, c.channel",
+          "rawQueryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring})),\ngained AS (\n  SELECT channel, platform,\n    SUM(CASE WHEN date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') THEN gained END) AS now,\n    SUM(CASE WHEN date < date($__from / 1000, 'unixepoch') AND date >= date((2 * $__from - $__to) / 1000, 'unixepoch') THEN gained END) AS before\n  FROM clip_days JOIN chosen USING (platform, post) GROUP BY channel, platform),\nranked AS (\n  SELECT channel, platform, views, ROW_NUMBER() OVER (PARTITION BY channel, platform ORDER BY views) AS n,\n    COUNT(*) OVER (PARTITION BY channel, platform) AS total FROM chosen WHERE views IS NOT NULL AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),\nnormal AS (SELECT channel, platform, AVG(views) AS views FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) GROUP BY channel, platform),\npeople AS (SELECT channel, platform, subscribers, MAX(date) FROM clip_channel_days GROUP BY channel, platform)\nSELECT c.channel AS \"Channel\", CASE c.platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE c.platform END AS \"Platform\", c.url AS \"url\",\n  g.now AS \"Views\", (g.now - g.before) / NULLIF(g.before, 0) AS \"Change\",\n  COUNT(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND date(p.posted) BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') THEN 1 END) AS \"Clips posted\",\n  SUM(p.views) AS \"Views, all time\", COUNT(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN 1 END) AS \"Clips, all time\",\n  m.views AS \"Normal clip\", MAX(p.views) AS \"Best clip\", s.subscribers AS \"Subscribers\",\n  CAST(strftime('%s', MAX(CASE WHEN p.posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN p.posted END)) AS INTEGER) * 1000 AS \"Last clip\",\n  CAST(strftime('%s', MIN(CASE WHEN p.posted > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') THEN p.posted END)) AS INTEGER) * 1000 AS \"Next planned\"\nFROM clip_channels c LEFT JOIN chosen p ON p.channel = c.channel AND p.platform = c.platform\nLEFT JOIN gained g ON g.channel = c.channel AND g.platform = c.platform\nLEFT JOIN normal m ON m.channel = c.channel AND m.platform = c.platform\nLEFT JOIN people s ON s.channel = c.channel AND s.platform = c.platform\nWHERE c.channel IN (${channel:sqlstring}) AND c.platform IN (${platform:sqlstring})\nGROUP BY c.channel, c.platform ORDER BY g.now DESC, c.channel",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Platform"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the channel",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Channel"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#8e8e8e",
+                      "value": -0.05
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Views"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clips posted"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Views, all time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clips, all time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Normal clip"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Best clip"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Subscribers"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last clip"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Next planned"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "\"Views\", \"Change\" and \"Clips posted\" are for the time range, compared with the period of the same length before it. A normal clip is the median. Only YouTube tells the subscribers. Click a platform to open the channel.",
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Views a day by channel",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c1}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c1}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c1}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c1}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "B",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c2}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c2}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c2}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c2}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "C",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c3}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c3}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c3}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c3}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "D",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c4}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c4}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c4}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c4}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "E",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c5}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c5}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c5}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c5}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "F",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c6}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c6}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c6}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c6}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "G",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c7}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c7}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c7}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c7}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "H",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c8}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c8}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"${c8}\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND channel = '${c8}' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "E"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "F"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "G"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#eb6263"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "exclude": {
+              "pattern": "^-$"
+            }
+          }
+        }
+      ],
+      "description": "All platforms together. Between two counts the views are spread evenly, so days before the daily counting began are smooth. The last day isn't over yet.",
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Views a day by platform",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"YouTube\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'youtube' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"YouTube\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'youtube' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "B",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"TikTok\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'tiktok' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"TikTok\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'tiktok' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "C",
+          "queryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"Instagram\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'instagram' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "rawQueryText": "SELECT CAST(strftime('%s', date) AS INTEGER) AS time, SUM(gained) AS \"Instagram\" FROM clip_days d JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch') AND platform = 'instagram' AND gained IS NOT NULL GROUP BY date ORDER BY date",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "description": "A line ends at the last count of that platform. Only YouTube is asked four times a day.",
+      "id": 9,
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Which style works",
+      "collapsed": false,
+      "panels": [],
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Styles",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),\nnumbers AS (\n  SELECT style, platform, 'now' AS what, views AS value FROM chosen WHERE views IS NOT NULL\n  UNION ALL SELECT style, platform, 'liked', liked_by FROM chosen WHERE liked_by IS NOT NULL\n  UNION ALL SELECT style, platform, age, a.views FROM clip_ages a JOIN chosen USING (platform, post) WHERE age IN (1, 3, 7)),\nranked AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY style, platform, what ORDER BY value) AS n, COUNT(*) OVER (PARTITION BY style, platform, what) AS total FROM numbers),\nmedians AS (SELECT style, platform, what, AVG(value) AS value FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND (total > 2 OR what = 'now') GROUP BY style, platform, what)\nSELECT c.style AS \"Style\", CASE c.platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE c.platform END AS \"Platform\", COUNT(*) AS \"Clips\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 1) AS \"After 1 day\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 3) AS \"After 3 days\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 7) AS \"After 7 days\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 'now') AS \"Until now\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 'liked') AS \"Likes per 1,000\"\nFROM chosen c GROUP BY c.style, c.platform ORDER BY c.platform = 'youtube' DESC, c.platform, \"Until now\" DESC",
+          "rawQueryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),\nnumbers AS (\n  SELECT style, platform, 'now' AS what, views AS value FROM chosen WHERE views IS NOT NULL\n  UNION ALL SELECT style, platform, 'liked', liked_by FROM chosen WHERE liked_by IS NOT NULL\n  UNION ALL SELECT style, platform, age, a.views FROM clip_ages a JOIN chosen USING (platform, post) WHERE age IN (1, 3, 7)),\nranked AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY style, platform, what ORDER BY value) AS n, COUNT(*) OVER (PARTITION BY style, platform, what) AS total FROM numbers),\nmedians AS (SELECT style, platform, what, AVG(value) AS value FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND (total > 2 OR what = 'now') GROUP BY style, platform, what)\nSELECT c.style AS \"Style\", CASE c.platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE c.platform END AS \"Platform\", COUNT(*) AS \"Clips\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 1) AS \"After 1 day\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 3) AS \"After 3 days\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 7) AS \"After 7 days\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 'now') AS \"Until now\",\n  (SELECT value FROM medians m WHERE m.style = c.style AND m.platform = c.platform AND what = 'liked') AS \"Likes per 1,000\"\nFROM chosen c GROUP BY c.style, c.platform ORDER BY c.platform = 'youtube' DESC, c.platform, \"Until now\" DESC",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Style"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Only this style",
+                    "url": "/d/clips?var-style=${__value.text}&${__url_time_range}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clips"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 1 day"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 3 days"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 108
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 7 days"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 108
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Until now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Likes per 1,000"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Platform"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          }
+        ]
+      },
+      "description": "All clips ever, whatever the time range is. Views are medians: what a normal clip of that style had. Compare within one platform and at the same age: that needs three clips that were counted then. With fewer than about ten clips a difference can still be luck. Click a style to see only its clips.",
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 13,
+        "h": 9
+      }
+    },
+    {
+      "type": "xychart",
+      "title": "Views of a normal clip by its age",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s1}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s1}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s1}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s1}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "B",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s2}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s2}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s2}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s2}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "C",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s3}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s3}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s3}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s3}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "D",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s4}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s4}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s4}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s4}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "E",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s5}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s5}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s5}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s5}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "F",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s6}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s6}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s6}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s6}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "G",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s7}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s7}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s7}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s7}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "H",
+          "queryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s8}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s8}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "rawQueryText": "WITH ranked AS (\n  SELECT age, a.views, ROW_NUMBER() OVER (PARTITION BY age ORDER BY a.views) AS n, COUNT(*) OVER (PARTITION BY age) AS total\n  FROM clip_ages a JOIN clip_list p USING (platform, post) WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND style = '${s8}')\nSELECT age AS \"Days after posting\", AVG(views) AS \"${s8}\" FROM ranked WHERE n IN ((total + 1) / 2, (total + 2) / 2) AND total > 2 GROUP BY age ORDER BY age",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "exclude": {
+              "pattern": "^-$"
+            }
+          }
+        }
+      ],
+      "options": {
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "show": "points+lines",
+            "lineWidth": 2,
+            "pointSize": {
+              "fixed": 8
+            },
+            "pointShape": "circle",
+            "fillOpacity": 100,
+            "axisBorderShow": false
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "E"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "F"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "G"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#eb6263"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days after posting"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 30
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Days after posting"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "The median of each style 1, 2, 3, 7, 14 and 30 days after posting, on the chosen platforms. Choose one platform for a fair comparison. A point needs three clips that were counted around that age. A line can fall, because fewer clips are old enough for its later points.",
+      "id": 12,
+      "gridPos": {
+        "x": 13,
+        "y": 20,
+        "w": 11,
+        "h": 9
+      }
+    },
+    {
+      "type": "row",
+      "title": "Paid campaigns",
+      "collapsed": false,
+      "panels": [],
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Campaigns",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT k.campaign AS \"Campaign\", k.url AS \"url\", k.rate AS \"Pays per 1,000\", COUNT(p.post) AS \"Clips\",\n  COUNT(CASE WHEN p.approval LIKE 'approved%' THEN 1 END) AS \"Approved\", SUM(p.views) AS \"Views\",\n  SUM(CASE WHEN p.approval NOT LIKE 'rejected%' THEN p.views END) * k.rate / 1000 AS \"Worth\", SUM(p.paid_out) AS \"Paid out\", k.status AS \"Status\", k.result AS \"Result\"\nFROM clip_campaigns k LEFT JOIN (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) p ON p.campaign = k.campaign\nWHERE k.campaign IN (${campaign:sqlstring}) OR ('None' IN (${campaign:sqlstring}) AND k.campaign NOT IN (SELECT campaign FROM clip_list))\nGROUP BY k.campaign ORDER BY COUNT(p.post) DESC, k.status LIKE '%rejected%', k.campaign",
+          "rawQueryText": "SELECT k.campaign AS \"Campaign\", k.url AS \"url\", k.rate AS \"Pays per 1,000\", COUNT(p.post) AS \"Clips\",\n  COUNT(CASE WHEN p.approval LIKE 'approved%' THEN 1 END) AS \"Approved\", SUM(p.views) AS \"Views\",\n  SUM(CASE WHEN p.approval NOT LIKE 'rejected%' THEN p.views END) * k.rate / 1000 AS \"Worth\", SUM(p.paid_out) AS \"Paid out\", k.status AS \"Status\", k.result AS \"Result\"\nFROM clip_campaigns k LEFT JOIN (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) p ON p.campaign = k.campaign\nWHERE k.campaign IN (${campaign:sqlstring}) OR ('None' IN (${campaign:sqlstring}) AND k.campaign NOT IN (SELECT campaign FROM clip_list))\nGROUP BY k.campaign ORDER BY COUNT(p.post) DESC, k.status LIKE '%rejected%', k.campaign",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Campaign"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the campaign",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pays per 1,000"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clips"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Approved"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Views"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Worth"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Paid out"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 430
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Every campaign that was joined, those with clips first. \"Worth\" is what the views would bring if the campaign accepted every clip that it hasn't rejected. All time.",
+      "id": 14,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "type": "row",
+      "title": "Clips",
+      "collapsed": false,
+      "panels": [],
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "All clips",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT title AS \"Clip\", url, channel AS \"Channel\", CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", style AS \"Style\",\n  CASE campaign WHEN 'None' THEN NULL ELSE campaign END AS \"Campaign\", creator AS \"Creator\", CAST(strftime('%s', posted) AS INTEGER) * 1000 AS \"Posted\",\n  views AS \"Views\", (SELECT SUM(gained) FROM clip_days d WHERE d.platform = p.platform AND d.post = p.post AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')) AS \"In this period\",\n  (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 1) AS \"After 1 day\", (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 3) AS \"After 3 days\", (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 7) AS \"After 7 days\",\n  liked_by AS \"Likes per 1,000\"\nFROM clip_list p WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') ORDER BY posted DESC",
+          "rawQueryText": "SELECT title AS \"Clip\", url, channel AS \"Channel\", CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", style AS \"Style\",\n  CASE campaign WHEN 'None' THEN NULL ELSE campaign END AS \"Campaign\", creator AS \"Creator\", CAST(strftime('%s', posted) AS INTEGER) * 1000 AS \"Posted\",\n  views AS \"Views\", (SELECT SUM(gained) FROM clip_days d WHERE d.platform = p.platform AND d.post = p.post AND date BETWEEN date($__from / 1000, 'unixepoch') AND date($__to / 1000, 'unixepoch')) AS \"In this period\",\n  (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 1) AS \"After 1 day\", (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 3) AS \"After 3 days\", (SELECT views FROM clip_ages a WHERE a.platform = p.platform AND a.post = p.post AND age = 7) AS \"After 7 days\",\n  liked_by AS \"Likes per 1,000\"\nFROM clip_list p WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') ORDER BY posted DESC",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clip"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Watch it",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 235
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Channel"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Platform"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Style"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 78
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Campaign"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Creator"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Posted"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Views"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In this period"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 112
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 1 day"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 92
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 3 days"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 102
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "After 7 days"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 102
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Likes per 1,000"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 118
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Every posted clip, newest first. Click a title to watch it, and a column's name to sort. A dash means that nobody counted at that time.",
+      "id": 16,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 13
+      }
+    },
+    {
+      "type": "table",
+      "title": "Creators",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND views IS NOT NULL),\nranked AS (SELECT creator, views, ROW_NUMBER() OVER (PARTITION BY creator ORDER BY views) AS n, COUNT(*) OVER (PARTITION BY creator) AS total FROM chosen)\nSELECT creator AS \"Creator\", MAX(total) AS \"Clips\", SUM(views) AS \"Views\", AVG(CASE WHEN n IN ((total + 1) / 2, (total + 2) / 2) THEN views END) AS \"Normal clip\", MAX(views) AS \"Best clip\"\nFROM ranked GROUP BY creator ORDER BY \"Normal clip\" DESC",
+          "rawQueryText": "WITH chosen AS (SELECT * FROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND views IS NOT NULL),\nranked AS (SELECT creator, views, ROW_NUMBER() OVER (PARTITION BY creator ORDER BY views) AS n, COUNT(*) OVER (PARTITION BY creator) AS total FROM chosen)\nSELECT creator AS \"Creator\", MAX(total) AS \"Clips\", SUM(views) AS \"Views\", AVG(CASE WHEN n IN ((total + 1) / 2, (total + 2) / 2) THEN views END) AS \"Normal clip\", MAX(views) AS \"Best clip\"\nFROM ranked GROUP BY creator ORDER BY \"Normal clip\" DESC",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clips"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Views"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Normal clip"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Best clip"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Whose videos the clips are from, all time. A normal clip is the median.",
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Planned",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT title AS \"Clip\", channel AS \"Channel\", CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", style AS \"Style\", CAST(strftime('%s', posted) AS INTEGER) * 1000 AS \"Goes out\"\nFROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') ORDER BY posted",
+          "rawQueryText": "SELECT title AS \"Clip\", channel AS \"Channel\", CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", style AS \"Style\", CAST(strftime('%s', posted) AS INTEGER) * 1000 AS \"Goes out\"\nFROM clip_list WHERE channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) AND style IN (${style:sqlstring}) AND campaign IN (${campaign:sqlstring}) AND posted > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') ORDER BY posted",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Channel"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Platform"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Style"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Goes out"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Clips that are uploaded with a time. The daily runs may post more.",
+      "id": 18,
+      "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Is the data complete?",
+      "collapsed": false,
+      "panels": [],
+      "id": 19,
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Sources",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CASE WHEN error IS NULL THEN 'ok' ELSE 'failed' END AS \"Status\", source AS \"Source\",\n  CAST(strftime('%s', worked) AS INTEGER) * 1000 AS \"Last worked\", error AS \"Error\"\nFROM sources WHERE source LIKE 'clip%' ORDER BY error IS NULL, source",
+          "rawQueryText": "SELECT CASE WHEN error IS NULL THEN 'ok' ELSE 'failed' END AS \"Status\", source AS \"Source\",\n  CAST(strftime('%s', worked) AS INTEGER) * 1000 AS \"Last worked\", error AS \"Error\"\nFROM sources WHERE source LIKE 'clip%' ORDER BY error IS NULL, source",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "✓ ok",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "failed": {
+                        "text": "✗ failed",
+                        "color": "#dc3c3d",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last worked"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Asked every six hours. A source that hasn't worked for two days also raises an alert in Uptime Kuma.",
+      "id": 20,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "type": "table",
+      "title": "How old the numbers are",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "site-stats"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "site-stats"
+          },
+          "refId": "A",
+          "queryText": "SELECT CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", CAST(strftime('%s', MAX(counted)) AS INTEGER) * 1000 AS \"Newest count\",\n  COUNT(CASE WHEN views IS NULL THEN 1 END) AS \"Clips never counted\"\nFROM clip_list WHERE posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) GROUP BY platform ORDER BY platform = 'youtube' DESC, platform",
+          "rawQueryText": "SELECT CASE platform WHEN 'youtube' THEN 'YouTube' WHEN 'tiktok' THEN 'TikTok' WHEN 'instagram' THEN 'Instagram' ELSE platform END AS \"Platform\", CAST(strftime('%s', MAX(counted)) AS INTEGER) * 1000 AS \"Newest count\",\n  COUNT(CASE WHEN views IS NULL THEN 1 END) AS \"Clips never counted\"\nFROM clip_list WHERE posted <= strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AND channel IN (${channel:sqlstring}) AND platform IN (${platform:sqlstring}) GROUP BY platform ORDER BY platform = 'youtube' DESC, platform",
+          "queryType": "table",
+          "timeColumns": [
+            "time",
+            "timeEnd"
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Newest count"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "TikTok and Instagram are only counted on the computer that posts, and arrive once a day in the evening. An old number here means that it was off.",
+      "id": 21,
+      "gridPos": {
+        "x": 12,
+        "y": 62,
+        "w": 12,
+        "h": 6
+      }
+    }
+  ]
+}

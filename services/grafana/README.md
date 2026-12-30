@@ -41,14 +41,17 @@ The JSON files in `dashboards/`; a folder there is a folder in Grafana.
   age, and whether each one is on track.
 - **Websites → One website**: pick one at the top. Google, visitors,
   crawlers, Bing and offers.
+- **Clips → Clips**: short video clips by channel, platform, style and paid
+  campaign. Choose them at the top; a click on a style shows only its clips.
 
-The two for websites read the SQLite file of the `site-stats` stack
+These three read the SQLite file of the `site-stats` stack
 (`services/site-stats`), mounted read-only, through the community plugin
 `frser-sqlite-datasource`. To change one, edit it in Grafana, copy its JSON
 (Export) over the file here and open a pull request.
 
 "All websites" gives each website its own color, in the order of their
-launch, for up to eight. More need another slot in each chart.
+launch, for up to eight. More need another slot in each chart. "Clips" does
+the same for channels and styles, in the order of their first clip.
 
 ## How data gets in
 
@@ -143,8 +146,9 @@ are the bulk of it. Restoring: `services/backup/README.md`.
 
 ## Troubleshooting
 
-- **The website dashboards say the plugin is missing:** Grafana couldn't
-  download it (`docker logs grafana`, "plugin"). Restarting it tries again.
+- **The dashboards for websites and clips say the plugin is missing:**
+  Grafana couldn't download it (`docker logs grafana`, "plugin"). Restarting
+  it tries again.
 - **Node Exporter Full is empty, `up{job="node"}` is 0:** the ufw rule is
   missing (`sudo ufw status | grep 9100`), or node-exporter isn't running
   (`docker logs node-exporter`).
