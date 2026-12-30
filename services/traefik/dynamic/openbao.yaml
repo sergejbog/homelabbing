@@ -1,0 +1,18 @@
+# OpenBao at https://openbao.pi.sniperoo.app.
+# Deployed with the traefik stack. No tls section: the https entrypoint's
+# wildcard applies (see traefik.yaml).
+#
+# Machine logins need no closed path here, unlike infisical.yaml: OpenBao
+# itself takes them only from the infisical_api network (services/openbao).
+http:
+  routers:
+    openbao:
+      rule: Host(`openbao.pi.sniperoo.app`)
+      entryPoints:
+        - https
+      service: openbao
+  services:
+    openbao:
+      loadBalancer:
+        servers:
+          - url: http://openbao:8200

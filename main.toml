@@ -109,7 +109,7 @@ file_paths = ["docker-compose.yml"]
 
 [[stack]]
 name = "koreader-updates"
-description = "KOReader plugins and patches for the Kindle at https://kindle.pi.sniperoo.app. Cache in /var/cache/koreader-updates. Optional GitHub token from Infisical /koreader-updates."
+description = "KOReader plugins and patches for the Kindle at https://kindle.pi.sniperoo.app. Cache in /var/cache/koreader-updates. Optional GitHub token from OpenBao homelab/koreader-updates."
 [stack.config]
 server = "pi"
 links = ["https://kindle.pi.sniperoo.app"]
@@ -165,6 +165,19 @@ links = ["https://pihole.pi.sniperoo.app"]
 repo = "sergejbog/homelabbing"
 webhook_enabled = false
 run_directory = "services/pihole"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
+name = "openbao"
+description = "OpenBao (secrets manager) at https://openbao.pi.sniperoo.app. Data and the unseal key in /srv/openbao. Takes over from Infisical one stack at a time."
+[stack.config]
+server = "pi"
+links = ["https://openbao.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/openbao"
 file_paths = ["docker-compose.yaml"]
 
 ##
@@ -404,6 +417,13 @@ name = "SparkyFitness"
 enabled = true
 executions = [
   { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-sparkyfitness", no_tty = true }, enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "OpenBao"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-openbao", no_tty = true }, enabled = true }
 ]
 
 ##

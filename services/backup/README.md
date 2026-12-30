@@ -24,7 +24,9 @@ Three Komodo procedures per server (Europe/Skopje time):
      Its logs, metrics and traces are not backed up;
    - `dump-vikunja`: the same for Vikunja's database, to `vikunja.db`;
    - `dump-sparkyfitness`: `pg_dump` again, with a `backup` role that also
-     sees through row-level security (`pg-reader ... --bypass-rls`).
+     sees through row-level security (`pg-reader ... --bypass-rls`);
+   - `dump-openbao`: OpenBao's own snapshot, to `openbao.snap`. Its login
+     can take a snapshot and read no secret.
 
    **One stack job per stage:** Komodo marks the stack busy for a
    `RunStackService` and refuses a second one while it runs, so jobs of
@@ -132,6 +134,8 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
 
 - Infisical: `pg_restore` `dumps/infisical/db.dump` into an empty
   database. It also needs `/srv/infisical/secrets` (the `encryption_key`).
+- OpenBao: see [its README](../openbao/README.md#restoring). It also needs
+  `/srv/openbao/secrets/unseal.key` (in the snapshot, and in Vaultwarden).
 - BookOrbit: `pg_restore` `dumps/bookorbit/db.dump` into an empty
   database, with `/srv/bookorbit/data` from the snapshot. The books are
   not backed up (replaceable, and too big): they come from their own

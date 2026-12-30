@@ -1,6 +1,6 @@
 # Homelab
 
-Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 19 Docker Compose stacks with 36 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
+Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 20 Docker Compose stacks with 37 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
 
 The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security), and Pi-hole's DNS port, which is open to my home network.
 
@@ -10,6 +10,7 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 |---|---|
 | [`traefik`](services/traefik) | Reverse proxy, with one wildcard certificate for all services |
 | [`infisical`](services/infisical) | Stores the secrets of the other stacks |
+| [`openbao`](services/openbao) | Takes that over, one stack at a time, because it needs far less memory |
 | [`vaultwarden`](services/vaultwarden) | Password manager |
 | [`pihole`](services/pihole) | Blocks ads and trackers for every device at home |
 | [`home-assistant`](services/home-assistant) | Smart home |
@@ -28,7 +29,7 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |
 | [`sparkyfitness-mcp`](services/sparkyfitness-mcp) | The same for SparkyFitness |
 
-A 20th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
+A 21st stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
 
 ## How it fits together
 
@@ -39,7 +40,7 @@ flowchart LR
     traefik --> services["Services"]
     gateways --> services
     git["This repo"] --> komodo["Komodo"]
-    infisical["Infisical"] -->|secrets| komodo
+    infisical["Infisical and OpenBao"] -->|secrets| komodo
     komodo -->|deploys| services
     services -->|logs| grafana["Grafana stack"]
     services -->|nightly backup| b2["Backblaze B2"]
@@ -77,11 +78,13 @@ flowchart LR
 
 This repo is public, so no secret belongs in it. Most are in [Infisical](https://infisical.com/), in a folder named after the stack, and are fetched right before a deploy. A few that are needed before Infisical runs, such as its own keys, are root-only files on the Pi.
 
+I'm moving them to [OpenBao](services/openbao), one stack at a time. So far that is `koreader-updates`. For the deploys nothing else changes: the same script knows which stack reads from where.
+
 [`fetch-secrets-pre-deploy.sh`](scripts/fetch-secrets-pre-deploy.sh) fetches them in one of two ways:
 
 | | As files (preferred) | As a `.env` |
 |---|---|---|
-| Used by | `n8n`, `sparkyfitness`, `site-stats` | the other stacks with secrets in Infisical |
+| Used by | `n8n`, `sparkyfitness`, `site-stats` | the other stacks with secrets |
 | Command | `fetch-secrets-pre-deploy.sh <stack> --files KEY...` | `fetch-secrets-pre-deploy.sh <stack>` |
 | Where they go | `/etc/komodo/secrets/<stack>/KEY`, mounted with `secrets:` | `.env` next to the compose file, deleted after the deploy |
 | Visible in `docker inspect` | no | yes |
@@ -91,7 +94,7 @@ Things to know:
 - **Files need an image that can read them** (`*_FILE` variables).
 - **After changing a value that is read from a file,** deploy and then restart the stack. Compose doesn't notice that only the content changed.
 - **When moving a stack to files,** run the resource sync before the deploy. Otherwise Docker mounts empty folders in their place.
-- **Every stack with secrets in Infisical needs these two lines in `main.toml`.** Komodo logs the output of `docker compose config` on every deploy, and without them the log contains the values:
+- **Every stack with secrets needs these two lines in `main.toml`.** Komodo logs the output of `docker compose config` on every deploy, and without them the log contains the values:
 
   ```toml
   compose_cmd_wrapper = "[[COMPOSE_COMMAND]] --no-interpolate --no-env-resolution"

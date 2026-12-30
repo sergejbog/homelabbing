@@ -1,0 +1,71 @@
+# OpenBao (secrets manager) at https://openbao.pi.sniperoo.app, tailnet only.
+# Komodo stack "openbao" (main.toml) deploys this folder. It replaces
+# Infisical one stack at a time; README.md has the reasons, the first deploy
+# and how to move a stack.
+#
+# - One container, no Postgres or Redis: data in /srv/openbao/data.
+# - It unseals itself at start with /srv/openbao/secrets/unseal.key. Without
+#   that file the data and every backup are unreadable: a copy is in
+#   Vaultwarden.
+# - No internet: both networks are internal.
+name: openbao
+
+services:
+  openbao:
+    image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    # Komodo Periphery and the backup job reach it by this name.
+    container_name: openbao
+    restart: unless-stopped
+    user: "65501:65501"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    # Not the image's own entrypoint: it starts as root to fix file owners.
+    entrypoint: ["bao"]
+    command: ["server", "-config=/etc/openbao/openbao.hcl"]
+    environment:
+      # For `docker exec openbao bao ...`.
+      BAO_ADDR: http://127.0.0.1:8200
+    secrets:
+      - unseal_key
+    volumes:
+      - ./config:/etc/openbao:ro
+      - /srv/openbao/data:/openbao/data
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+      # Shared with Komodo Periphery, which logs in here to fetch secrets,
+      # and with the backup job. The name is from Infisical, which made it.
+      - infisical_api
+    healthcheck:
+      # 200 only when it is set up and unsealed.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8200/v1/sys/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+secrets:
+  # 32 random bytes, root:65501 0440. Made by setup/openbao-host.sh prep.
+  unseal_key:
+    file: /srv/openbao/secrets/unseal.key
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true
+  infisical_api:
+    name: infisical_api
+    external: true
