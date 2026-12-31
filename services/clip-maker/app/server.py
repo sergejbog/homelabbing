@@ -2,8 +2,8 @@
 
 The tailnet lets the PC reach the Pi, not the other way round. So the program on
 the PC talks to /push every 10 seconds: it brings its status and the list of its
-clips, and takes back the switch and the posts I asked for. The PC does all the
-work and holds every key; this service can't post anything itself.
+clips, and takes back the switch, the posts I asked for and the Claude sessions I stopped.
+The PC does all the work and holds every key; this service can't post anything itself.
 Standard library only. README.md explains the parts.
 """
 
@@ -30,6 +30,7 @@ MAX_JOBS = 200
 CHUNK = 64 * 1024
 
 MODES = ("off", "hours", "nonstop")
+FROM_GLANCE = ("/switch", "/stop")  # What Glance's widget may press.
 PLATFORMS = ("tiktok", "instagram", "youtube")
 NOWHERE = ["none"]  # "Don't post": the PC leaves out a clip that it would post by itself.
 CLOCK = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
@@ -38,6 +39,7 @@ FILE = re.compile(r"([a-z0-9][a-z0-9-]{0,99})\.(mp4|jpg)")
 KINDS = {"mp4": "video/mp4", "jpg": "image/jpeg"}
 LONGEST_TIMER = 7 * 86400
 FARTHEST = 60 * 86400
+STOP_FOR = 15 * 60  # Seconds a stop waits for the PC. Later it could hit a session that I started again.
 
 
 class Refused(Exception):
@@ -79,7 +81,7 @@ class Store:
         self.switch = kept.get("switch")
         self.jobs = kept.get("jobs", [])
         self.details, self.version = kept.get("details", {}), kept.get("version", "")
-        self.status, self.seen = {}, None
+        self.status, self.seen, self.stops = {}, None, {}
 
     def save(self):
         new = self.path.with_suffix(".tmp")
@@ -89,6 +91,11 @@ class Store:
 
     def clips(self):
         return {clip["id"]: clip for clip in self.details.get("clips", [])}
+
+    def helpers(self):
+        """The Claude sessions that work on this now, by their id."""
+        listed = self.status.get("helpers")
+        return {one["id"]: one for one in listed if isinstance(one, dict) and isinstance(one.get("id"), str)} if isinstance(listed, list) else {}
 
     def missing(self):
         """Files of the listed clips that the PC still has to bring."""
@@ -114,13 +121,14 @@ class Store:
             if not self.switch or switch["changed"] > self.switch["changed"]:
                 self.switch = switch
             self.status, self.seen = message.get("status", {}), now
+            self.stops = {one: asked for one, asked in self.stops.items() if one in self.helpers() and now - asked < STOP_FOR}
             self.jobs = [job for job in self.jobs if job["id"] not in done]
             if details is not None:
                 self.details, self.version = details, version
                 self.tidy()
             if before != (self.switch, len(self.jobs), self.version):
                 self.save()
-            return {"switch": self.switch, "version": self.version, "need": self.missing(), "jobs": self.jobs}
+            return {"switch": self.switch, "version": self.version, "need": self.missing(), "jobs": self.jobs, "stop": list(self.stops)}
 
     def tidy(self):
         known = self.clips()
@@ -163,6 +171,15 @@ class Store:
             self.save()
         return self.state()
 
+    def stop(self, wanted):
+        """Note a Claude session that shall end. The PC takes the note and stops it."""
+        one = wanted.get("id") if isinstance(wanted, dict) else None
+        with self.lock:
+            if not isinstance(one, str) or one not in self.helpers():
+                raise Refused("this session does not run any more")
+            self.stops[one] = self.clock()
+        return self.state()
+
     def publish(self, wanted):
         """Note which clips go where. The PC takes the notes and posts."""
         posts = wanted.get("posts") if isinstance(wanted, dict) else None
@@ -199,7 +216,7 @@ class Store:
         """For Glance: what the program does now, and the switch."""
         with self.lock:
             age = None if self.seen is None else round(self.clock() - self.seen)
-            return {"switch": self.switch, "status": self.status, "age_s": age, "waiting": len(self.jobs)}
+            return {"switch": self.switch, "status": self.status, "age_s": age, "waiting": len(self.jobs), "stopping": list(self.stops)}
 
     def all(self):
         """For the page."""
@@ -298,8 +315,8 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_OPTIONS(self):
-        """The browser asks this before Glance's widget may set the switch."""
-        self.answer(200 if self.path == "/switch" else 404, shared=self.path == "/switch")
+        """The browser asks this before Glance's widget may press something."""
+        self.answer(200 if self.path in FROM_GLANCE else 404, shared=self.path in FROM_GLANCE)
 
     def length(self, most):
         size = self.headers.get("Content-Length", "")
@@ -326,14 +343,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Traefik lets only the PC's tailnet address through to /push. The other
-        # two take presses from my own pages only: another website can't fake
+        # ones take presses from my own pages only: another website can't fake
         # the Origin that the browser sends.
         size = self.length(MAX_BODY)
         if size is None:
             return
         body = self.rfile.read(size)
-        may = {"/push": None, "/switch": (OWN, GLANCE), "/publish": (OWN,)}
-        shared = self.path == "/switch"
+        may = {"/push": None, "/publish": (OWN,)} | dict.fromkeys(FROM_GLANCE, (OWN, GLANCE))
+        shared = self.path in FROM_GLANCE
         if self.path not in may:
             self.answer(404, "not found")
             return
@@ -343,7 +360,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             wanted = json.loads(body)
-            reply = {"/push": self.store.push, "/switch": self.store.press, "/publish": self.store.publish}[self.path](wanted)
+            press = {"/push": self.store.push, "/switch": self.store.press, "/stop": self.store.stop, "/publish": self.store.publish}
+            reply = press[self.path](wanted)
         except Refused as error:
             self.answer(400, str(error), shared=shared)
             return

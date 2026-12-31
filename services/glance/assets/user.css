@@ -601,6 +601,29 @@ clip-maker {
   opacity: 0.6;
 }
 
+.cm-helper {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-widget-content-border);
+}
+
+.cm-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.cm-steps b {
+  color: var(--color-text-highlight);
+}
+
+.cm-helper code {
+  color: var(--color-text-highlight);
+  font-family: var(--font-mono, monospace);
+  user-select: all;
+}
+
 .cm-field {
   display: grid;
   flex: 1 1 9rem;

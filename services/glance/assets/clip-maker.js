@@ -1,5 +1,5 @@
 // <clip-maker>: the switch and the status of the program on my PC that makes
-// short clips. Configured in config/widgets/clip-maker.yml, styled in user.css,
+// short clips, and the Claude sessions that work on it. Configured in config/widgets/clip-maker.yml, styled in user.css,
 // loaded by `document.head` in glance.yml (bump ?v= there after a change:
 // Glance lets browsers cache assets).
 //
@@ -10,7 +10,9 @@
 
   const READ_MS = 10_000;
   const GONE_S = 90;
+  const SURE_MS = 6_000; // How long "Really stop?" waits for the second press.
   const NORMAL = ["03:00", "12:00"];
+  const DOES = { working: "is working", asks: "waits for your answer", idle: "has nothing to do" };
 
   const element = (tag, className, ...children) => {
     const node = document.createElement(tag);
@@ -35,6 +37,7 @@
     `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
   const when = (seconds) =>
     new Date(seconds * 1000).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+  const clock = (seconds) => new Date(seconds * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
   const same = (a, b) => a?.[0] === b?.[0] && a?.[1] === b?.[1];
 
   class ClipMaker extends HTMLElement {
@@ -91,7 +94,53 @@
       Object.assign(link, { href: this.url, target: "_blank", rel: "noreferrer" });
       this.trouble = element("p", "cm-trouble color-negative");
       this.trouble.setAttribute("role", "status");
-      this.replaceChildren(this.now, this.counts, row, this.forms, this.plan, this.trouble, link);
+      this.helpers = element("div", "cm-helpers");
+      this.replaceChildren(this.now, this.counts, row, this.forms, this.plan, this.trouble, link, this.helpers);
+    }
+
+    // One Claude session: what it does, its last steps, and how to stop it.
+    helper(one, stopping) {
+      const steps = element("ul", "cm-steps", ...(one.steps ?? []).map((step) => element("li", "", element("b", "", clock(step.at)), ` ${step.text}`)));
+      const pulls = one.pulls ? ` · ${one.pulls} pull request${one.pulls === 1 ? "" : "s"}` : "";
+      const stop = button(stopping ? "Stopping…" : this.sure === one.id ? "Really stop?" : "Stop Claude", () => {
+        if (this.sure === one.id) {
+          this.end(one);
+          return;
+        }
+        this.ask(one.id);
+      });
+      stop.disabled = stopping;
+      return element(
+        "section",
+        "cm-helper",
+        element("p", "cm-now", `Claude ${DOES[one.state] ?? "runs"}`),
+        element("p", "cm-counts", `${one.name} · since ${when(one.since)}${pulls}`),
+        ...(one.text ? [element("p", "cm-plan", one.text)] : []),
+        ...(one.steps?.length ? [steps] : []),
+        element("div", "cm-row", stop),
+        element("p", "cm-plan", "The clips go on without Claude: their switch is above. On the PC: ", element("code", "", `claude stop ${one.id}`), ", and to go on: ", element("code", "", `claude attach ${one.id}`)),
+      );
+    }
+
+    // The first press only asks. Without a second one the button goes back.
+    ask(id) {
+      clearTimeout(this.doubt);
+      this.sure = id;
+      if (id) this.doubt = setTimeout(() => this.ask(null), SURE_MS);
+      this.sessions();
+    }
+
+    async end(one) {
+      this.ask(null);
+      await this.press({ id: one.id }, "/stop");
+    }
+
+    // Drawn again only when something changed, so that a press doesn't miss its button.
+    sessions() {
+      const drawn = JSON.stringify([this.listed, this.stopping, this.sure]);
+      if (drawn === this.drawn) return;
+      this.drawn = drawn;
+      this.helpers.replaceChildren(...this.listed.map((one) => this.helper(one, this.stopping.includes(one.id))));
     }
 
     toggle(open = this.forms.hidden) {
@@ -124,11 +173,11 @@
       }
     }
 
-    async press(wanted) {
+    async press(wanted, where = "/switch") {
       this.trouble.textContent = "";
       for (const node of Object.values(this.buttons)) node.disabled = true;
       try {
-        const reply = await fetch(`${this.url}/switch`, {
+        const reply = await fetch(`${this.url}${where}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(wanted),
@@ -144,7 +193,7 @@
       }
     }
 
-    show({ switch: chosen, status = {}, age_s: age }) {
+    show({ switch: chosen, status = {}, age_s: age, stopping = [] }) {
       this.switch = chosen;
       this.normal = status.normal ?? this.normal;
       this.buttons.hours.textContent = this.normal.join("–");
@@ -153,6 +202,9 @@
         ? "The program on the PC isn't answering. It takes the switch over when it is back."
         : `${status.text ?? ""}${status.state === "paused" && status.until ? ` Goes on ${when(status.until)}.` : ""}`;
       this.classList.toggle("cm-gone", gone);
+      this.listed = gone ? [] : (status.helpers ?? []);
+      this.stopping = stopping;
+      this.sessions();
       const used = (name) => (status.limits?.[name] ? `${Math.round(status.limits[name].used * 100)}%` : "–");
       this.counts.textContent = `${status.today ?? 0} clips today, ${status.total ?? 0} in all · Claude: ${used("five_hour")} of 5 hours, ${used("seven_day")} of the week`;
 

@@ -91,6 +91,20 @@ class StoreTest(Case):
         with self.assertRaises(server.Refused):  # Stopping is no platform beside others.
             self.store.publish({**wish, "platforms": ["none", "tiktok"]})
 
+    def test_a_claude_session_is_stopped_by_the_pc(self):
+        runs = {"status": {"helpers": [{"id": "a1", "name": "Builds"}, "x", {}]}}
+        self.assertEqual(self.bring(**runs)["stop"], [])
+        self.assertEqual(self.store.stop({"id": "a1"})["stopping"], ["a1"])
+        self.assertEqual(self.bring(**runs)["stop"], ["a1"])  # Until the PC says it is gone.
+        self.assertEqual(self.bring(status={})["stop"], [])
+        self.assertEqual(self.bring(**runs)["stop"], [])  # Started again: the old press is over.
+        self.store.stop({"id": "a1"})
+        self.now += server.STOP_FOR
+        self.assertEqual(self.bring(**runs)["stop"], [])
+        for wrong in ({"id": "b2"}, {"id": None}, {"id": ["a1"]}, {}, "a1"):
+            with self.subTest(wrong), self.assertRaises(server.Refused):
+                self.store.stop(wrong)
+
     def test_wrong_presses(self):
         self.bring()
         good = {"clip": CLIP, "at": None, "text": None}
@@ -148,8 +162,13 @@ class WebTest(Case):
         wish = {"posts": [{"clip": CLIP, "at": None, "text": None}], "platforms": ["tiktok"]}
         self.assertEqual(self.ask("POST", "/publish", wish, Origin=server.GLANCE)[0], 403)
         self.assertEqual(self.ask("POST", "/publish", wish, Origin=server.OWN)[0], 200)
-        status, _, headers = self.ask("OPTIONS", "/switch")
-        self.assertEqual((status, headers["Access-Control-Allow-Origin"]), (200, server.GLANCE))
+        self.bring(status={"helpers": [{"id": "a1"}]})
+        for origin, status in (("https://evil.test", 403), (server.GLANCE, 200)):
+            self.assertEqual(self.ask("POST", "/stop", {"id": "a1"}, Origin=origin)[0], status)
+        self.assertEqual(self.ask("POST", "/stop", {"id": "b2"}, Origin=server.GLANCE)[0], 400)
+        for path in ("/switch", "/stop"):
+            status, _, headers = self.ask("OPTIONS", path)
+            self.assertEqual((status, headers["Access-Control-Allow-Origin"]), (200, server.GLANCE))
         self.assertIsNone(self.ask("GET", "/all")[2]["Access-Control-Allow-Origin"])
 
     def test_pages_and_mistakes(self):

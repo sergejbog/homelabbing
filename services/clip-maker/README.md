@@ -17,7 +17,8 @@ browser: the page or Glance's widget -> Traefik -> clip-maker
 
 - **The PC asks, the Pi never does.** The tailnet policy lets nothing connect
   to the PC. Its program talks to `/push` every 10 seconds: it brings its status
-  and the list of clips, and takes back the switch and the posts I asked for.
+  and the list of clips, and takes back the switch, the posts I asked for and the
+  Claude sessions I stopped.
 - **This service can't post.** The PC holds the keys and does the posting, with
   its own checks. A press waits here until the PC takes it, also over a
   restart. The PC tells what became of it.
@@ -26,7 +27,12 @@ browser: the page or Glance's widget -> Traefik -> clip-maker
 - **The switch:** off, every day in some hours, or nonstop, plus one timer. Until
   the timer is over, only the timer counts. The PC keeps the switch too, and the
   last change wins, wherever it was made.
-- **Who may press:** `/publish` only from this page, `/switch` also from Glance's.
+- **The Claude sessions** that work on the program in the background are in the
+  status too: what each one does and its last steps. "Stop Claude" in Glance puts
+  a note here, and the PC runs `claude stop <id>`. It stops only sessions that it
+  listed itself. The conversation stays: `claude attach <id>` goes on with it. The
+  program goes on making clips, because that is what the switch is for.
+- **Who may press:** `/publish` only from this page, `/switch` and `/stop` also from Glance's.
   The service checks the `Origin` that the browser sends, so another website
   can't do it. There is no login: every device on my tailnet can press. A
   container on the `proxy` network could too, but only for clips on the list.
@@ -38,7 +44,7 @@ browser: the page or Glance's widget -> Traefik -> clip-maker
 | Path | What it gives |
 |---|---|
 | `/` | the page |
-| `/state` | status and switch. Glance may read it |
+| `/state` | status, switch and Claude sessions. Glance may read it |
 | `/all` | everything the page shows |
 | `/files/<clip>.mp4`, `.jpg` | a video and its picture |
 | `/health` | this service, for Uptime Kuma. A PC that is off is no alarm |
