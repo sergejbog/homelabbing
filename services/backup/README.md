@@ -23,12 +23,21 @@ Three Komodo procedures per server (Europe/Skopje time):
    - `dump-grafana`: the same for Grafana's database, to `grafana.db`.
      Its logs, metrics and traces are not backed up;
    - `dump-vikunja`: the same for Vikunja's database, to `vikunja.db`;
-   - `dump-sparkyfitness`: `pg_dump` again, with a `backup` role that also
-     sees through row-level security (`pg-reader ... --bypass-rls`).
+   - `dump-reactive-resume` and `dump-sparkyfitness`: `pg_dump` again.
+     SparkyFitness has a `backup` role that also sees through row-level
+     security (`pg-reader ... --bypass-rls`).
 
-   **One stack job per stage:** Komodo marks the stack busy for a
-   `RunStackService` and refuses a second one while it runs, so jobs of
-   the same stack can't share a stage.
+   The Action `backup-<server>-run-dumps` (a script in `main.toml`) runs the
+   dump jobs one at a time, because every run clones the repo again:
+   - **A dump that fails doesn't stop the others.** At the end the Action
+     fails with the names of the failed ones, and that sends the alert.
+   - **A Postgres whose stack is stopped or down is skipped**, without an
+     alert. Its last good dump stays and is uploaded again, and the dumps
+     continue by themselves once the stack runs. Changes made between that
+     dump and the stop are not in it: to keep those, run the procedure once
+     before stopping the stack. The SQLite dumps read the files, so they
+     also work while the app is stopped.
+   - Any other state (unhealthy, restarting, unknown) is not skipped.
 2. **`backup-<server>`, 04:00: the upload.** `restic-backup` reads `/srv`
    read-only (minus `excludes/<server>.txt`: the live database files,
    caches, and data kept elsewhere) and uploads to `<bucket>/<server>/`.
@@ -37,7 +46,7 @@ Three Komodo procedures per server (Europe/Skopje time):
 3. **`backup-<server>-check`, Sundays at 05:00:** `restic check
    --read-data-subset=10%`.
 
-If a stage fails, its procedure stops and fails, and Komodo raises a
+If anything in a procedure fails, the procedure fails and Komodo raises a
 failure alert. The `ntfy` alerter in `main.toml` sends it to the topic
 `alerts-komodo` on `https://ntfy.pi.sniperoo.app`.
 
@@ -73,7 +82,8 @@ Retention (applied from the PC): 7 daily, 4 weekly, 6 monthly.
 
 ## Changing the backup logic
 
-1. Change files here in a PR.
+1. Change files here in a PR. A new dump job also goes into the list of the
+   `backup-<server>-run-dumps` Action in `main.toml`.
 2. Bump `commit` of the `backup-<server>` stacks in `main.toml` to a commit
    that contains the change. **Merge with "Create a merge commit"**, not
    squash or rebase: those rewrite the sha, and the pin would point at a
@@ -86,8 +96,8 @@ Retention (applied from the PC): 7 daily, 4 weekly, 6 monthly.
 2. `services/backup/<server>.yaml` with its dump jobs (or none), and
    `excludes/<server>.txt`.
 3. In `main.toml`, copy the `backup-pi` stack and its three procedures,
-   with the new name, `SERVER=<server>` and `file_paths`. Keep one stack
-   job per stage.
+   with the new name, `SERVER=<server>` and `file_paths`, and the Action
+   with that server's list of dumps.
 4. On the server, as root: copy `setup/backup-host.sh` there, then run
    `prep` with that server's dump folders and their uids, and
    `pg-reader <dump> <container> <superuser> <gid>` for each Postgres
