@@ -77,6 +77,15 @@ in a new tab.
   token that Glance keeps in localStorage.
 - After changing `laptop-sensors.js`, raise its `?v=` in `glance.yml`.
 
+## Clip maker
+
+The "Clip maker" card: `config/widgets/clip-maker.yml`, `assets/clip-maker.js`,
+styles in `assets/user.css`. It shows what the program on my PC does and has its
+switch: Off, the normal hours, Nonstop, and other hours or one timer behind
+"Timer…". The browser talks to `services/clip-maker` directly; that service names
+Glance as the only other site allowed to use the switch. After changing
+`clip-maker.js`, raise its `?v=` in `glance.yml`.
+
 ## Gotcha: variables in comments
 
 Glance fills in `${...}` on every line of an included file, comments too. An

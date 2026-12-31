@@ -127,6 +127,20 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "clip-maker"
+description = "The short clips my PC makes, with a switch and a publish button, at https://clip-maker.pi.sniperoo.app and in Glance. The PC does the work. No secrets."
+[stack.config]
+server = "pi"
+links = ["https://clip-maker.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/clip-maker"
+file_paths = ["docker-compose.yaml"]
+ignore_services = ["init"]
+
+##
+
+[[stack]]
 name = "laptop-sensors"
 description = "Temperatures, power and health of my laptop at https://laptop.pi.sniperoo.app and in Glance. The laptop sends them. No secrets, nothing on disk."
 [stack.config]
