@@ -109,6 +109,11 @@
 
   <h2>Campaigns</h2>
   <section id="campaigns" class="top" style="margin-top:0"></section>
+  <h3 style="margin:1.5rem 0 .6rem">Open ones nobody joined yet</h3>
+  <section class="card stack">
+    <p class="soft small">Joining means accepting their terms, so that stays with you. Tell Claude afterwards, and their clips are made too.</p>
+    <ul id="found" class="plain"></ul>
+  </section>
 
   <h2>Posts through Buffer</h2>
   <section class="card"><ul id="planned" class="plain"></ul></section>
@@ -192,6 +197,7 @@ function draw() {
   drawClips(details.clips);
   drawPlatforms(details.platforms);
   drawCampaigns(details.campaigns);
+  drawFound(details.found ?? []);
   drawPlanned(details.planned);
   drawBar();
 }
@@ -299,8 +305,18 @@ function drawCampaigns(campaigns) {
     one.views ? make("p", { textContent: `A clip needs about ${one.views.toLocaleString()} views for the first payout.` }) : null,
     one.platforms ? make("p", { textContent: `Platforms: ${one.platforms}` }) : null,
     one.rules.length ? make("details", {}, make("summary", { textContent: "Rules for its clips" }), make("ul", { className: "small" }, ...one.rules.map((rule) => make("li", { textContent: rule })))) : null,
-    make("p", { className: "soft small", textContent: `Read ${when(one.read)}. The clips above are without a campaign: only footage from a campaign's own page is paid.` }))));
+    one.people?.length ? make("p", { className: "small", textContent: `Everybody in it: ${one.people.map((who) => `${who.name} (${who.videos} videos, newest ${day(who.newest)})`).join(", ")}` }) : null,
+    make("p", { className: "soft small", textContent: `Read ${when(one.read)}. Its clips carry its name above. Hand in each link within 30 minutes after the clip is public: your phone reminds you.` }))));
   if (!campaigns.length) $("campaigns").textContent = "None.";
+}
+
+const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+function drawFound(found) {
+  if (!changed("found", found)) return;
+  $("found").replaceChildren(...found.map((one) => make("li", {}, link(one.url, one.name), make("span", { className: "small" },
+    [` · ${one.pay}`, one.left === null ? "" : `$${Math.round(one.left).toLocaleString()} left`, one.views ? `first payout at ${one.views.toLocaleString()} views` : "", one.platforms, one.only_some_countries ? "only some countries" : "", `seen since ${day(one.since)}`].filter(Boolean).join(" · ")))));
+  if (!found.length) $("found").textContent = "None found so far.";
 }
 
 function drawPlanned(planned) {
