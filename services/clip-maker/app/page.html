@@ -307,6 +307,13 @@ function drawPlanned(planned) {
   if (!changed("planned", planned)) return;
   $("planned").replaceChildren(...planned.map((post) => make("li", {}, `${NAMES[post.platform]}: ${post.title} · ${post.at && new Date(post.at) > Date.now() ? `planned for ${when(post.at)}` : "sent"} `, post.url ? link(post.url, "open") : null)));
   if (!planned.length) $("planned").textContent = "None.";
+  // Suggests the first evening after the last planned post.
+  const last = Math.max(0, ...planned.map((post) => new Date(post.at).getTime() || 0));
+  if (last > Date.now() && !chosen.size) {
+    const next = new Date(last);
+    next.setDate(next.getDate() + 1);
+    $("at").value = local(next);
+  }
 }
 
 function posts() {
