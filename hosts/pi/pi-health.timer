@@ -1,0 +1,11 @@
+# Installed by install.sh. See README.md, "Health".
+[Unit]
+Description=Check the backups, the USB disks and the containers every hour
+
+[Timer]
+OnBootSec=15min
+OnCalendar=*:20
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

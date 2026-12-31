@@ -1,0 +1,17 @@
+# Installed by install.sh. See README.md, "Health".
+[Unit]
+Description=Check the backups, the USB disks and the containers
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pi-health
+StateDirectory=pi-health
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=96M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
