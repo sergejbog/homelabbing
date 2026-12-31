@@ -127,6 +127,33 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "clip-maker"
+description = "The short clips my PC makes, with a switch and a publish button, at https://clip-maker.pi.sniperoo.app and in Glance. The PC does the work. No secrets."
+[stack.config]
+server = "pi"
+links = ["https://clip-maker.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/clip-maker"
+file_paths = ["docker-compose.yaml"]
+ignore_services = ["init"]
+
+##
+
+[[stack]]
+name = "laptop-sensors"
+description = "Temperatures, power and health of my laptop at https://laptop.pi.sniperoo.app and in Glance. The laptop sends them. No secrets, nothing on disk."
+[stack.config]
+server = "pi"
+links = ["https://laptop.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/laptop-sensors"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "n8n"
 description = "n8n at https://n8n.pi.sniperoo.app. State in /srv/n8n (restored by pi-n8n.sh restore before the first deploy). Secrets from Infisical /n8n."
 [stack.config]
@@ -334,7 +361,7 @@ description = "Backup jobs for the Pi (services/backup). Never deployed: the bac
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "071a9fdf394d3df57791743e519a2ddc59d82b5a"
+commit = "1a16097b3397fa530c0f76e688c782de6fa197c8"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
@@ -344,9 +371,72 @@ SERVER=pi
 
 ##
 
+[[action]]
+name = "backup-pi-run-dumps"
+description = "Runs the dump jobs of backup-pi one by one, from the procedure backup-pi-dumps. A failed dump doesn't stop the others, and a database whose stack is stopped is skipped until it runs again."
+[action.config]
+webhook_enabled = false
+failure_alert = false # the procedure sends the alert
+file_contents = '''
+// Most important first. `needs` is the stack that has to be up for its dump
+// (pg_dump, or OpenBao's snapshot): while that stack is stopped or down, the dump is skipped and the
+// last good one is uploaded again. The SQLite dumps read the files, so they
+// also work while the app is stopped.
+const jobs = [
+  { dump: "vaultwarden" },
+  { dump: "infisical", needs: "infisical" },
+  { dump: "openbao", needs: "openbao" },
+  { dump: "bookorbit", needs: "bookorbit" },
+  { dump: "n8n", needs: "n8n" },
+  { dump: "uptime-kuma" },
+  { dump: "reactive-resume", needs: "reactive-resume" },
+  { dump: "grafana" },
+  { dump: "vikunja" },
+  { dump: "sparkyfitness", needs: "sparkyfitness" },
+];
+
+// "unknown" if Komodo can't say: then the dump runs, and fails if it has to.
+const stateOf = async (name) => {
+  try {
+    const stacks = await komodo.read("ListStacks", { query: { names: [name] } });
+    return stacks.find((stack) => stack.name === name)?.info.state ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+};
+
+const failed = [];
+for (const { dump, needs } of jobs) {
+  const state = needs ? await stateOf(needs) : "";
+  if (state === "stopped" || state === "down") {
+    console.log(`SKIPPED ${dump}: its stack is ${state}`);
+    continue;
+  }
+  const start = Date.now();
+  try {
+    const update = await komodo.execute_and_poll(
+      "RunStackService",
+      { stack: "backup-pi", service: `dump-${dump}`, no_tty: true },
+      { timeout_ms: 20 * 60 * 1000 },
+    );
+    if (!update.success) {
+      const log = update.logs.find((entry) => !entry.success);
+      throw new Error((log?.stderr || log?.stdout || "no output").trim().split("\n").at(-1));
+    }
+    console.log(`OK ${dump}: ${Math.round((Date.now() - start) / 1000)} s`);
+  } catch (error) {
+    failed.push(dump);
+    console.error(`FAILED ${dump}: ${error?.result?.error ?? error?.message ?? error}`);
+  }
+}
+if (failed.length) throw new Error(`No new dump of: ${failed.join(", ")}`);
+'''
+
+##
+
 [[procedure]]
 name = "backup-pi-dumps"
-description = "Nightly: consistent database dumps for backup-pi at 04:00. One stack job per stage: Komodo refuses a second run on a busy stack."
+description = "Nightly: consistent database dumps for backup-pi at 04:00. Komodo's own database and the dump jobs don't wait for each other; either one failing sends an alert."
 [procedure.config]
 schedule_format = "Cron"
 schedule = "0 30 3 * * *"
@@ -356,74 +446,11 @@ failure_alert = true
 webhook_enabled = false
 
 [[procedure.config.stage]]
-name = "Vaultwarden and Komodo"
+name = "Dumps"
 enabled = true
 executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vaultwarden", no_tty = true }, enabled = true },
+  { execution.type = "RunAction", execution.params = { action = "backup-pi-run-dumps" }, enabled = true },
   { execution.type = "BackupCoreDatabase", execution.params = {}, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Infisical"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-infisical", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "BookOrbit"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-bookorbit", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "n8n"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-n8n", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Uptime Kuma"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-uptime-kuma", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Reactive Resume"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-reactive-resume", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Grafana"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-grafana", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Vikunja"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vikunja", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "SparkyFitness"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-sparkyfitness", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "OpenBao"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-openbao", no_tty = true }, enabled = true }
 ]
 
 ##

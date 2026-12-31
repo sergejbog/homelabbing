@@ -29,7 +29,8 @@ x-pg-dump: &pg-dump
       export PGPASSWORD
       # Fail instead of waiting forever behind a lock (e.g. a migration):
       # the stack stays busy for Komodo while this runs.
-      pg_dump -Fc --compress=0 --lock-wait-timeout=60s -f /dumps/db.dump.tmp
+      # PG_DUMP_ARGS (optional) is unquoted on purpose: it may hold several.
+      pg_dump -Fc --compress=0 --lock-wait-timeout=60s $$PG_DUMP_ARGS -f /dumps/db.dump.tmp
       pg_restore --list /dumps/db.dump.tmp > /dev/null
       mv -f /dumps/db.dump.tmp /dumps/db.dump
       ls -l /dumps/db.dump
@@ -86,6 +87,11 @@ services:
       PGUSER: backup
       PGCONNECT_TIMEOUT: "10"
       HOME: /tmp
+      # The data of past runs is almost the whole database: with it the dump
+      # was 2.65 GB and kept the SD card busy for 5 minutes a night, so
+      # other containers turned unhealthy. Without it: 4 MB, 1 second. The
+      # table itself is still created, and no other table refers to it.
+      PG_DUMP_ARGS: --exclude-table-data=public.execution_data
     secrets:
       - source: n8n_db_password
         target: db_password

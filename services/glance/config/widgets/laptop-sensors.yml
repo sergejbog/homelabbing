@@ -1,0 +1,10 @@
+# My laptop's temperatures, memory and health, live. The element is defined in
+# assets/laptop-sensors.js (loaded by document.head in glance.yml) and styled
+# in assets/user.css. A click opens the full page in a pop-up. The browser
+# reads laptop.pi.sniperoo.app itself (services/laptop-sensors).
+- type: custom-api
+  title: Laptop
+  title-url: https://laptop.${DOMAIN_NAME}
+  cache: 1d
+  template: |
+    <laptop-sensors data-url="https://laptop.${DOMAIN_NAME}"></laptop-sensors>

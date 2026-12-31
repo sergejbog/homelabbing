@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop sensors</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);--busy:rgba(11,11,11,.05);
+--cpu:#257de0;--gpu:#f47230;--ssd:#00b894;--net:#f2a600;--vsc:#ee7fac;--jb:#008a17;--mid:#6a4ce2}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--busy:rgba(255,255,255,.06);
+--cpu:#338ced;--gpu:#e76624;--ssd:#00a888;--net:#d28e05;--vsc:#e24d8b;--jb:#0aac23;--mid:#9887ef}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--busy:rgba(255,255,255,.06);
+--cpu:#338ced;--gpu:#e76624;--ssd:#00a888;--net:#d28e05;--vsc:#e24d8b;--jb:#0aac23;--mid:#9887ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+.sub,.note{color:var(--ink2);font-size:13px;margin:2px 0 0}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px;margin:20px 0}
+.tile .l{color:var(--ink2);font-size:13px}.tile .v{font-size:26px;font-weight:600;line-height:1.25}.tile .d{color:var(--ink2);font-size:12px;min-height:18px}
+.filters{display:flex;gap:4px;flex-wrap:wrap;margin:24px 0 12px}
+.filters button{font:inherit;font-size:14px;color:var(--ink2);background:none;border:1px solid transparent;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.filters button:hover{background:var(--busy)}
+.filters button[aria-pressed=true]{color:var(--ink);background:var(--surface);border-color:var(--ring);font-weight:600}
+button:focus-visible,svg:focus-visible,summary:focus-visible{outline:2px solid var(--cpu);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;transition:opacity .15s}
+.grid.loading{opacity:.55}
+.plot{position:relative;margin-top:8px}.plot svg{display:block;width:100%;height:200px;touch-action:pan-y}
+.plot text,.end{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;color:var(--ink2);margin-top:4px}
+.legend b{color:var(--ink);font-weight:600}.key{display:inline-block;width:14px;height:0;border-top:2px solid;border-radius:1px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--surface);border:1px solid var(--ring);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:8px 10px;font-size:12px;white-space:nowrap;z-index:2;display:none}
+.tip .t{color:var(--ink2);margin-bottom:2px}.tip b{font-weight:600}
+.empty{height:200px;display:grid;place-items:center;color:var(--ink2);font-size:13px;text-align:center;padding:0 20px}
+section{margin-top:28px}section>h2{font-size:17px}section>.card{margin-top:10px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--ink2);font-weight:500}th:first-child,td:first-child{text-align:left}
+.rank{display:grid;grid-template-columns:minmax(90px,170px) 1fr;gap:8px 12px;align-items:center;margin-top:12px;font-size:13px}
+.rank span{overflow-wrap:anywhere}.rank .bar{display:flex;align-items:center;gap:8px}.rank i{display:block;height:14px;background:var(--cpu);border-radius:0 4px 4px 0;min-width:2px}
+details{margin-top:28px}summary{cursor:pointer;font-weight:600}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 24px;font-size:13px}
+.checks li{display:grid;grid-template-columns:20px 1fr;gap:0 10px;align-content:start}.checks p{margin:0;color:var(--ink2)}.checks p.do{color:var(--ink)}
+.st{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;margin-top:1px;background:var(--grid);color:var(--ink)}
+.st.good{background:#0aac23;color:#0b0b0b}.st.watch{background:#fbb315;color:#0b0b0b}.st.bad{background:#dc3c3d;color:#fff}
+.checks b{font-weight:600}.checks .w{color:var(--ink2);font-weight:400}
+.log{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.log li{padding:6px 0;border-top:1px solid var(--grid);overflow-wrap:anywhere}.log li:first-child{border-top:0}
+#summary{white-space:pre-line;margin:6px 0 0;max-width:75ch}
+</style>
+</head>
+<body>
+<main>
+<h1>Laptop sensors</h1>
+<p class="sub" id="status" role="status">Loading…</p>
+<div class="tiles" id="tiles"></div>
+<div class="card" id="sumcard" hidden><h2>Latest daily summary</h2><p id="summary"></p></div>
+<section id="healthsec" hidden><h2>Health checks</h2><p class="sub" id="healthtime"></p><div class="card"><ul class="checks" id="health"></ul></div>
+<div class="card" id="warncard" hidden><h2>Recent warnings</h2><ul class="log" id="warns"></ul></div></section>
+<div class="filters" role="group" aria-label="Time range" id="filters"></div>
+<div class="grid" id="charts"></div>
+<p class="note">Shaded times: something other than your editor was working the laptop hard. They are left out of the comparison below.</p>
+<section><h2>Editor comparison</h2><p class="sub" id="verdict"></p><div class="card scroll"><table id="cmp"></table></div></section>
+<section><h2>Busiest program</h2><p class="sub">Minutes each program used more CPU than any other, in the selected range.</p><div class="card"><div class="rank" id="rank"></div></div></section>
+<details><summary>All readings as a table</summary><div class="card scroll"><table id="raw"></table></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const th=new URLSearchParams(location.search).get('theme'); if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;
+const el=(tag,props,...kids)=>{const e=document.createElement(tag);Object.assign(e,props||{});e.append(...kids);return e};
+const sv=(tag,a,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const max2=(a,b)=>a==null?b:b==null?a:Math.max(a,b), div=(a,b)=>a==null?null:a/b;
+const S=(name,get,color,peak)=>({name,get:typeof get==='string'?r=>r[get]:get,color,peak:peak||null});
+const CHARTS=[
+ {title:'Temperature',unit:'°C',s:[S('CPU','cpu_c_avg','cpu','cpu_c_max'),S('GPU','gpu_c','gpu'),S('Hottest SSD',r=>max2(r.ssd0_c,r.ssd1_c),'ssd')]},
+ {title:'Power draw',unit:'W',zero:1,s:[S('CPU','cpu_power_w','cpu','cpu_power_max_w'),S('GPU','gpu_power_w','gpu')]},
+ {title:'Load',unit:'%',zero:1,s:[S('CPU','cpu_load_pct','cpu'),S('GPU','gpu_load_pct','gpu')]},
+ {title:'Clock speed',unit:'GHz',zero:1,dp:2,s:[S('CPU',r=>div(r.cpu_mhz,1000),'cpu'),S('GPU',r=>div(r.gpu_mhz,1000),'gpu')]},
+ {title:'Memory in use',unit:'GB',zero:1,s:[S('RAM','ram_used_gb','cpu'),S('GPU memory',r=>div(r.vram_used_mb,1024),'gpu')]},
+ {title:'Fan speed',unit:'RPM',zero:1,dp:0,s:[S('CPU fan','fan_rpm','cpu'),S('GPU fan','fan_gpu_rpm','gpu'),S('Middle fan','fan_mid_rpm','mid')]},
+ {title:'Editor CPU use',unit:'% of one core',zero:1,s:[S('VS Code','vscode_cpu_pct1core','vsc'),S('JetBrains','jetbrains_cpu_pct1core','jb')]},
+ {title:'Editor memory',unit:'GB',zero:1,s:[S('VS Code',r=>div(r.vscode_mb,1024),'vsc'),S('JetBrains',r=>div(r.jetbrains_mb,1024),'jb')]},
+ {title:'Disk and network',unit:'MB/s',zero:1,s:[S('Disk','disk_mb_s','ssd'),S('Network','net_mb_s','net')]}];
+const EXTRA=[{unit:'%',dp:0,s:[S('Battery','battery_pct')]},{unit:'W',s:[S('Battery charging (+) or draining (-)','battery_w')]},{unit:'°C',dp:0,s:[S('SSD 1','ssd0_c'),S('SSD 2','ssd1_c')]},{unit:'GB',s:[S('Memory reserved','commit_gb'),S('Largest GPU memory user',r=>div(r.vram_top_mb,1024))]}];
+const TEXT=new Set(['time','editors','ghelper_mode','top_process','gpu_throttle','vram_top']);
+const RANGES=[['Last hour',1],['Last 24 hours',24],['Last 7 days',168],['All',0]];
+let range=24, rows=[], pts=[], threads=32, views=[], ok=false;
+const fmt=(v,dp=1)=>v==null||isNaN(v)?'–':v.toLocaleString(undefined,{maximumFractionDigits:dp});
+const mean=a=>{let n=0,s=0;for(const v of a)if(v!=null){n++;s+=v}return n?s/n:null};
+const hm=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), dm=d=>d.toLocaleDateString([], {day:'numeric',month:'short'});
+
+function parse(csv){const L=csv.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).filter(Boolean).map(l=>{const c=l.split(','),r={};h.forEach((k,i)=>{const v=c[i];r[k]=TEXT.has(k)?(v||''):(v===undefined||v===''?null:+v)});r.t=+new Date(r.time.replace(' ','T'));return r})}
+// Same rule as rundown.ps1: over 6% CPU load outside the editor, or real GPU work, or the time OpenCode was stuck in a loop, plus a short cool-down.
+function markBusy(R){let until=0;for(const r of R){const other=(r.cpu_load_pct||0)-((r.vscode_cpu_pct1core||0)+(r.jetbrains_cpu_pct1core||0))/threads;const g=r.gpu_load_pct!=null?r.gpu_load_pct>=20:r.gpu_c>=55;const stuck=r.time>='2026-12-31 04:26'&&r.time<'2026-12-31 05:17';if(other>6||g||stuck)until=r.t+210000;r.busy=r.t<until}}
+function bucket(R){if(!R.length)return[];const step=Math.max(60000,Math.ceil((R[R.length-1].t-R[0].t)/300/60000)*60000),m=new Map();for(const r of R){const k=Math.floor(r.t/step)*step;if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
+ return Object.assign([...m].map(([k,g])=>({t:step===60000?g[0].t:k+step/2,g,busy:g.filter(r=>r.busy).length*2>=g.length})),{step})}
+const nice=x=>{const p=10**Math.floor(Math.log10(x)),f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
+
+function draw(){
+ views=[];const box=$('charts');box.textContent='';
+ // All cards go in first: a chart is sized from its card, and the grid only settles once every card is there.
+ const cards=CHARTS.map(c=>{const d=el('div',{className:'card'},el('h2',{},c.title+' ',el('span',{className:'sub',textContent:c.unit})));box.append(d);return d});
+ for(const c of CHARTS){
+  const card=cards[CHARTS.indexOf(c)];
+  const data=c.s.map(s=>pts.map(p=>mean(p.g.map(s.get)))), dp=c.dp??1;
+  if(c.s.length>1){const lg=el('div',{className:'legend'});c.s.forEach((s,i)=>{const v=rows.map(s.get).filter(x=>x!=null);const pk=(s.peak?rows.map(r=>r[s.peak]).filter(x=>x!=null):v);
+    const k=el('span',{className:'key'});k.style.borderColor=`var(--${s.color})`;lg.append(el('span',{},k,s.name+(v.length?' avg ':''),v.length?el('b',{textContent:fmt(mean(v),dp)}):' no data yet',v.length&&pk.length?', peak '+fmt(pk.reduce((a,b)=>Math.max(a,b)),dp):''))});card.append(lg)}
+  const flat=data.flat().filter(v=>v!=null);
+  if(!flat.length){card.append(el('div',{className:'empty',textContent:'No readings for this in the selected range yet.'}));continue}
+  const plot=el('div',{className:'plot'});card.append(plot);const W=Math.max(260,plot.clientWidth),H=200,m={l:42,r:c.s.length>1?74:14,t:8,b:24};
+  let lo=c.zero?0:Math.min(...flat),hi=c.top||Math.max(...flat);if(hi-lo<1e-6)hi=lo+1;const st=nice((hi-lo)/4);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st-1e-9)*st;
+  const t0=pts[0].t,t1=Math.max(pts[pts.length-1].t,t0+60000),X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);
+  const g=sv('svg',{viewBox:`0 0 ${W} ${H}`,tabindex:0,role:'img','aria-label':`${c.title} in ${c.unit}. `+c.s.map((s,i)=>`${s.name} average ${fmt(mean(rows.map(s.get)),dp)}`).join(', ')+'. Use the left and right arrow keys to read values.'});plot.append(g);
+  let from=null;pts.forEach((p,i)=>{if(p.busy&&from==null)from=p.t-pts.step/2;if(from!=null&&(!p.busy||i===pts.length-1)){const a=Math.max(X(from),m.l),b=Math.min(X(p.busy?p.t+pts.step/2:p.t-pts.step/2),W-m.r);if(b>a)g.append(sv('rect',{x:a,y:m.t,width:b-a,height:H-m.t-m.b,fill:'var(--busy)'}));from=null}});
+  for(let v=lo;v<=hi+st/1e6;v+=st){g.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v===lo?'var(--axis)':'var(--grid)'}));g.append(sv('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},v.toLocaleString(undefined,{maximumFractionDigits:2})))}
+  const span=(t1-t0)/60000,stepM=[1,2,5,10,15,30,60,120,180,360,720,1440,2880,4320].find(s=>span/s<=(W-m.l-m.r)/64)||10080,d0=new Date(t0);d0.setHours(0,0,0,0);
+  for(let t=+d0;t<=t1;t+=stepM*60000)if(t>=t0){const d=new Date(t);g.append(sv('text',{x:X(t),y:H-7,'text-anchor':'middle'},stepM>=1440?dm(d):hm(d)))}
+  const ends=[];
+  c.s.forEach((s,i)=>{let path='',last=null;pts.forEach((p,j)=>{const v=data[i][j];if(v==null)return;path+=(last&&p.t-last.t<=pts.step*3.5?'L':'M')+X(p.t).toFixed(1)+' '+Y(v).toFixed(1);last={t:p.t,v}});if(!last)return;
+   g.append(sv('path',{d:path,fill:'none',stroke:`var(--${s.color})`,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+   g.append(sv('circle',{cx:X(last.t),cy:Y(last.v),r:4,fill:`var(--${s.color})`,stroke:'var(--surface)','stroke-width':2}));ends.push({y:Y(last.v),x:X(last.t),n:s.name})});
+  ends.sort((a,b)=>a.y-b.y);if(c.s.length>1&&ends.every((e,i)=>!i||e.y-ends[i-1].y>=13))for(const e of ends)g.append(sv('text',{x:e.x+9,y:e.y+4},e.n));
+  const cross=sv('line',{y1:m.t,y2:H-m.b,stroke:'var(--ink2)','stroke-width':1,visibility:'hidden'});g.append(cross);const tip=el('div',{className:'tip'});plot.append(tip);
+  const view={cross,tip,show(i,own){const x=X(pts[i].t);cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('visibility','visible');tip.style.display=own?'block':'none';if(!own)return;
+    tip.textContent='';const d=new Date(pts[i].t);tip.append(el('div',{className:'t',textContent:dm(d)+' '+hm(d)}));c.s.forEach((s,k)=>{const y=el('span',{className:'key'});y.style.borderColor=`var(--${s.color})`;tip.append(el('div',{},y,el('b',{textContent:fmt(data[k][i],dp)}),' '+s.name))});
+    const f=plot.clientWidth/W,w=tip.offsetWidth,px=x*f;tip.style.left=Math.max(0,px+12+w>plot.clientWidth?px-12-w:px+12)+'px'},hide(){cross.setAttribute('visibility','hidden');tip.style.display='none'}};
+  views.push(view);let cur=pts.length-1;const all=i=>{cur=i;views.forEach(v=>v.show(i,v===view))},none=()=>views.forEach(v=>v.hide());
+  const at=e=>{const r=g.getBoundingClientRect(),t=t0+((e.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*(t1-t0);let b=0;pts.forEach((p,i)=>{if(Math.abs(p.t-t)<Math.abs(pts[b].t-t))b=i});all(b)};g.addEventListener('pointermove',at);g.addEventListener('pointerdown',at);
+  g.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')none()});g.addEventListener('focus',()=>{if(g.matches(':focus-visible'))all(cur)});g.addEventListener('blur',none);
+  g.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();all(Math.min(pts.length-1,Math.max(0,cur+d)))}});
+ }
+}
+function table(t,head,body){t.textContent='';const tr=(cells,tag)=>el('tr',{},...cells.map(c=>el(tag,{textContent:c})));t.append(el('thead',{},tr(head,'th')),el('tbody',{},...body.map(b=>tr(b,'td'))))}
+function compare(){
+ const kind=r=>{const v=r.editors.includes('VS Code'),j=r.editors.replace('VS Code','').replace(/^\++|\++$/g,'')!=='';return v&&j?'Both':v?'VS Code only':j?'JetBrains only':'No editor'};
+ const use=rows.filter(r=>r.idle_s<300&&r.on_ac===1),clean=use.filter(r=>!r.busy),G={};clean.forEach(r=>(G[kind(r)]=G[kind(r)]||[]).push(r));
+ const a=(g,k,dp)=>fmt(mean(g.map(r=>r[k])),dp), sum=(g,x,y)=>mean(g.map(r=>(r[x]||0)+(r[y]||0)));
+ table($('cmp'),['Editors open','Hours','CPU °C','CPU power W','CPU load %','GPU °C','GPU power W','RAM used GB','Editor RAM GB','Editor CPU, % of one core'],['JetBrains only','VS Code only','Both','No editor'].filter(k=>G[k]).map(k=>{const g=G[k];return[k,fmt(g.length/60),a(g,'cpu_c_avg'),a(g,'cpu_power_w'),a(g,'cpu_load_pct'),a(g,'gpu_c'),a(g,'gpu_power_w'),a(g,'ram_used_gb'),fmt(sum(g,'vscode_mb','jetbrains_mb')/1024),fmt(sum(g,'vscode_cpu_pct1core','jetbrains_cpu_pct1core'))]}));
+ const J=G['JetBrains only']||[],V=G['VS Code only']||[],left=use.length-clean.length;let s;
+ if(J.length>=180&&V.length>=180){const d=mean(V.map(r=>r.cpu_c_avg))-mean(J.map(r=>r.cpu_c_avg));s=Math.abs(d)<2?'No real temperature difference between the two so far (under 2 °C).':`The CPU averaged ${fmt(Math.abs(d))} °C ${d<0?'cooler':'warmer'} with VS Code than with JetBrains. Check that CPU load is similar before crediting the editor.`}
+ else s=`Too early to call: it needs 3 hours with each. JetBrains has ${fmt(J.length/60)} h, VS Code has ${fmt(V.length/60)} h.`;
+ $('verdict').textContent=s+` Counts time in use and plugged in; ${left} busy minutes left out.`;
+}
+function rank(){const m={};rows.forEach(r=>{if(r.top_process)m[r.top_process]=(m[r.top_process]||0)+1});const L=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8),box=$('rank');box.textContent='';if(!L.length){box.append(el('span',{textContent:'No readings yet.'}));return}
+ for(const[n,v]of L){const i=el('i');i.style.width=`calc((100% - 48px) * ${v/L[0][1]})`;box.append(el('span',{textContent:n}),el('div',{className:'bar'},i,el('span',{textContent:v})))}}
+function raw(){const u=[['Time',p=>dm(new Date(p.t))+' '+hm(new Date(p.t))],...[...CHARTS,...EXTRA].flatMap(c=>c.s.map(s=>[`${s.name} ${c.unit}`.replace('CPU % of','CPU, % of'),p=>fmt(mean(p.g.map(s.get)),c.dp??1)]))];table($('raw'),u.map(x=>x[0]),pts.slice(-200).reverse().map(p=>u.map(x=>x[1](p))))}
+function render(){draw();compare();rank();if(document.querySelector('details').open)raw()}
+async function get(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r}
+async function load(){const want=range;$('charts').classList.add('loading');try{const t=await(await get('/log.csv'+(range?'?hours='+range:''))).text();if(want!==range)return;rows=parse(t);markBusy(rows);pts=bucket(rows);if(rows.length)render();else{$('charts').textContent='';$('charts').append(el('div',{className:'empty',textContent:'No readings in this range yet.'}))}}catch(e){offline()}$('charts').classList.remove('loading')}
+function offline(){$('status').textContent='The laptop is not answering (asleep, off, or the logger has stopped). Showing the last readings loaded.'}
+const TILES=[['CPU temp',l=>fmt(l.cpu_c,0)+' °C',l=>l.cpu_limit_pct!=null&&l.cpu_limit_pct<100?`Limited to ${fmt(l.cpu_limit_pct,0)}%`:''],['GPU temp',l=>fmt(l.gpu_c,0)+' °C',l=>l.gpu_throttle?`Slowed by ${l.gpu_throttle}`:''],['CPU power',l=>fmt(l.cpu_power_w,0)+' W',l=>fmt(l.cpu_load_pct,0)+'% load'],['GPU power',l=>fmt(l.gpu_power_w,0)+' W',l=>fmt(l.gpu_load_pct,0)+'% load'],['RAM in use',l=>fmt(l.ram_used_gb,0)+' GB',l=>'of '+fmt(l.ram_total_gb,0)+' GB'],['GPU memory',l=>fmt(l.vram_used_mb/1024)+' GB',l=>'of '+fmt(l.vram_total_mb/1024,0)+' GB'+(l.vram_top?', most by '+l.vram_top:'')],['Hottest SSD',l=>fmt(max2(l.ssd0_c,l.ssd1_c),0)+' °C',l=>l.ssd0_c!=null&&l.ssd1_c!=null?`Other drive ${fmt(Math.min(l.ssd0_c,l.ssd1_c),0)} °C`:''],['CPU fan',l=>fmt(l.fan_rpm,0),l=>'RPM, '+(l.ghelper_mode||'')],['Battery',l=>fmt(l.battery_pct,0)+'%',l=>l.on_ac?'Plugged in':'On battery']];
+async function live(){try{const l=await(await get('/live')).json();if(!l.time){$('status').textContent='Starting up; first readings in about 10 seconds.';return}if(l.threads)threads=l.threads;$('tiles').replaceChildren(...TILES.map(([n,v,d])=>el('div',{className:'card tile'},el('div',{className:'l',textContent:n}),el('div',{className:'v',textContent:v(l)}),el('div',{className:'d',textContent:d(l)}))));$('status').textContent=l.age_s>90?`The laptop is asleep or off. These are its last readings, from ${l.time.slice(0,16)}.`:`Updated ${l.time.slice(11)}. Editor open: ${l.editors||'none'}.`}catch(e){offline()}}
+async function summary(){try{const t=(await(await get('/summary')).text()).split(/\n# /)[0].trim();if(t){$('summary').textContent=t;$('sumcard').hidden=false}}catch(e){}}
+const STAT={bad:['✕','Act now'],watch:['!','Watch'],good:['✓','Good'],info:['i','Info']},ORDER=['bad','watch','info','good'];
+async function health(){
+ try{const h=await(await get('/checks')).json();if(h.items){$('healthtime').textContent=`Checked every hour, last at ${h.time.slice(11)}.`;
+  $('health').replaceChildren(...[...h.items].sort((a,b)=>ORDER.indexOf(a.status)-ORDER.indexOf(b.status)).map(i=>{const s=STAT[i.status]||STAT.info,ic=el('span',{className:'st '+i.status,textContent:s[0]});ic.setAttribute('aria-hidden','true');
+   const d=el('div',{},el('b',{textContent:i.name}),el('span',{className:'w',textContent:' · '+s[1]}),el('p',{textContent:i.text}));if(i.advice)d.append(el('p',{className:'do',textContent:i.advice}));return el('li',{},ic,d)}));$('healthsec').hidden=false}}catch(e){}
+ try{const L=(await(await get('/alerts')).text()).split(/\r?\n/).filter(x=>/^\d{4}-/.test(x)).slice(-5).reverse();$('warncard').hidden=!L.length;$('warns').replaceChildren(...L.map(x=>el('li',{textContent:x})))}catch(e){}
+}
+RANGES.forEach(([n,h])=>{const b=el('button',{type:'button',textContent:n});b.setAttribute('aria-pressed',h===range);b.onclick=()=>{range=h;[...$('filters').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load()};$('filters').append(b)});
+document.querySelector('details').addEventListener('toggle',e=>{if(e.target.open&&rows.length)raw()});
+addEventListener('pointerdown',e=>{if(!e.target.closest('.plot svg'))views.forEach(v=>v.hide())});
+// In Glance's pop-up, Escape reaches this page and not the pop-up around it.
+if(parent!==window)addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('laptop-sensors:close','*')});
+let w=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;clearTimeout(rz);rz=setTimeout(()=>rows.length&&draw(),150)}});
+live().then(load);summary();health();setInterval(live,10000);setInterval(()=>{load();summary();health()},60000);
+</script>
+</body>
+</html>

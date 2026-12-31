@@ -63,6 +63,29 @@ its `$include:` line in `home.yml`.
 - **After changing `home-controls.js`,** raise `?v=` in `glance.yml`: browsers
   may keep the old file for 2 hours.
 
+## Laptop
+
+The "Laptop" card below the Pi's: `config/widgets/laptop-sensors.yml`,
+`assets/laptop-sensors.js`, styles in `assets/user.css`. It shows the live
+readings of `services/laptop-sensors`. A click opens that service's page with
+the charts and health checks in a pop-up; when Glance itself is inside a frame,
+in a new tab.
+
+- The browser reads `https://laptop.pi.sniperoo.app` directly. That service
+  names Glance as the only site allowed to do so.
+- The pop-up is a frame from another site, so it can't read the Home Assistant
+  token that Glance keeps in localStorage.
+- After changing `laptop-sensors.js`, raise its `?v=` in `glance.yml`.
+
+## Clip maker
+
+The "Clip maker" card: `config/widgets/clip-maker.yml`, `assets/clip-maker.js`,
+styles in `assets/user.css`. It shows what the program on my PC does and has its
+switch: Off, the normal hours, Nonstop, and other hours or one timer behind
+"Timer…". The browser talks to `services/clip-maker` directly; that service names
+Glance as the only other site allowed to use the switch. After changing
+`clip-maker.js`, raise its `?v=` in `glance.yml`.
+
 ## Gotcha: variables in comments
 
 Glance fills in `${...}` on every line of an included file, comments too. An

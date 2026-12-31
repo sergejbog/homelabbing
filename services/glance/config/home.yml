@@ -30,6 +30,8 @@
                 "/":
                   name: SD card
                   hide: false
+        - $include: ./widgets/clip-maker.yml
+        - $include: ./widgets/laptop-sensors.yml
         - $include: ./widgets/mail-bookmarks.yml
 
     - size: full

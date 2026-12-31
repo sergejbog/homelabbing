@@ -135,8 +135,10 @@ Cloudflare Tunnel for `/webhook/` only), workflow by workflow.
 ## Backups
 
 The `backup-pi` stack's `dump-n8n` job takes a `pg_dump` of the database
-every night as the read-only `backup` role. restic then uploads the dump
-and `/srv/n8n/home`, without the live database folder, the editor cache,
+every night as the read-only `backup` role, without the data of past runs
+(the `execution_data` table: 2.6 GB of a 2.65 GB dump). Workflows,
+credentials and settings are in it. restic then uploads the dump and
+`/srv/n8n/home`, without the live database folder, the editor cache,
 npm's cache and the event log (`services/backup/excludes/pi.txt`).
 
 ## Upgrades

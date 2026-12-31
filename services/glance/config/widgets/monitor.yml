@@ -53,6 +53,14 @@
       url: https://grafana.${DOMAIN_NAME}/d/websites
       check-url: http://site-stats:8080/health
       icon: di:google-search-console
+    - title: Clip maker
+      url: https://clip-maker.${DOMAIN_NAME}
+      check-url: http://clip-maker:8080/health
+      icon: mdi:movie-open-play
+    - title: Laptop sensors
+      url: https://laptop.${DOMAIN_NAME}
+      check-url: http://laptop-sensors:8080/health
+      icon: mdi:laptop
     - title: Reactive Resume
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health
