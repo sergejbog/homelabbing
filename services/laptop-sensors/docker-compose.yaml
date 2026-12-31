@@ -1,0 +1,51 @@
+# laptop-sensors: temperatures, power and health of my laptop, at
+# https://laptop.pi.sniperoo.app and in Glance, tailnet only. Komodo stack
+# "laptop-sensors" (main.toml) deploys this folder.
+#
+# - The laptop sends its readings here (README.md). The tailnet doesn't let
+#   the Pi connect to the laptop, and it stays that way.
+# - One small Python program from the standard library, no image of its own.
+# - No secrets, no internet and nothing on disk: after a restart the laptop
+#   sends the last month again.
+name: laptop-sensors
+
+services:
+  laptop-sensors:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    container_name: laptop-sensors
+    restart: unless-stopped
+    user: "65500:65500"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 32
+    command: ["python", "-B", "/app/server.py"]
+    environment:
+      # The laptop's readings carry local times.
+      TZ: Europe/Skopje
+      # The only site that may show the page in a frame or read the readings.
+      GLANCE_ORIGIN: https://glance.pi.sniperoo.app
+    volumes:
+      - ./app:/app:ro
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true

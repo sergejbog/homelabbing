@@ -1,6 +1,6 @@
 # Homelab
 
-Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 19 Docker Compose stacks with 36 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
+Everything that runs on my home server, a Raspberry Pi 5 with 4 GB of RAM: 20 Docker Compose stacks with 37 containers. The files in this repo are what runs. [Komodo](https://komo.do/) deploys them, and changes go through pull requests.
 
 The services are only reachable over my private [Tailscale](https://tailscale.com/) network. No router port is open. The only exceptions are two small gateways for Claude, described under [Security](#security), and Pi-hole's DNS port, which is open to my home network.
 
@@ -22,13 +22,14 @@ The services are only reachable over my private [Tailscale](https://tailscale.co
 | [`reactive-resume`](services/reactive-resume) | Resume builder |
 | [`glance`](services/glance) | Dashboard, with controls for the smart home |
 | [`grafana`](services/grafana) | Logs, metrics and traces: Grafana, Loki, Mimir, Tempo and an OpenTelemetry collector |
+| [`laptop-sensors`](services/laptop-sensors) | Temperatures and health of my laptop, which sends them itself |
 | [`site-stats`](services/site-stats) | Collects the search and visitor numbers of my websites for Grafana |
 | [`uptime-kuma`](services/uptime-kuma) | Uptime checks, defined as files |
 | [`ntfy`](services/ntfy) | Push notifications for all alerts |
 | [`vikunja-mcp`](services/vikunja-mcp) | Lets Claude reach Vikunja from the web and the phone |
 | [`sparkyfitness-mcp`](services/sparkyfitness-mcp) | The same for SparkyFitness |
 
-A 20th stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
+A 21st stack, [`backup`](services/backup), holds the nightly backup jobs. Most folders have a README with the setup, the reasons behind it and the first deploy.
 
 ## How it fits together
 

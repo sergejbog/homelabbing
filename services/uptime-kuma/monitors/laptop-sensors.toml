@@ -1,0 +1,11 @@
+# laptop-sensors, checked straight over the proxy network (same path as its
+# container healthcheck). It only says that the service runs: a laptop that is
+# asleep or off is no alarm.
+type = "http"
+name = "Laptop sensors"
+url = "http://laptop-sensors:8080/health"
+parent_name = "pi"
+notification_name_list = ["notify-ntfy"]
+interval = 60
+retry_interval = 60
+max_retries = 2

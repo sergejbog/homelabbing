@@ -49,6 +49,10 @@
       url: https://grafana.${DOMAIN_NAME}/d/websites
       check-url: http://site-stats:8080/health
       icon: di:google-search-console
+    - title: Laptop sensors
+      url: https://laptop.${DOMAIN_NAME}
+      check-url: http://laptop-sensors:8080/health
+      icon: mdi:laptop
     - title: Reactive Resume
       url: https://resume.${DOMAIN_NAME}
       check-url: http://reactive-resume:3000/api/health

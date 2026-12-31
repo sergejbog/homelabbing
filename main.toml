@@ -127,6 +127,19 @@ compose_cmd_wrapper_include = ["config"]
 ##
 
 [[stack]]
+name = "laptop-sensors"
+description = "Temperatures, power and health of my laptop at https://laptop.pi.sniperoo.app and in Glance. The laptop sends them. No secrets, nothing on disk."
+[stack.config]
+server = "pi"
+links = ["https://laptop.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/laptop-sensors"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
 name = "n8n"
 description = "n8n at https://n8n.pi.sniperoo.app. State in /srv/n8n (restored by pi-n8n.sh restore before the first deploy). Secrets from Infisical /n8n."
 [stack.config]
