@@ -17,7 +17,8 @@ Three Komodo procedures per server (Europe/Skopje time):
    - `dump-infisical`, then `dump-bookorbit`, then `dump-n8n`: `pg_dump -Fc` to `db.dump`,
      checked with `pg_restore --list`. They log in as `backup`, a role
      that can read every table and change nothing (`pg_read_all_data`),
-     made by `backup-host.sh pg-reader`;
+     made by `backup-host.sh pg-reader`. n8n's dump leaves out the data of
+     past runs (`execution_data`), which is almost all of that database;
    - `dump-uptime-kuma`: a `VACUUM INTO` copy of its SQLite database to
      `kuma.db`, checked with `PRAGMA integrity_check`;
    - `dump-grafana`: the same for Grafana's database, to `grafana.db`.
@@ -150,7 +151,7 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
   owned by `n8n`, with `/srv/n8n/home` from the snapshot. Its
   `.n8n/config` holds the encryption key; it must match
   `N8N_ENCRYPTION_KEY` in Infisical `/n8n` (also in Vaultwarden), or n8n
-  refuses to start.
+  refuses to start. Past runs are listed, but without their data.
 - Vaultwarden: stop it, put `dumps/vaultwarden/db.sqlite3` in place as
   `data/db.sqlite3` with the rest of `data/`, and start it.
 - Uptime Kuma: stop it, put `dumps/uptime-kuma/kuma.db` in place as
