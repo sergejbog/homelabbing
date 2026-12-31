@@ -84,6 +84,13 @@ class StoreTest(Case):
         self.assertEqual([(job["clip"], job["platform"], job["text"]) for job in jobs], [(CLIP, "tiktok", "Hi"), (CLIP, "instagram", "Hi")])
         self.assertEqual([job["platform"] for job in self.bring(done=[jobs[0]["id"]])["jobs"]], ["instagram"])
 
+    def test_a_clip_that_goes_out_by_itself_can_be_stopped(self):
+        self.bring()
+        wish = {"posts": [{"clip": CLIP, "at": None, "text": None}], "platforms": ["none"]}
+        self.assertEqual([(job["clip"], job["platform"]) for job in self.store.publish(wish)["jobs"]], [(CLIP, "none")])
+        with self.assertRaises(server.Refused):  # Stopping is no platform beside others.
+            self.store.publish({**wish, "platforms": ["none", "tiktok"]})
+
     def test_wrong_presses(self):
         self.bring()
         good = {"clip": CLIP, "at": None, "text": None}

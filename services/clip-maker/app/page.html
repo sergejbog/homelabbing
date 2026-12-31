@@ -109,9 +109,11 @@
 
   <h2>Campaigns</h2>
   <section id="campaigns" class="top" style="margin-top:0"></section>
+  <h3 style="margin:1.5rem 0 .6rem">Joined by itself</h3>
+  <section class="card"><ul id="joined" class="plain"></ul></section>
   <h3 style="margin:1.5rem 0 .6rem">Open ones nobody joined yet</h3>
   <section class="card stack">
-    <p class="soft small">Joining means accepting their terms, so that stays with you. Tell Claude afterwards, and their clips are made too.</p>
+    <p class="soft small">The program joins the ones that look worth it by itself, a few a day.</p>
     <ul id="found" class="plain"></ul>
   </section>
 
@@ -157,7 +159,10 @@ const link = (url, text) => (/^https:\/\//.test(url) ? make("a", { href: url, ta
 
 let data = {}, shown = {};
 const chosen = new Set(), wanted = new Set(["tiktok", "instagram"]), cards = new Map();
-const posted = (clip) => Object.values(clip.sent).some((one) => one.state !== "failed") || data.jobs.some((job) => job.clip === clip.id);
+const posted = (clip) => Object.values(clip.sent).some((one) => one.state !== "failed") || data.jobs.some((job) => job.clip === clip.id && job.platform !== "none");
+const money = (value) => `$${value.toFixed(2)}`;
+// What a campaign said to a posted clip.
+const result = (one) => [{ yes: "handed in", failed: "not handed in", late: "handed in too late" }[one.handed], one.review, one.views && `${one.views.toLocaleString()} views`, one.earned && money(one.earned)].filter(Boolean).map((part) => ` · ${part}`).join("");
 
 // Draws a part only when its data changed, so that a video or an open menu is left alone.
 const changed = (name, value) => {
@@ -197,6 +202,7 @@ function draw() {
   drawClips(details.clips);
   drawPlatforms(details.platforms);
   drawCampaigns(details.campaigns);
+  drawJoined(details.joined ?? []);
   drawFound(details.found ?? []);
   drawPlanned(details.planned);
   drawBar();
@@ -266,9 +272,13 @@ function drawClips(clips) {
     card.node.hidden = $("fresh").checked && posted(clip);
     card.node.classList.toggle("chosen", chosen.has(clip.id));
     card.box.checked = chosen.has(clip.id);
-    const waiting = data.jobs.filter((job) => job.clip === clip.id && clip.sent[job.platform]?.state !== "posting");
+    const stopped = data.jobs.some((job) => job.clip === clip.id && job.platform === "none");
+    card.alone.hidden = !clip.alone;
+    card.alone.firstChild.textContent = stopped ? "Is taken off the list" : clip.alone ?? "";
+    card.stop.hidden = stopped;
+    const waiting = data.jobs.filter((job) => job.clip === clip.id && job.platform !== "none" && clip.sent[job.platform]?.state !== "posting");
     card.sent.replaceChildren(
-      ...Object.entries(clip.sent).map(([platform, one]) => make("li", { className: one.state === "failed" ? "bad" : "" }, `${NAMES[platform]}: ${one.text} `, one.url ? link(one.url, "open") : null)),
+      ...Object.entries(clip.sent).map(([platform, one]) => make("li", { className: one.state === "failed" ? "bad" : "" }, `${NAMES[platform]}: ${one.text} `, one.url ? link(one.url, "open") : null, result(one))),
       ...waiting.map((job) => make("li", { className: "soft", textContent: `${NAMES[job.platform]}: waits for the PC` })));
   });
 }
@@ -280,10 +290,24 @@ function newCard(clip) {
   text.setAttribute("aria-label", `Post text of ${clip.title}`);
   const place = make("div", { className: "wait", textContent: "The video is on its way" });
   const sent = make("ul", { className: "plain small" });
+  const stop = make("button", { type: "button", textContent: "Don't post" });
+  stop.setAttribute("aria-label", `Don't post ${clip.title}`);
+  const alone = make("p", { className: "row small", hidden: true }, make("span"), stop);
+  stop.addEventListener("click", async () => {
+    stop.disabled = true;
+    try {
+      data = await talk("/publish", { posts: [{ clip: clip.id, text: null, at: null }], platforms: ["none"] });
+      draw();
+    } catch (error) {
+      alone.firstChild.textContent = `Not stopped: ${error.message}.`;
+    } finally {
+      stop.disabled = false;
+    }
+  });
   const node = make("article", { className: "card clip", id: clip.id },
-    make("label", { className: "choose" }, box, make("span", { textContent: clip.title })), place, sent, text,
+    make("label", { className: "choose" }, box, make("span", { textContent: clip.title })), place, alone, sent, text,
     make("p", { className: "soft small" }, `${clip.campaign || "No campaign"} · ${clip.creator} · ${clip.style} · ${when(clip.made)} · `, link(clip.url, "broadcast")));
-  return { node, box, text, place, sent, first: clip.text };
+  return { node, box, text, place, sent, alone, stop, first: clip.text };
 }
 
 function drawPlatforms(platforms) {
@@ -304,10 +328,28 @@ function drawCampaigns(campaigns) {
     one.pay ? make("p", {}, make("strong", { textContent: one.open ? "Open" : "Closed" }), ` · pays ${one.pay}${one.left === null ? "" : ` · $${Math.round(one.left)} left`}`) : make("p", { className: "soft", textContent: "Its page can't be read now." }),
     one.views ? make("p", { textContent: `A clip needs about ${one.views.toLocaleString()} views for the first payout.` }) : null,
     one.platforms ? make("p", { textContent: `Platforms: ${one.platforms}` }) : null,
+    ...earned(one.results),
     one.rules.length ? make("details", {}, make("summary", { textContent: "Rules for its clips" }), make("ul", { className: "small" }, ...one.rules.map((rule) => make("li", { textContent: rule })))) : null,
     one.people?.length ? make("p", { className: "small", textContent: `Everybody in it: ${one.people.map((who) => `${who.name} (${who.videos} videos, newest ${day(who.newest)})`).join(", ")}` }) : null,
-    make("p", { className: "soft small", textContent: `Read ${when(one.read)}. Its clips carry its name above. Hand in each link within 30 minutes after the clip is public: your phone reminds you.` }))));
+    make("p", { className: "soft small", textContent: `Read ${when(one.read)}. Its clips carry its name above. ${one.by === "autopilot" ? "It was joined by itself." : ""} Links are handed in by themselves where that works. Otherwise your phone reminds you within 30 minutes.` }))));
   if (!campaigns.length) $("campaigns").textContent = "None.";
+}
+
+function earned(one) {
+  if (!one?.clips) return [];
+  const number = (value, label) => make("div", {}, make("strong", { textContent: value }), make("span", { className: "soft small", textContent: label }));
+  return [
+    make("div", { className: "numbers" }, number(one.clips, "clips"), number(one.posts, "posts"), number(one.views.toLocaleString(), "views"), number(money(one.earned), "earned")),
+    make("p", { className: "small", textContent: `Handed in ${one.handed}: ${one.approved} approved, ${one.pending} waiting, ${one.rejected} refused. One post is worth ${money(one.worth)} so far.` }),
+    one.stopped ? make("p", { className: "bad small", textContent: `Stopped: too many clips were refused. ${one.why}` }) : null];
+}
+
+const STATES = { read: "Its rules are read next", ready: "Clips are made for it", held: "Needs you", refused: "Does not fit us", closed: "Closed or out of money" };
+
+function drawJoined(joined) {
+  if (!changed("joined", joined)) return;
+  $("joined").replaceChildren(...joined.map((one) => make("li", {}, link(one.url, one.name), make("span", { className: "small" }, ` · ${one.pay} · `, make("strong", { textContent: STATES[one.state] ?? one.state }), one.why ? `. ${one.why}` : ""))));
+  if (!joined.length) $("joined").textContent = "None so far.";
 }
 
 const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });

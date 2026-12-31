@@ -21,6 +21,8 @@ browser: the page or Glance's widget -> Traefik -> clip-maker
 - **This service can't post.** The PC holds the keys and does the posting, with
   its own checks. A press waits here until the PC takes it, also over a
   restart. The PC tells what became of it.
+- **Some clips go out by themselves,** when the PC says so. They carry "Goes out
+  by itself" and a button "Don't post", which the PC gets like any other press.
 - **The switch:** off, every day in some hours, or nonstop, plus one timer. Until
   the timer is over, only the timer counts. The PC keeps the switch too, and the
   last change wins, wherever it was made.
