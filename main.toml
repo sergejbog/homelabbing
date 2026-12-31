@@ -358,9 +358,71 @@ SERVER=pi
 
 ##
 
+[[action]]
+name = "backup-pi-run-dumps"
+description = "Runs the dump jobs of backup-pi one by one, from the procedure backup-pi-dumps. A failed dump doesn't stop the others, and a database whose stack is stopped is skipped until it runs again."
+[action.config]
+webhook_enabled = false
+failure_alert = false # the procedure sends the alert
+file_contents = '''
+// Most important first. `needs` is the stack whose Postgres has to be up for
+// pg_dump: while that stack is stopped or down, the dump is skipped and the
+// last good one is uploaded again. The SQLite dumps read the files, so they
+// also work while the app is stopped.
+const jobs = [
+  { dump: "vaultwarden" },
+  { dump: "infisical", needs: "infisical" },
+  { dump: "bookorbit", needs: "bookorbit" },
+  { dump: "n8n", needs: "n8n" },
+  { dump: "uptime-kuma" },
+  { dump: "reactive-resume", needs: "reactive-resume" },
+  { dump: "grafana" },
+  { dump: "vikunja" },
+  { dump: "sparkyfitness", needs: "sparkyfitness" },
+];
+
+// "unknown" if Komodo can't say: then the dump runs, and fails if it has to.
+const stateOf = async (name) => {
+  try {
+    const stacks = await komodo.read("ListStacks", { query: { names: [name] } });
+    return stacks.find((stack) => stack.name === name)?.info.state ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+};
+
+const failed = [];
+for (const { dump, needs } of jobs) {
+  const state = needs ? await stateOf(needs) : "";
+  if (state === "stopped" || state === "down") {
+    console.log(`SKIPPED ${dump}: its stack is ${state}`);
+    continue;
+  }
+  const start = Date.now();
+  try {
+    const update = await komodo.execute_and_poll(
+      "RunStackService",
+      { stack: "backup-pi", service: `dump-${dump}`, no_tty: true },
+      { timeout_ms: 20 * 60 * 1000 },
+    );
+    if (!update.success) {
+      const log = update.logs.find((entry) => !entry.success);
+      throw new Error((log?.stderr || log?.stdout || "no output").trim().split("\n").at(-1));
+    }
+    console.log(`OK ${dump}: ${Math.round((Date.now() - start) / 1000)} s`);
+  } catch (error) {
+    failed.push(dump);
+    console.error(`FAILED ${dump}: ${error?.result?.error ?? error?.message ?? error}`);
+  }
+}
+if (failed.length) throw new Error(`No new dump of: ${failed.join(", ")}`);
+'''
+
+##
+
 [[procedure]]
 name = "backup-pi-dumps"
-description = "Nightly: consistent database dumps for backup-pi at 04:00. One stack job per stage: Komodo refuses a second run on a busy stack."
+description = "Nightly: consistent database dumps for backup-pi at 04:00. Komodo's own database and the dump jobs don't wait for each other; either one failing sends an alert."
 [procedure.config]
 schedule_format = "Cron"
 schedule = "0 30 3 * * *"
@@ -370,67 +432,11 @@ failure_alert = true
 webhook_enabled = false
 
 [[procedure.config.stage]]
-name = "Vaultwarden and Komodo"
+name = "Dumps"
 enabled = true
 executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vaultwarden", no_tty = true }, enabled = true },
+  { execution.type = "RunAction", execution.params = { action = "backup-pi-run-dumps" }, enabled = true },
   { execution.type = "BackupCoreDatabase", execution.params = {}, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Infisical"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-infisical", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "BookOrbit"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-bookorbit", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "n8n"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-n8n", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Uptime Kuma"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-uptime-kuma", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Reactive Resume"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-reactive-resume", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Grafana"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-grafana", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "Vikunja"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-vikunja", no_tty = true }, enabled = true }
-]
-
-[[procedure.config.stage]]
-name = "SparkyFitness"
-enabled = true
-executions = [
-  { execution.type = "RunStackService", execution.params = { stack = "backup-pi", service = "dump-sparkyfitness", no_tty = true }, enabled = true }
 ]
 
 ##
