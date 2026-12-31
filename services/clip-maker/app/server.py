@@ -31,6 +31,7 @@ CHUNK = 64 * 1024
 
 MODES = ("off", "hours", "nonstop")
 PLATFORMS = ("tiktok", "instagram", "youtube")
+NOWHERE = ["none"]  # "Don't post": the PC leaves out a clip that it would post by itself.
 CLOCK = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 CLIP = re.compile(r"[a-z0-9][a-z0-9-]{0,99}")
 FILE = re.compile(r"([a-z0-9][a-z0-9-]{0,99})\.(mp4|jpg)")
@@ -168,13 +169,13 @@ class Store:
         platforms = wanted.get("platforms") if isinstance(wanted, dict) else None
         if not isinstance(posts, list) or not 0 < len(posts) <= MAX_CLIPS:
             raise Refused("choose at least one clip")
-        if not isinstance(platforms, list) or not platforms or not all(p in PLATFORMS for p in platforms):
+        if platforms != NOWHERE and (not isinstance(platforms, list) or not platforms or not all(p in PLATFORMS for p in platforms)):
             raise Refused("choose at least one platform")
         now, new = self.clock(), []
         with self.lock:
             known, ready = self.clips(), self.details.get("platforms", {})
             for platform in platforms:
-                if not (ready.get(platform) or {}).get("ready"):
+                if platforms != NOWHERE and not (ready.get(platform) or {}).get("ready"):
                     raise Refused(f"{platform} is not connected")
             for post in posts:
                 clip, at, text = (post.get(name) for name in ("clip", "at", "text")) if isinstance(post, dict) else (None, None, None)
