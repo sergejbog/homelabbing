@@ -270,6 +270,43 @@ services:
     tmpfs:
       - /tmp
 
+  dump-openbao:
+    # OpenBao's own snapshot command, in the server's image. The snapshot is
+    # encrypted: it needs /srv/openbao/secrets/unseal.key to be read again.
+    image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    profiles: [jobs]
+    restart: "no"
+    # The uid of openbao.
+    user: "65501:65501"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    environment:
+      BAO_ADDR: http://openbao:8200
+      HOME: /tmp
+    # A login that can take a snapshot and read nothing else.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        BAO_TOKEN="$$(bao write -field=token auth/approle/login role_id=@/run/secrets/openbao_role_id secret_id=@/run/secrets/openbao_secret_id)"
+        export BAO_TOKEN
+        bao operator raft snapshot save /dumps/openbao.snap.tmp
+        gzip -t < /dumps/openbao.snap.tmp
+        mv -f /dumps/openbao.snap.tmp /dumps/openbao.snap
+        ls -l /dumps/openbao.snap
+    secrets:
+      - openbao_role_id
+      - openbao_secret_id
+    volumes:
+      - /srv/backup/dumps/openbao:/dumps
+    tmpfs:
+      - /tmp
+    networks:
+      - infisical_api
+
 # Passwords of the "backup" roles, root:<the job's gid> 0640.
 secrets:
   infisical_db_password:
@@ -282,8 +319,17 @@ secrets:
     file: /srv/backup/dump-secrets/reactive-resume_db_password
   sparkyfitness_db_password:
     file: /srv/backup/dump-secrets/sparkyfitness_db_password
+  # Written by services/openbao/setup/openbao-host.sh.
+  openbao_role_id:
+    file: /srv/backup/dump-secrets/openbao_role_id
+  openbao_secret_id:
+    file: /srv/backup/dump-secrets/openbao_secret_id
 
 networks:
+  # OpenBao takes machine logins only from this one. No internet.
+  infisical_api:
+    name: infisical_api
+    external: true
   # The stacks' private database networks. No internet.
   infisical_internal:
     name: infisical_internal

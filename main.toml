@@ -109,7 +109,7 @@ file_paths = ["docker-compose.yml"]
 
 [[stack]]
 name = "koreader-updates"
-description = "KOReader plugins and patches for the Kindle at https://kindle.pi.sniperoo.app. Cache in /var/cache/koreader-updates. Optional GitHub token from Infisical /koreader-updates."
+description = "KOReader plugins and patches for the Kindle at https://kindle.pi.sniperoo.app. Cache in /var/cache/koreader-updates. Optional GitHub token from OpenBao homelab/koreader-updates."
 [stack.config]
 server = "pi"
 links = ["https://kindle.pi.sniperoo.app"]
@@ -192,6 +192,19 @@ links = ["https://pihole.pi.sniperoo.app"]
 repo = "sergejbog/homelabbing"
 webhook_enabled = false
 run_directory = "services/pihole"
+file_paths = ["docker-compose.yaml"]
+
+##
+
+[[stack]]
+name = "openbao"
+description = "OpenBao (secrets manager) at https://openbao.pi.sniperoo.app. Data and the unseal key in /srv/openbao. Takes over from Infisical one stack at a time."
+[stack.config]
+server = "pi"
+links = ["https://openbao.pi.sniperoo.app"]
+repo = "sergejbog/homelabbing"
+webhook_enabled = false
+run_directory = "services/openbao"
 file_paths = ["docker-compose.yaml"]
 
 ##
@@ -348,7 +361,7 @@ description = "Backup jobs for the Pi (services/backup). Never deployed: the bac
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "1a16097b3397fa530c0f76e688c782de6fa197c8"
+commit = "446ed1796c00ddf004751a43139e95112940acec"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
@@ -365,13 +378,14 @@ description = "Runs the dump jobs of backup-pi one by one, from the procedure ba
 webhook_enabled = false
 failure_alert = false # the procedure sends the alert
 file_contents = '''
-// Most important first. `needs` is the stack whose Postgres has to be up for
-// pg_dump: while that stack is stopped or down, the dump is skipped and the
+// Most important first. `needs` is the stack that has to be up for its dump
+// (pg_dump, or OpenBao's snapshot): while that stack is stopped or down, the dump is skipped and the
 // last good one is uploaded again. The SQLite dumps read the files, so they
 // also work while the app is stopped.
 const jobs = [
   { dump: "vaultwarden" },
   { dump: "infisical", needs: "infisical" },
+  { dump: "openbao", needs: "openbao" },
   { dump: "bookorbit", needs: "bookorbit" },
   { dump: "n8n", needs: "n8n" },
   { dump: "uptime-kuma" },

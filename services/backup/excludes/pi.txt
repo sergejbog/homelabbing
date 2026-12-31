@@ -6,6 +6,7 @@
 # copies first.
 /srv/infisical/db
 /srv/infisical/redis
+/srv/openbao/data
 /srv/bookorbit/postgres
 /srv/n8n/postgres
 /srv/reactive-resume/postgres

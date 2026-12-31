@@ -61,16 +61,17 @@ off from the Pi).
 
 Only needed for private repositories. On GitHub: Settings > Developer settings
 > Fine-grained tokens. Repository access: only the plugin repositories.
-Permissions: Contents, read-only. Store it in Infisical, project Homelab, prod,
-folder `/koreader-updates`, key `GITHUB_TOKEN`. The folder must exist for the
-deploy to work; without private repositories the key can be left out.
+Permissions: Contents, read-only. Store it in [OpenBao](../openbao), in
+`homelab`, secret `koreader-updates`, key `GITHUB_TOKEN`. The secret must exist
+for the deploy to work; without private repositories the value can be empty.
 
 The token stays on the Pi: it goes to api.github.com only, not to GitHub's
 download hosts and not to the Kindle.
 
 ## First deploy
 
-1. In Infisical, make the folder `/koreader-updates` (and the token, if any).
+1. In OpenBao, make the secret `homelab/koreader-updates` with the key
+   `GITHUB_TOKEN` (empty if you have no token).
 2. On the Pi: `sudo install -d -o 65504 -g 65504 -m 0750 /var/cache/koreader-updates`
 3. In Komodo, run the resource sync, then deploy `koreader-updates`, `traefik`,
    `uptime-kuma` and `glance`.

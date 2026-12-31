@@ -17,6 +17,10 @@
       url: https://secrets.${DOMAIN_NAME}
       check-url: http://infisical-backend:8080/api/status
       icon: di:infisical
+    - title: OpenBao
+      url: https://openbao.${DOMAIN_NAME}
+      check-url: http://openbao:8200/v1/sys/health
+      icon: sh:openbao
     - title: Komodo
       url: https://komodo.${DOMAIN_NAME}
       check-url: http://komodo-core:9120/

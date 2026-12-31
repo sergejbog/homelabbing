@@ -5,10 +5,9 @@
 #
 # - One small Python program from the standard library, no image of its own.
 #   It fetches from GitHub and serves the result; about 30 MB of memory.
-# - The optional GitHub token comes from Infisical (Homelab -> prod ->
-#   /koreader-updates). The stack's pre_deploy writes it to .env here and
-#   post_deploy deletes it. It shows in `docker inspect`, and it never goes
-#   to the Kindle.
+# - The optional GitHub token comes from OpenBao (homelab/koreader-updates).
+#   The stack's pre_deploy writes it to .env here and post_deploy deletes it.
+#   It shows in `docker inspect`, and it never goes to the Kindle.
 # - The Kindle runs what this offers as root, but only after a tap there.
 name: koreader-updates
 

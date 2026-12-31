@@ -26,13 +26,15 @@ Three Komodo procedures per server (Europe/Skopje time):
    - `dump-vikunja`: the same for Vikunja's database, to `vikunja.db`;
    - `dump-reactive-resume` and `dump-sparkyfitness`: `pg_dump` again.
      SparkyFitness has a `backup` role that also sees through row-level
-     security (`pg-reader ... --bypass-rls`).
+     security (`pg-reader ... --bypass-rls`);
+   - `dump-openbao`: OpenBao's own snapshot, to `openbao.snap`. Its login
+     can take a snapshot and read no secret.
 
    The Action `backup-<server>-run-dumps` (a script in `main.toml`) runs the
    dump jobs one at a time, because every run clones the repo again:
    - **A dump that fails doesn't stop the others.** At the end the Action
      fails with the names of the failed ones, and that sends the alert.
-   - **A Postgres whose stack is stopped or down is skipped**, without an
+   - **A Postgres or OpenBao whose stack is stopped or down is skipped**, without an
      alert. Its last good dump stays and is uploaded again, and the dumps
      continue by themselves once the stack runs. Changes made between that
      dump and the stop are not in it: to keep those, run the procedure once
@@ -143,6 +145,8 @@ restic restore latest --target /tmp/restore --include /srv/backup/dumps
 
 - Infisical: `pg_restore` `dumps/infisical/db.dump` into an empty
   database. It also needs `/srv/infisical/secrets` (the `encryption_key`).
+- OpenBao: see [its README](../openbao/README.md#restoring). It also needs
+  `/srv/openbao/secrets/unseal.key` (in the snapshot, and in Vaultwarden).
 - BookOrbit: `pg_restore` `dumps/bookorbit/db.dump` into an empty
   database, with `/srv/bookorbit/data` from the snapshot. The books are
   not backed up (replaceable, and too big): they come from their own
