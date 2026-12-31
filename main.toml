@@ -361,7 +361,7 @@ description = "Backup jobs for the Pi (services/backup). Never deployed: the bac
 [stack.config]
 server = "pi"
 repo = "sergejbog/homelabbing"
-commit = "1a16097b3397fa530c0f76e688c782de6fa197c8"
+commit = "446ed1796c00ddf004751a43139e95112940acec"
 webhook_enabled = false
 run_directory = "services/backup"
 file_paths = ["docker-compose.yaml", "pi.yaml"]
