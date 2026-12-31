@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip maker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2318b58a'/%3E%3Cpath d='M6 4.5v7l5.5-3.5z' fill='%23fff'/%3E%3C/svg%3E">
+<!-- Everything that comes from the PC is shown as text, never as HTML. -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#f4f5f7, #101217);
+    --card: light-dark(#fff, #181b22);
+    --line: light-dark(#d5d9e0, #2b303b);
+    --text: light-dark(#1a1d24, #e9ebf0);
+    --soft: light-dark(#5a6170, #a3aab9);
+    --accent: light-dark(#0a7657, #2fd0a1);
+    --on-accent: light-dark(#fff, #06231a);
+    --bad: light-dark(#b3261e, #ff8a80);
+    --warn: light-dark(#8a5300, #ffc266);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1rem 9rem; }
+  h1, h2, h3, p, ul, pre { margin: 0; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 .8rem; }
+  h3 { font-size: 1rem; }
+  a { color: var(--accent); }
+  .soft { color: var(--soft); }
+  .bad { color: var(--bad); }
+  .small { font-size: .875rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+  .top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .stack { display: grid; gap: .7rem; align-content: start; }
+  button, input, select, textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; min-height: 2.6rem; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  button.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select option { background: var(--card); }
+  textarea { width: 100%; min-height: 6.5rem; resize: vertical; }
+  .bar { height: .5rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .8rem; }
+  .numbers strong { display: block; font-size: 1.7rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .clip { display: grid; gap: .7rem; align-content: start; overflow-wrap: anywhere; }
+  .clip.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .clip video, .clip .wait { width: 100%; aspect-ratio: 9/16; max-height: 30rem; background: #000; border-radius: 8px; object-fit: contain; }
+  .clip .wait { display: grid; place-items: center; color: #c8ccd6; }
+  .choose { display: flex; gap: .6rem; align-items: center; font-weight: 600; cursor: pointer; min-height: 2.6rem; }
+  input[type=checkbox] { width: 1.3rem; height: 1.3rem; min-height: 0; accent-color: var(--accent); flex: none; }
+  ul { padding-left: 1.2rem; }
+  .plain { list-style: none; padding: 0; display: grid; gap: .3rem; }
+  .log { max-height: 18rem; overflow: auto; font-size: .875rem; }
+  #publish { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line); padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgb(0 0 0 / .25); max-height: 70vh; overflow: auto; }
+  #publish > div { max-width: 1240px; margin: 0 auto; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1>Clip maker</h1>
+  <p id="now" role="status">Loading…</p>
+
+  <div class="top">
+    <section class="card stack" aria-labelledby="h-switch">
+      <h3 id="h-switch">When it works</h3>
+      <div class="row" id="modes">
+        <button type="button" data-mode="off">Off</button>
+        <button type="button" data-mode="hours">03:00–12:00</button>
+        <button type="button" data-mode="nonstop">Nonstop</button>
+      </div>
+      <form class="row" id="daily">
+        <label>Every day from <input type="time" id="from" value="03:00" required></label>
+        <label>to <input type="time" id="to" value="12:00" required></label>
+        <button>Set</button>
+      </form>
+      <form class="row" id="once">
+        <label>Once from <input type="datetime-local" id="start" required></label>
+        <label>to <input type="datetime-local" id="end" required></label>
+        <button>Set</button>
+      </form>
+      <p id="plan" class="soft"></p>
+      <p id="switch-trouble" class="bad" role="alert"></p>
+    </section>
+    <section class="card stack" aria-labelledby="h-limits">
+      <h3 id="h-limits">Claude's limits</h3>
+      <div id="limits" class="stack"></div>
+      <p id="stock" class="soft small"></p>
+    </section>
+  </div>
+
+  <h2 id="h-brief">Brief</h2>
+  <section class="card stack" aria-labelledby="h-brief">
+    <label class="row">Day <select id="day"></select></label>
+    <div id="brief" class="stack"></div>
+  </section>
+
+  <h2 id="h-clips">Clips</h2>
+  <div class="row">
+    <button type="button" id="all">Choose all that are not posted</button>
+    <button type="button" id="none">Choose none</button>
+    <label class="row"><input type="checkbox" id="fresh"> Only clips that are not posted</label>
+  </div>
+  <p id="empty" class="soft" hidden>No clip yet.</p>
+  <section id="clips" class="clips" aria-labelledby="h-clips" style="margin-top:1rem"></section>
+
+  <h2>Campaigns</h2>
+  <section id="campaigns" class="top" style="margin-top:0"></section>
+
+  <h2>Posts through Buffer</h2>
+  <section class="card"><ul id="planned" class="plain"></ul></section>
+</main>
+
+<section id="publish" aria-label="Publish" hidden>
+  <div class="stack">
+    <div class="row">
+      <strong id="count"></strong>
+      <span id="platforms" class="row"></span>
+      <label>When <select id="when">
+        <option value="now">Now</option>
+        <option value="at">At one time</option>
+        <option value="daily">One a day, from</option>
+      </select></label>
+      <input type="datetime-local" id="at" aria-label="Time" hidden>
+      <button type="button" class="go" id="ask">Publish…</button>
+    </div>
+    <div class="row" id="sure" hidden>
+      <span id="sum"></span>
+      <button type="button" class="go" id="yes">Yes, publish</button>
+      <button type="button" id="no">Cancel</button>
+    </div>
+    <p id="trouble" class="bad" role="alert"></p>
+  </div>
+</section>
+
+<script>
+"use strict";
+const NAMES = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" };
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((child) => child !== null && child !== undefined));
+  return node;
+};
+const two = (value) => String(value).padStart(2, "0");
+const local = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+const when = (time) => new Date(time).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+const link = (url, text) => (/^https:\/\//.test(url) ? make("a", { href: url, target: "_blank", rel: "noreferrer", textContent: text }) : text);
+
+let data = {}, shown = {};
+const chosen = new Set(), wanted = new Set(["tiktok", "instagram"]), cards = new Map();
+const posted = (clip) => Object.values(clip.sent).some((one) => one.state !== "failed") || data.jobs.some((job) => job.clip === clip.id);
+
+// Draws a part only when its data changed, so that a video or an open menu is left alone.
+const changed = (name, value) => {
+  const text = JSON.stringify(value);
+  if (shown[name] === text) return false;
+  shown[name] = text;
+  return true;
+};
+
+async function talk(path, body) {
+  const reply = await fetch(path, body
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }
+    : { cache: "no-store", signal: AbortSignal.timeout(15000) });
+  if (!reply.ok) throw new Error((await reply.text()) || `error ${reply.status}`);
+  return reply.json();
+}
+
+async function read() {
+  try {
+    data = await talk("/all");
+    draw();
+  } catch {
+    $("now").textContent = "This page can't reach its server. Trying again.";
+  }
+}
+
+function draw() {
+  const { switch: set, status, age_s: age, details } = data;
+  const gone = age === null || age > 90;
+  $("now").textContent = gone
+    ? `The program on the PC isn't answering${age ? `, last heard ${when(Date.now() - age * 1000)}` : ""}. Presses are kept until it is back.`
+    : `${status.text}${status.state === "paused" && status.until ? ` Goes on ${when(status.until * 1000)}.` : ""}`;
+  drawSwitch(set, status);
+  drawLimits(status);
+  if (!details.clips) return;
+  drawDays(details.days);
+  drawClips(details.clips);
+  drawPlatforms(details.platforms);
+  drawCampaigns(details.campaigns);
+  drawPlanned(details.planned);
+  drawBar();
+}
+
+function drawSwitch(set, status) {
+  const normal = status.normal ?? ["03:00", "12:00"];
+  const own = set?.mode === "hours" && set.hours && set.hours.join() !== normal.join();
+  for (const button of $("modes").children) {
+    const mode = button.dataset.mode;
+    if (mode === "hours") button.textContent = normal.join("–");
+    button.setAttribute("aria-pressed", String(set?.mode === mode && !(mode === "hours" && own)));
+  }
+  const always = { off: "off", nonstop: "nonstop", hours: `every day ${(set?.hours ?? normal).join("–")}` }[set?.mode] ?? "off";
+  $("plan").textContent = set?.once ? `Timer: ${when(set.once.start * 1000)} to ${when(set.once.end * 1000)}, then ${always}.` : `Set to: ${always}.`;
+}
+
+function drawLimits(status) {
+  if (!changed("limits", [status.limits, status.stock])) return;
+  const names = { five_hour: "5 hours", seven_day: "Week" };
+  $("limits").replaceChildren(...Object.entries(status.limits ?? {}).map(([name, limit]) => {
+    const used = Math.round(limit.used * 100);
+    const bar = make("div", { className: "bar" }, make("i"));
+    bar.firstChild.style.width = `${Math.min(100, used)}%`;
+    return make("div", {}, make("p", {}, `${names[name]}: ${used}% used`, make("span", { className: "soft small" }, `, resets ${when(limit.resets * 1000)}`)), bar);
+  }));
+  if (!Object.keys(status.limits ?? {}).length) $("limits").textContent = "Known after the first clip.";
+  $("stock").textContent = `${status.stock ?? 0} good moments wait to be cut.`;
+}
+
+function drawDays(days) {
+  if (changed("days", days)) {
+    const now = $("day").value;
+    $("day").replaceChildren(...days.map((day) => make("option", { value: day.date, textContent: new Date(`${day.date}T12:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) })));
+    if (days.some((day) => day.date === now)) $("day").value = now;
+    drawBrief();
+  }
+}
+
+function drawBrief() {
+  const day = data.details.days.find((one) => one.date === $("day").value);
+  if (!day) return $("brief").replaceChildren("Nothing happened yet.");
+  const number = (value, label) => make("div", {}, make("strong", { textContent: value }), make("span", { className: "soft small", textContent: label }));
+  const list = (title, items) => (items.length ? make("div", {}, make("h3", { textContent: title }), make("ul", {}, ...items)) : null);
+  const good = day.posts.filter((post) => post.state !== "failed").length;
+  $("brief").replaceChildren(
+    make("div", { className: "numbers" }, number(day.clips.length, "clips made"), number(day.dropped.length, "did not pass"), number(good, "posts"), number(`$${Math.round(day.cost)}`, "at API prices, covered by the subscription")),
+    ...[
+      list("Made", day.clips.map((clip) => make("li", {}, make("a", { href: `#${clip.id}`, textContent: clip.title })))),
+      list("Did not pass the checks", day.dropped.map((why) => make("li", { textContent: why }))),
+      list("Posts", day.posts.map((post) => make("li", {}, `${NAMES[post.platform]}: ${post.text} `, post.url ? link(post.url, "open") : null))),
+      make("details", {}, make("summary", { textContent: "Everything it did" }), make("ul", { className: "plain log" }, ...day.log.map((line) => make("li", { textContent: line })))),
+    ].filter(Boolean));
+}
+
+function drawClips(clips) {
+  $("empty").hidden = clips.length > 0;
+  for (const [id, card] of cards) if (!clips.some((clip) => clip.id === id)) { card.node.remove(); cards.delete(id); chosen.delete(id); }
+  clips.forEach((clip, index) => {
+    if (!cards.has(clip.id)) cards.set(clip.id, newCard(clip));
+    const card = cards.get(clip.id);
+    if ($("clips").children[index] !== card.node) $("clips").insertBefore(card.node, $("clips").children[index] ?? null);
+    if (data.here.includes(clip.id) && !card.video) {
+      card.video = make("video", { src: `/files/${clip.id}.mp4`, poster: `/files/${clip.id}.jpg`, controls: true, preload: "none", playsInline: true });
+      card.place.replaceWith(card.video);
+    }
+    card.node.hidden = $("fresh").checked && posted(clip);
+    card.node.classList.toggle("chosen", chosen.has(clip.id));
+    card.box.checked = chosen.has(clip.id);
+    const waiting = data.jobs.filter((job) => job.clip === clip.id && clip.sent[job.platform]?.state !== "posting");
+    card.sent.replaceChildren(
+      ...Object.entries(clip.sent).map(([platform, one]) => make("li", { className: one.state === "failed" ? "bad" : "" }, `${NAMES[platform]}: ${one.text} `, one.url ? link(one.url, "open") : null)),
+      ...waiting.map((job) => make("li", { className: "soft", textContent: `${NAMES[job.platform]}: waits for the PC` })));
+  });
+}
+
+function newCard(clip) {
+  const box = make("input", { type: "checkbox" });
+  box.addEventListener("change", () => { box.checked ? chosen.add(clip.id) : chosen.delete(clip.id); draw(); });
+  const text = make("textarea", { value: clip.text, spellcheck: true });
+  text.setAttribute("aria-label", `Post text of ${clip.title}`);
+  const place = make("div", { className: "wait", textContent: "The video is on its way" });
+  const sent = make("ul", { className: "plain small" });
+  const node = make("article", { className: "card clip", id: clip.id },
+    make("label", { className: "choose" }, box, make("span", { textContent: clip.title })), place, sent, text,
+    make("p", { className: "soft small" }, `${clip.campaign || "No campaign"} · ${clip.creator} · ${clip.style} · ${when(clip.made)} · `, link(clip.url, "broadcast")));
+  return { node, box, text, place, sent, first: clip.text };
+}
+
+function drawPlatforms(platforms) {
+  if (!changed("platforms", platforms)) return;
+  for (const name of [...wanted]) if (!platforms[name]?.ready) wanted.delete(name);
+  $("platforms").replaceChildren(...Object.entries(NAMES).map(([name, label]) => {
+    const one = platforms[name] ?? {};
+    const box = make("input", { type: "checkbox", checked: wanted.has(name), disabled: !one.ready });
+    box.addEventListener("change", () => { box.checked ? wanted.add(name) : wanted.delete(name); drawBar(); });
+    return make("label", { className: `row${one.ready ? "" : " soft"}`, title: one.why ?? "" }, box, one.ready ? label : `${label} (not connected)`);
+  }));
+}
+
+function drawCampaigns(campaigns) {
+  if (!changed("campaigns", campaigns)) return;
+  $("campaigns").replaceChildren(...campaigns.map((one) => make("article", { className: "card stack" },
+    make("h3", {}, link(one.url, one.name)),
+    one.pay ? make("p", {}, make("strong", { textContent: one.open ? "Open" : "Closed" }), ` · pays ${one.pay}${one.left === null ? "" : ` · $${Math.round(one.left)} left`}`) : make("p", { className: "soft", textContent: "Its page can't be read now." }),
+    one.views ? make("p", { textContent: `A clip needs about ${one.views.toLocaleString()} views for the first payout.` }) : null,
+    one.platforms ? make("p", { textContent: `Platforms: ${one.platforms}` }) : null,
+    one.rules.length ? make("details", {}, make("summary", { textContent: "Rules for its clips" }), make("ul", { className: "small" }, ...one.rules.map((rule) => make("li", { textContent: rule })))) : null,
+    make("p", { className: "soft small", textContent: `Read ${when(one.read)}. The clips above are without a campaign: only footage from a campaign's own page is paid.` }))));
+  if (!campaigns.length) $("campaigns").textContent = "None.";
+}
+
+function drawPlanned(planned) {
+  if (!changed("planned", planned)) return;
+  $("planned").replaceChildren(...planned.map((post) => make("li", {}, `${NAMES[post.platform]}: ${post.title} · ${post.at && new Date(post.at) > Date.now() ? `planned for ${when(post.at)}` : "sent"} `, post.url ? link(post.url, "open") : null)));
+  if (!planned.length) $("planned").textContent = "None.";
+}
+
+function posts() {
+  const first = new Date($("at").value).getTime() / 1000;
+  return data.details.clips.filter((clip) => chosen.has(clip.id)).reverse().map((clip, index) => {
+    const day = new Date(first * 1000);
+    day.setDate(day.getDate() + index); // Keeps the hour when the clocks change.
+    const card = cards.get(clip.id);
+    const text = card.text.value.trim() === card.first.trim() ? null : card.text.value;
+    return { clip: clip.id, text, at: { now: null, at: first, daily: day.getTime() / 1000 }[$("when").value] };
+  });
+}
+
+function drawBar() {
+  $("publish").hidden = !chosen.size;
+  $("count").textContent = `${chosen.size} chosen`;
+  $("at").hidden = $("when").value === "now";
+  $("ask").disabled = !wanted.size;
+  if (!chosen.size) $("sure").hidden = true;
+}
+
+async function press(wish) {
+  $("switch-trouble").textContent = "";
+  try {
+    Object.assign(data, await talk("/switch", wish));
+    drawSwitch(data.switch, data.status);
+  } catch (error) {
+    $("switch-trouble").textContent = `Not changed: ${error.message}.`;
+  }
+}
+
+$("modes").addEventListener("click", (event) => event.target.dataset.mode && press({ mode: event.target.dataset.mode }));
+$("daily").addEventListener("submit", (event) => { event.preventDefault(); press({ mode: "hours", hours: [$("from").value, $("to").value] }); });
+$("once").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const [start, end] = ["start", "end"].map((id) => new Date($(id).value).getTime() / 1000);
+  press({ mode: data.switch?.mode ?? "off", hours: data.switch?.hours ?? null, once: { start, end } });
+});
+$("day").addEventListener("change", drawBrief);
+$("fresh").addEventListener("change", draw);
+$("all").addEventListener("click", () => { for (const clip of data.details?.clips ?? []) if (!posted(clip)) chosen.add(clip.id); draw(); });
+$("none").addEventListener("click", () => { chosen.clear(); draw(); });
+$("when").addEventListener("change", () => { $("sure").hidden = true; drawBar(); });
+$("ask").addEventListener("click", () => {
+  const list = posts(), where = [...wanted].map((name) => NAMES[name]).join(" and ");
+  if (list.some((post) => Number.isNaN(post.at))) return ($("trouble").textContent = "Choose a time first.");
+  $("trouble").textContent = "";
+  const time = { now: "now", at: `on ${when(list[0].at * 1000)}`, daily: `one a day from ${when(list[0].at * 1000)}` }[$("when").value];
+  $("sum").textContent = `Publish ${list.length === 1 ? "1 clip" : `${list.length} clips`} on ${where}, ${time}? Everybody can see ${list.length === 1 ? "it" : "them"} then.`;
+  $("sure").hidden = false;
+  $("yes").focus();
+});
+$("no").addEventListener("click", () => { $("sure").hidden = true; });
+$("yes").addEventListener("click", async () => {
+  $("yes").disabled = true;
+  try {
+    data = await talk("/publish", { posts: posts(), platforms: [...wanted] });
+    chosen.clear();
+    $("sure").hidden = true;
+    draw();
+  } catch (error) {
+    $("trouble").textContent = `Nothing was sent: ${error.message}.`;
+  } finally {
+    $("yes").disabled = false;
+  }
+});
+
+const soon = new Date(Math.ceil(Date.now() / 1800000) * 1800000);
+$("start").value = local(soon);
+$("end").value = local(new Date(soon.getTime() + 4 * 3600000));
+const evening = new Date();
+evening.setHours(19, 0, 0, 0);
+if (evening < Date.now() + 900000) evening.setDate(evening.getDate() + 1);
+$("at").value = local(evening);
+read();
+setInterval(() => document.hidden || read(), 10000);
+document.addEventListener("visibilitychange", () => document.hidden || read());
+</script>

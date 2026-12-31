@@ -1,0 +1,10 @@
+# The program on my PC that makes short clips: what it does now, and its
+# switch. The element is defined in assets/clip-maker.js (loaded by
+# document.head in glance.yml) and styled in assets/user.css. The browser talks
+# to clip-maker.pi.sniperoo.app itself (services/clip-maker).
+- type: custom-api
+  title: Clip maker
+  title-url: https://clip-maker.${DOMAIN_NAME}
+  cache: 1d
+  template: |
+    <clip-maker data-url="https://clip-maker.${DOMAIN_NAME}"></clip-maker>

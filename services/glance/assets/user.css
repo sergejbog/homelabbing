@@ -532,3 +532,95 @@ html:has(.ls-dialog[open]) {
     min-height: 4.4rem;
   }
 }
+
+/* clip-maker.js */
+clip-maker {
+  display: block;
+}
+
+.cm-now {
+  color: var(--color-text-highlight);
+  overflow-wrap: anywhere;
+}
+
+.cm-gone .cm-now {
+  color: var(--color-text-subdue);
+}
+
+.cm-counts,
+.cm-plan,
+.cm-trouble {
+  margin-top: 0.6rem;
+}
+
+.cm-trouble:empty {
+  display: none;
+}
+
+.cm-row,
+.cm-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.cm-button,
+.cm-input {
+  min-height: 3.4rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-widget-content-border);
+  border-radius: var(--border-radius);
+  background: none;
+  color: var(--color-text-paragraph);
+  font: inherit;
+}
+
+.cm-input {
+  width: 100%;
+  color-scheme: dark;
+}
+
+.cm-button {
+  cursor: pointer;
+}
+
+.cm-button:hover {
+  background-color: var(--color-widget-background-highlight);
+  color: var(--color-text-highlight);
+}
+
+.cm-button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  color: var(--color-text-highlight);
+}
+
+.cm-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.cm-field {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: 0.3rem;
+}
+
+.cm-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--color-primary);
+}
+
+:is(.cm-button, .cm-input, .cm-link):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .cm-button,
+  .cm-input {
+    min-height: 4.4rem;
+  }
+}

@@ -1,0 +1,74 @@
+# clip-maker: shows the short clips that a program on my PC makes, at
+# https://clip-maker.pi.sniperoo.app and in Glance, tailnet only. Komodo stack
+# "clip-maker" (main.toml) deploys this folder. README.md has the parts.
+#
+# - The PC brings its status and clips and takes back what I pressed: the
+#   switch, and which clip to post where. The Pi can't connect to the PC.
+# - One small Python program from the standard library, no image of its own.
+# - No secrets and no internet: it can't post anything itself.
+# - The videos are copies. They are in a Docker volume, outside /srv and the
+#   backup. The PC brings them again when they are gone.
+name: clip-maker
+
+services:
+  # Gives the volume to the user of the program, then ends.
+  init:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    container_name: clip-maker-init
+    user: "0:0"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    command: ["chown", "65499:65499", "/data"]
+    volumes:
+      - data:/data
+
+  clip-maker:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    container_name: clip-maker
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    user: "65499:65499"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    command: ["python", "-B", "/app/server.py"]
+    environment:
+      TZ: Europe/Skopje
+      # The only site that may show the page in a frame or use the switch.
+      GLANCE_ORIGIN: https://glance.pi.sniperoo.app
+      # Posts can only be asked for from the page itself.
+      OWN_ORIGIN: https://clip-maker.pi.sniperoo.app
+    volumes:
+      - ./app:/app:ro
+      - data:/data
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+        # The name its logs get in Loki (services/grafana).
+        tag: "{{.Name}}"
+
+volumes:
+  data:
+
+networks:
+  # Shared with Traefik, Uptime Kuma and Glance. internal: no internet.
+  proxy:
+    name: proxy
+    external: true
